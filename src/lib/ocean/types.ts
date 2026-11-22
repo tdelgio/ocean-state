@@ -165,6 +165,8 @@ export interface SurfOutlookShore {
   shoreId: ForecastRegionId;
   label: string;
   surf: string | null;
+  /** Day ranges from the official surf table, starting with today. */
+  dailySurf?: Array<string | null>;
   summary: string | null;
 }
 

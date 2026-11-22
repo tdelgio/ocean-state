@@ -18,9 +18,12 @@ export async function getSurfOutlook(): Promise<SurfOutlook | null> {
   // is reached instead of starting only after the first request fails.
   const hawaiiWeatherTodayPromise = getHawaiiWeatherTodaySurfOutlook();
   const noaaPromise = getNoaaSurfOutlook();
-  const hawaiiWeatherToday = await withDeadline(hawaiiWeatherTodayPromise, 2500);
-  if (hawaiiWeatherToday) return hawaiiWeatherToday;
-  return withDeadline(noaaPromise, 2500);
+  const [hawaiiWeatherToday, noaa] = await Promise.all([
+    withDeadline(hawaiiWeatherTodayPromise, 2500),
+    withDeadline(noaaPromise, 2500),
+  ]);
+  if (hawaiiWeatherToday && noaa) return fillMissingShoreSurf(hawaiiWeatherToday, noaa);
+  return hawaiiWeatherToday ?? noaa;
 }
 
 function withDeadline<T>(promise: Promise<T>, timeoutMs: number): Promise<T | null> {
@@ -119,13 +122,24 @@ async function getNoaaSurfOutlook(): Promise<SurfOutlook | null> {
 function parseShoreOutlook(text: string, shoreId: ForecastRegionId, suppliedDiscussion?: string): SurfOutlookShore {
   const label = SHORE_LABELS[shoreId];
   const shoreForecast = parseShoreDiscussion(suppliedDiscussion ?? extractDiscussion(text), label);
-  const mauiTableValue = parseMauiSurfTable(text, label);
-  if (mauiTableValue) {
+  const mauiTable = parseMauiSurfTable(text, label);
+  if (mauiTable) {
     return {
       shoreId,
       label,
-      surf: mauiTableValue,
-      summary: shoreForecast ?? `${label} facing shore surf: ${mauiTableValue}`,
+      surf: mauiTable.today,
+      dailySurf: mauiTable.days,
+      summary: shoreForecast ?? `${label} facing shore surf: ${mauiTable.today}`,
+    };
+  }
+  const beachSurf = parseBeachListSurf(text, label);
+  if (beachSurf) {
+    return {
+      shoreId,
+      label,
+      surf: beachSurf,
+      dailySurf: [beachSurf],
+      summary: shoreForecast ?? `${label} shore surf: ${beachSurf}`,
     };
   }
   const shorePattern = new RegExp(`surf\\s+along\\s+${label}\\s+facing\\s+shores\\s+will\\s+be\\s+([^\\.\\n]+)(?:\\.|\\n)`, "i");
@@ -201,9 +215,58 @@ function parseMauiSurfTable(text: string, label: string) {
     .map((match) => match[0].replace(/\s+to\s+/i, "-").replace(/\s+/g, ""));
   if (!values.length) return null;
 
+  const days: string[] = [];
+  for (let index = 0; index < values.length; index += 2) {
+    const morning = values[index];
+    const afternoon = values[index + 1];
+    days.push(afternoon ? combineSurfRanges(morning, afternoon) : `${morning} ft`);
+  }
+
   const [todayAm, todayPm] = values;
-  if (!todayPm || todayPm === todayAm) return `${todayAm} ft`;
-  return `${todayAm} ft AM · ${todayPm} ft PM`;
+  const today = !todayPm || todayPm === todayAm ? `${todayAm} ft` : `${todayAm} ft AM · ${todayPm} ft PM`;
+  return { today, days };
+}
+
+function parseBeachListSurf(text: string, label: string) {
+  if (!/Maui Beaches/i.test(text)) return null;
+  const match = text.match(new RegExp(`${label}\\s+Shores?:\\s*(\\d+\\s*-\\s*\\d+|\\d+\\+?)`, "i"));
+  if (!match) return null;
+  return `${match[1].replace(/\s+/g, "")} ft`;
+}
+
+function combineSurfRanges(morning: string, afternoon: string) {
+  const numbers = [...`${morning} ${afternoon}`.matchAll(/\d+(?:\.\d+)?/g)].map((match) => Number(match[0]));
+  const finite = numbers.filter(Number.isFinite);
+  if (!finite.length) return `${morning} ft`;
+  const low = Math.min(...finite);
+  const high = Math.max(...finite);
+  return low === high ? `${low} ft` : `${low}-${high} ft`;
+}
+
+function fillMissingShoreSurf(primary: SurfOutlook, official: SurfOutlook): SurfOutlook {
+  const shores = { ...primary.shores };
+  (["north", "south", "east", "west"] as const).forEach((shoreId) => {
+    const current = shores[shoreId];
+    const fallback = official.shores[shoreId];
+    const currentDays = current.dailySurf?.filter(Boolean).length ?? 0;
+    const fallbackDays = fallback.dailySurf?.filter(Boolean).length ?? 0;
+    if (fallbackDays > currentDays) {
+      shores[shoreId] = {
+        ...current,
+        surf: current.surf ?? fallback.surf,
+        dailySurf: fallback.dailySurf,
+      };
+      return;
+    }
+    if (!current.surf && fallback.surf) {
+      shores[shoreId] = {
+        ...current,
+        surf: fallback.surf,
+        dailySurf: current.dailySurf ?? fallback.dailySurf,
+      };
+    }
+  });
+  return { ...primary, shores };
 }
 
 function parseBriefing(text: string) {

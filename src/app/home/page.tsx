@@ -1,10 +1,12 @@
-import { OceanAppShell } from "@/components/ocean/shell";
-import { HomeForecastOverview, normalizeShore } from "@/components/ocean/activity-forecast";
+import { HomeRedesign, type HomeShore } from "@/components/ocean/home-redesign";
+import { LiveDataRefresh } from "@/components/ocean/live-data-refresh";
 import { getOceanIntelligence } from "@/lib/ocean";
 import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
+
+const shores = ["north", "south", "west", "east"] as const;
 
 export default async function HomeModePage({
   searchParams,
@@ -16,12 +18,14 @@ export default async function HomeModePage({
     redirect("/home?shore=north");
   }
 
-  const selectedShore = normalizeShore(params.shore);
+  const requested = Array.isArray(params.shore) ? params.shore[0] : params.shore;
+  const shore: HomeShore = shores.includes(requested as HomeShore) ? (requested as HomeShore) : "north";
   const { snapshot } = await getOceanIntelligence();
 
   return (
-    <OceanAppShell active="/home" marineAlertCount={snapshot.alerts.length} marineAlertHeadline={snapshot.alerts[0]?.headline}>
-      <HomeForecastOverview key={selectedShore} snapshot={snapshot} selectedShore={selectedShore} />
-    </OceanAppShell>
+    <>
+      <LiveDataRefresh />
+      <HomeRedesign snapshot={snapshot} shore={shore} />
+    </>
   );
 }
