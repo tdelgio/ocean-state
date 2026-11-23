@@ -1,19 +1,18 @@
-import { ActivityForecastPage, normalizeChannel } from "@/components/ocean/activity-forecast";
-import { OceanAppShell } from "@/components/ocean/shell";
+import { ChannelsV8 } from "@/components/ocean/channels-v8";
+import { normalizeChannel } from "@/components/ocean/activity-forecast";
 import { getOceanIntelligence } from "@/lib/ocean";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export default async function ChannelsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ channel?: string | string[]; zone?: string | string[] }>;
+  searchParams: Promise<{ channel?: string | string[] }>;
 }) {
   const { snapshot } = await getOceanIntelligence();
   const params = await searchParams;
   const selectedChannel = normalizeChannel(params.channel);
 
-  return (
-    <OceanAppShell active="/channels" marineAlertCount={snapshot.alerts.length} marineAlertHeadline={snapshot.alerts[0]?.headline}>
-      <ActivityForecastPage activity="channels" selectedChannel={selectedChannel} snapshot={snapshot} />
-    </OceanAppShell>
-  );
+  return <ChannelsV8 snapshot={snapshot} channel={selectedChannel} />;
 }

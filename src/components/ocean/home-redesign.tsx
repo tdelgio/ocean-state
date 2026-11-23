@@ -1,4 +1,4 @@
-import { HomeMenu } from "@/components/ocean/home-menu";
+import { AdvisoryBanner, pickMarineAlert, V8Card, V8Heading, V8Shell, WindReadout } from "@/components/ocean/v8";
 import type {
   MarineForecastDay,
   OceanConditionSnapshot,
@@ -9,8 +9,7 @@ import type {
 
 type SourceMeta = SwellObservation["source"];
 type TideEvent = NonNullable<TideObservation["nextHigh"]>;
-type WeatherAlert = OceanConditionSnapshot["alerts"][number];
-import { AlertTriangle, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 
 export type HomeShore = "north" | "south" | "west" | "east";
@@ -36,7 +35,7 @@ type BuoyConfig = {
 };
 
 type WindConfig = {
-  kind: "coastal" | "harbor";
+  kind: "coastal" | "harbor" | "east-shore";
   id: string;
   name: string;
 };
@@ -48,15 +47,6 @@ type LiveSwell = {
   directionCardinal: string | null;
   ageMinutes: number;
   href: string;
-};
-
-type LiveWind = {
-  speedKt: number;
-  gustKt: number | null;
-  directionDeg: number | null;
-  directionCardinal: string | null;
-  ageMinutes: number;
-  href: string | null;
 };
 
 const shoreConfigs: Record<HomeShore, ShoreConfig> = {
@@ -88,7 +78,10 @@ const shoreConfigs: Record<HomeShore, ShoreConfig> = {
       { stationId: "51213", name: "Lanai", place: "Near islands" },
       { stationId: "51002", name: "Southwest Hawaii", place: "Offshore waters" },
     ],
-    winds: [],
+    winds: [
+      { kind: "coastal", id: "kihei", name: "Kihei" },
+      { kind: "harbor", id: "maalaea-harbor", name: "Maalaea Harbor" },
+    ],
   },
   west: {
     id: "west",
@@ -100,7 +93,10 @@ const shoreConfigs: Record<HomeShore, ShoreConfig> = {
       { stationId: "51213", name: "Lanai", place: "Near islands" },
       { stationId: "51002", name: "Southwest Hawaii", place: "Offshore waters" },
     ],
-    winds: [],
+    winds: [
+      { kind: "coastal", id: "lahaina", name: "Lahaina" },
+      { kind: "harbor", id: "lahaina-harbor", name: "Lahaina Harbor" },
+    ],
   },
   east: {
     id: "east",
@@ -112,7 +108,7 @@ const shoreConfigs: Record<HomeShore, ShoreConfig> = {
       { stationId: "51000", name: "Northern Hawaii One", place: "Northeast" },
       { stationId: "51004", name: "Southeast Hawaii", place: "Southeast" },
     ],
-    winds: [],
+    winds: [{ kind: "east-shore", id: "east", name: "Hana" }],
   },
 };
 
@@ -141,116 +137,79 @@ export function HomeRedesign({
     buoys.find((buoy) => buoy.swell) ??
     buoys.find((buoy) => buoy.stationId === config.heroStationId) ??
     buoys[0];
-  const winds = config.winds.map((wind) => {
-    const observation = findWind(snapshot, wind);
-    const reading = liveWind(observation, now);
-    return {
-      ...wind,
-      reading,
-      href: reading?.href ?? observation?.source.sourceUrl ?? null,
-    };
+  const winds = config.winds.flatMap((wind) => {
+    const shown = presentShoreWind(findWind(snapshot, wind), now);
+    return shown ? [{ id: wind.id, name: wind.name, ...shown }] : [];
   });
   const alert = pickMarineAlert(snapshot.alerts, now);
   const forecast = buildForecast(snapshot, config, now);
   const tide = kahuluiTide(snapshot.tide, now);
 
   return (
-    <main className="min-h-screen bg-white text-[#2e2e2e] [color-scheme:light]">
-      <div className="mx-auto w-full max-w-[430px] px-4 pb-8 pt-4">
-        <header className="flex items-center justify-between">
-          <Link href="/home?shore=north" className="flex items-center gap-2 text-[#1b3a6b]">
-            <WaveMark />
-            <span className="text-[15px] font-semibold tracking-[0.16em]">OCEAN STATE</span>
-          </Link>
-          <HomeMenu />
-        </header>
+    <V8Shell section="live">
+      {alert ? <div className="mb-3"><AdvisoryBanner alert={alert} /></div> : null}
 
-        {alert ? <AdvisoryBanner alert={alert} /> : null}
+      <nav aria-label="Shore" className="grid grid-cols-4 gap-1 rounded-ocean bg-[#ececec] p-1">
+        {tabs.map((tab) => {
+          const active = tab.id === shore;
+          return (
+            <Link
+              key={tab.id}
+              href={`/home?shore=${tab.id}`}
+              prefetch={false}
+              aria-current={active ? "page" : undefined}
+              className={
+                active
+                  ? "rounded-ocean bg-[linear-gradient(180deg,#67d2f6_0%,#3cbbe8_100%)] py-2.5 text-center text-[15px] font-semibold text-white"
+                  : "rounded-ocean py-2.5 text-center text-[15px] font-semibold text-[#3a454c]"
+              }
+            >
+              {tab.label}
+            </Link>
+          );
+        })}
+      </nav>
 
-        <nav aria-label="Shore" className="mt-4 grid grid-cols-4 gap-1 rounded-full bg-[#f2f2f2] p-1">
-          {tabs.map((tab) => {
-            const active = tab.id === shore;
-            return (
-              <Link
-                key={tab.id}
-                href={`/home?shore=${tab.id}`}
-                prefetch={false}
-                aria-current={active ? "page" : undefined}
-                className={
-                  active
-                    ? "rounded-full bg-[linear-gradient(180deg,#67d2f6_0%,#3cbbe8_100%)] py-2 text-center text-[12px] font-semibold uppercase tracking-[0.08em] text-white shadow-[0_4px_10px_rgba(60,187,232,0.35)]"
-                    : "rounded-full py-2 text-center text-[12px] font-semibold uppercase tracking-[0.08em] text-[#8b939a]"
-                }
-              >
-                {tab.label}
-              </Link>
-            );
-          })}
-        </nav>
+      <SwellHero title={config.heroTitle} buoy={hero} />
 
-        <SwellHero title={config.heroTitle} buoy={hero} />
+      <V8Card>
+        <V8Heading>Buoys · near to far</V8Heading>
+        <ul>
+          {buoys.map((buoy) => (
+            <li key={buoy.stationId}>
+              <BuoyRow buoy={buoy} />
+            </li>
+          ))}
+        </ul>
+      </V8Card>
 
-        <section className="mt-3 overflow-hidden rounded-[18px] border border-[#e6e6e6] bg-white">
-          <h2 className="px-4 pb-1 pt-3.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8b939a]">
-            Buoys · near to far
-          </h2>
+      <V8Card>
+        <V8Heading>Wind</V8Heading>
+        {winds.length ? (
           <ul>
-            {buoys.map((buoy) => (
-              <li key={buoy.stationId}>
-                <BuoyRow buoy={buoy} />
+            {winds.map((wind) => (
+              <li key={wind.id}>
+                <WindReadout
+                  name={wind.name}
+                  mode={wind.mode}
+                  ageLabel={wind.ageLabel}
+                  direction={wind.direction}
+                  degrees={wind.degrees}
+                  speedText={wind.speedText}
+                  gustText={wind.gustText}
+                  href={wind.href}
+                />
               </li>
             ))}
           </ul>
-        </section>
+        ) : (
+          <p className="px-4 py-5 text-[16px] text-[#3a454c]">No wind reading</p>
+        )}
+      </V8Card>
 
-        <section className="mt-3 overflow-hidden rounded-[18px] border border-[#e6e6e6] bg-white">
-          <h2 className="px-4 pb-1 pt-3.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8b939a]">
-            Wind
-          </h2>
-          {winds.length ? (
-            <ul>
-              {winds.map((wind) => (
-                <li key={wind.id}>
-                  <WindRow wind={wind} />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="px-4 py-6 text-sm text-[#5a6167]">No recent wind for this shore.</p>
-          )}
-        </section>
-
-        <TideCard tide={tide} />
-        <ForecastCard forecast={forecast} />
-
-        <footer className="px-2 pb-2 pt-5 text-center text-[12px] text-[#8b939a]">
-          Data: NOAA NDBC · NWS · NOAA Tides
-        </footer>
-      </div>
-    </main>
-  );
-}
-
-function AdvisoryBanner({ alert }: { alert: WeatherAlert }) {
-  const until = alert.expiresAt ? `Until ${formatUntil(alert.expiresAt)}` : null;
-  const title = alertTitle(alert.event);
-  const className = "mt-4 flex items-start gap-3 rounded-2xl border border-[#f0e2c4] bg-[#fff8ee] px-4 py-3";
-  const body = (
-    <>
-      <AlertTriangle className="mt-0.5 size-5 shrink-0 text-[#e0a23a]" aria-hidden />
-      <span>
-        <span className="block text-[13px] font-bold uppercase tracking-[0.04em] text-[#2e2e2e]">{title}</span>
-        {until ? <span className="mt-0.5 block text-[13px] text-[#5a6167]">{until}</span> : null}
-      </span>
-    </>
-  );
-
-  return alert.source.sourceUrl ? (
-    <a href={alert.source.sourceUrl} target="_blank" rel="noreferrer" className={className}>
-      {body}
-    </a>
-  ) : (
-    <div className={className}>{body}</div>
+      <TideCard tide={tide} />
+      <ForecastCard forecast={forecast} />
+    </V8Shell>
   );
 }
 
@@ -264,8 +223,8 @@ function SwellHero({
   const swell = buoy.swell;
   const href = swell?.href ?? ndbcUrl(buoy.stationId);
   return (
-    <section className="mt-4 overflow-hidden rounded-[20px] bg-[linear-gradient(105deg,#5ed0f5_0%,#2eb4ea_46%,#1496d4_100%)] px-5 pb-4 pt-4 text-white shadow-[0_10px_24px_rgba(20,150,212,0.18)]">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/90">
+    <section className="mt-4 overflow-hidden rounded-ocean bg-[linear-gradient(105deg,#5ed0f5_0%,#2eb4ea_46%,#1496d4_100%)] px-5 pb-4 pt-4 text-white shadow-[0_10px_24px_rgba(20,150,212,0.18)]">
+      <p className="text-[14px] font-semibold text-white/95">
         {title}
         {swell ? " · Live" : ""}
       </p>
@@ -284,15 +243,15 @@ function SwellHero({
           <div className="mb-1.5 flex items-center gap-2">
             {swell.directionDeg !== null ? <TravelArrow degrees={swell.directionDeg} className="size-8 text-white" /> : null}
             <div className="text-right">
-              <p className="text-[28px] font-medium leading-none">{swell.periodSec !== null ? `${Math.round(swell.periodSec)} s` : "—"}</p>
-              <p className="mt-1 text-[13px] font-semibold tracking-[0.08em]">{swell.directionCardinal ?? ""}</p>
+              <p className="text-[30px] font-semibold leading-none">{swell.periodSec !== null ? `${Math.round(swell.periodSec)} s` : "—"}</p>
+              <p className="mt-1 text-[16px] font-semibold">{swell.directionCardinal ?? ""}</p>
             </div>
           </div>
         ) : (
           <p className="mb-3 text-sm font-medium text-white/90">No recent swell</p>
         )}
       </div>
-      <a href={href} target="_blank" rel="noreferrer" className="mt-3 flex items-center gap-1 text-[13px] text-white/90">
+      <a href={href} target="_blank" rel="noreferrer" className="mt-3 flex items-center gap-1 text-[15px] text-white">
         <span>
           {buoy.name} {buoy.stationId}
           {swell ? ` · ${formatAge(swell.ageMinutes)}` : " · Down"}
@@ -319,58 +278,21 @@ function BuoyRow({ buoy }: { buoy: BuoyConfig & { swell: LiveSwell | null } }) {
       href={href}
       target="_blank"
       rel="noreferrer"
-      className="grid grid-cols-[minmax(0,1fr)_auto_16px] items-center gap-x-3 border-t border-[#ededed] px-4 py-3.5"
+      className="grid grid-cols-[minmax(0,1fr)_auto_18px] items-center gap-x-3 border-t border-[#e4e4e4] px-4 py-4"
     >
       <span className="min-w-0">
-        <span className="block text-[15px] font-semibold leading-tight text-[#2e2e2e]">
-          {buoy.name} <span className="font-medium text-[#5a6167]">{buoy.stationId}</span>
+        <span className="block text-[17px] font-semibold leading-tight text-[#1c1c1c]">
+          {buoy.name} <span className="font-medium text-[#3a454c]">{buoy.stationId}</span>
         </span>
-        <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] font-medium text-[#8b939a]">
-          <span className="font-semibold uppercase tracking-[0.06em]">{buoy.place}</span>
+        <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[14px] text-[#3a454c]">
+          <span>{buoy.place}</span>
           <StatusMark live={Boolean(swell)} />
           <span>{swell ? `Live · ${formatAge(swell.ageMinutes)}` : "Down"}</span>
         </span>
       </span>
-      <span className="text-right text-[13px] font-semibold leading-tight text-[#2e2e2e]">{reading}</span>
-      <ChevronRight className="size-4 text-[#c5c8cc]" aria-hidden />
+      <span className="text-right text-[16px] font-bold leading-tight text-[#1c1c1c]">{reading}</span>
+      <ChevronRight className="size-5 text-[#8b939a]" aria-hidden />
     </a>
-  );
-}
-
-function WindRow({ wind }: { wind: WindConfig & { reading: LiveWind | null; href: string | null } }) {
-  const reading = wind.reading;
-  const content = (
-    <>
-      <span className="min-w-0">
-        <span className="block text-[16px] font-semibold text-[#2e2e2e]">{wind.name}</span>
-        <span className="mt-1.5 flex items-center gap-1.5 text-[12px] text-[#8b939a]">
-          <StatusMark live={Boolean(reading)} />
-          <span>{reading ? `Live · ${formatAge(reading.ageMinutes)}` : "No recent wind"}</span>
-        </span>
-      </span>
-      <span className="ml-auto flex items-center gap-2.5">
-        {reading ? (
-          <>
-            {reading.directionDeg !== null ? <TravelArrow degrees={reading.directionDeg} className="size-5 text-[#3cbbe8]" /> : null}
-            <span className="text-[15px] font-semibold text-[#1aa3d6]">{reading.directionCardinal ?? "Variable"}</span>
-            <span className="text-[15px] font-semibold text-[#2e2e2e]">{Math.round(reading.speedKt)} kt</span>
-            {reading.gustKt !== null ? <span className="text-[13px] text-[#8b939a]">gust {Math.round(reading.gustKt)}</span> : null}
-          </>
-        ) : (
-          <span className="text-[15px] font-semibold text-[#2e2e2e]">—</span>
-        )}
-        {wind.href ? <ChevronRight className="size-4 text-[#c5c8cc]" aria-hidden /> : null}
-      </span>
-    </>
-  );
-
-  const className = "flex items-center gap-3 border-t border-[#ededed] px-4 py-5";
-  return wind.href ? (
-    <a href={wind.href} target="_blank" rel="noreferrer" className={className}>
-      {content}
-    </a>
-  ) : (
-    <div className={className}>{content}</div>
   );
 }
 
@@ -385,20 +307,21 @@ function TideCard({
   };
 }) {
   return (
-    <section className="mt-3 rounded-[18px] border border-[#e6e6e6] bg-white px-4 py-4">
-      <div className="flex items-center gap-3">
-        <TideMark />
-        <div className="min-w-0 flex-1">
+    <section className="v8-prediction mt-3 rounded-ocean border border-[#e4d3b0] px-4 py-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <a href={tide.href} target="_blank" rel="noreferrer" className="text-[16px] font-semibold text-[#2e2e2e]">
+            <TideMark />
+            <a href={tide.href} target="_blank" rel="noreferrer" className="text-[18px] font-semibold text-[#1c1c1c]">
               Kahului
             </a>
-            <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8b939a]">Predicted</span>
+            <span className="text-[14px] font-semibold text-[#8a5a12]">Predicción</span>
           </div>
-          <p className="mt-1 text-[13px] leading-5 text-[#5a6167]">{tide.summary ?? "No tide prediction"}</p>
+          <p className="mt-1 text-[13px] text-[#5c4a28]">Not a live reading</p>
         </div>
         <TideCurve events={tide.events} now={tide.now} />
       </div>
+      <p className="mt-3 text-[17px] leading-6 text-[#1c1c1c]">{tide.summary ?? "No tide prediction"}</p>
     </section>
   );
 }
@@ -411,16 +334,16 @@ function ForecastCard({
   } | null;
 }) {
   return (
-    <section className="mt-3 overflow-hidden rounded-[18px] border border-[#e6e6e6] bg-white">
-      <div className="px-4 pb-2 pt-3.5">
-        <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8b939a]">Forecast</h2>
-        <p className="mt-1 text-[12px] text-[#8b939a]">3-day estimate · not observed</p>
+    <section className="v8-prediction mt-3 overflow-hidden rounded-ocean border border-[#e4d3b0]">
+      <div className="px-4 pb-2 pt-4">
+        <h2 className="text-[16px] font-semibold text-[#8a5a12]">Predicción</h2>
+        <p className="mt-1 text-[14px] text-[#5c4a28]">3-day estimate · not observed</p>
       </div>
       {forecast ? (
         <div className="overflow-x-auto px-3 pb-3">
           <table className="w-full min-w-[360px] border-collapse text-left">
             <thead>
-              <tr className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#a0a7ad]">
+              <tr className="text-[12px] font-semibold text-[#5c4a28]">
                 <th className="px-1 py-2 font-semibold">Day</th>
                 <th className="px-1 py-2 font-semibold">Surf</th>
                 <th className="px-1 py-2 font-semibold">Swell</th>
@@ -430,24 +353,24 @@ function ForecastCard({
             </thead>
             <tbody>
               {forecast.days.map((day) => (
-                <tr key={day.label} className="border-t border-[#f0f0f0] text-[13px]">
-                  <th className="whitespace-nowrap px-1 py-2.5 text-left font-semibold text-[#2e2e2e]">{day.label}</th>
-                  <td className="whitespace-nowrap px-1 py-2.5 text-[#2e2e2e]">{day.surf ?? "—"}</td>
-                  <td className="whitespace-nowrap px-1 py-2.5 text-[#2e2e2e]">{day.swell ?? "—"}</td>
-                  <td className="whitespace-nowrap px-1 py-2.5 text-[#1aa3d6]">
+                <tr key={day.label} className="border-t border-[#eadcc4] text-[15px]">
+                  <th className="whitespace-nowrap px-1 py-3 text-left font-semibold text-[#1c1c1c]">{day.label}</th>
+                  <td className="whitespace-nowrap px-1 py-3 text-[#1c1c1c]">{day.surf ?? "—"}</td>
+                  <td className="whitespace-nowrap px-1 py-3 text-[#1c1c1c]">{day.swell ?? "—"}</td>
+                  <td className="whitespace-nowrap px-1 py-3 text-[#0c7eab]">
                     {day.direction ? (
                       <span className="inline-flex items-center gap-1 font-semibold">
                         {day.directionDeg !== null ? <TravelArrow degrees={day.directionDeg} className="size-3.5" /> : null}
                         {day.direction}
                       </span>
                     ) : (
-                      <span className="text-[#2e2e2e]">—</span>
+                      <span className="text-[#1c1c1c]">—</span>
                     )}
                   </td>
-                  <td className="whitespace-nowrap px-1 py-2.5">
+                  <td className="whitespace-nowrap px-1 py-3">
                     {day.wind ? (
-                      <span className="inline-flex items-center gap-1.5 font-medium text-[#2e2e2e]">
-                        <span className="size-2.5 rounded-[3px]" style={{ backgroundColor: windColor(day.windKt) }} aria-hidden />
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-[#1c1c1c]">
+                        <span className="size-2.5 rounded-ocean" style={{ backgroundColor: windColor(day.windKt) }} aria-hidden />
                         {day.wind}
                       </span>
                     ) : (
@@ -460,7 +383,7 @@ function ForecastCard({
           </table>
         </div>
       ) : (
-        <p className="px-4 pb-5 text-sm text-[#5a6167]">Forecast unavailable</p>
+        <p className="px-4 pb-5 text-[16px] text-[#3a454c]">Forecast unavailable</p>
       )}
     </section>
   );
@@ -468,9 +391,9 @@ function ForecastCard({
 
 function StatusMark({ live }: { live: boolean }) {
   return live ? (
-    <span className="size-1.5 rounded-full bg-[#2faf62]" aria-hidden />
+    <span className="size-2 rounded-full bg-[#1f8f4e]" aria-hidden />
   ) : (
-    <span className="size-1.5 rounded-full border border-[#c5c5c5]" aria-hidden />
+    <span className="size-2 rounded-full border border-[#6d767c]" aria-hidden />
   );
 }
 
@@ -479,27 +402,6 @@ function TravelArrow({ degrees, className }: { degrees: number; className?: stri
   return (
     <svg viewBox="0 0 24 24" className={className} style={{ transform: `rotate(${travel}deg)` }} aria-hidden>
       <path d="M12 2.2 18.4 19.2 12 15.6 5.6 19.2 12 2.2Z" fill="currentColor" />
-    </svg>
-  );
-}
-
-function WaveMark() {
-  return (
-    <svg viewBox="0 0 28 16" className="h-4 w-7" aria-hidden>
-      <path
-        d="M1 6.5c2.2 0 2.2-3.2 4.4-3.2S7.6 6.5 9.8 6.5s2.2-3.2 4.4-3.2 2.2 3.2 4.4 3.2 2.2-3.2 4.4-3.2 2.2 3.2 4.4 3.2"
-        fill="none"
-        stroke="#1b3a6b"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-      />
-      <path
-        d="M1 12.2c2.2 0 2.2-2.6 4.4-2.6s2.2 2.6 4.4 2.6 2.2-2.6 4.4-2.6 2.2 2.6 4.4 2.6 2.2-2.6 4.4-2.6 2.2 2.6 4.4 2.6"
-        fill="none"
-        stroke="#3cbbe8"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-      />
     </svg>
   );
 }
@@ -701,10 +603,50 @@ function findSwell(snapshot: OceanConditionSnapshot, stationId: string): SwellOb
 }
 
 function findWind(snapshot: OceanConditionSnapshot, wind: WindConfig): WindObservation | null {
+  if (wind.kind === "east-shore") {
+    const window = snapshot.shoreForecastWindows.east[0];
+    if (!window) return null;
+    return {
+      speedKt: window.windSpeedKt,
+      gustKt: window.windGustKt,
+      directionDeg: window.windDirectionDeg,
+      directionCardinal: window.windDirectionCardinal,
+      source: window.source,
+    };
+  }
   if (wind.kind === "coastal") {
     return snapshot.coastalWinds.find((item) => item.id === wind.id)?.observation ?? null;
   }
   return snapshot.harborWinds.find((item) => item.id === wind.id)?.observation ?? null;
+}
+
+function presentShoreWind(wind: WindObservation | null, now: number) {
+  if (!wind || wind.source.status === "mock" || wind.source.status === "missing" || wind.source.status === "error") return null;
+  const speedText = shoreWindSpeed(wind);
+  if (!speedText) return null;
+  const forecast = /forecast|model|proxy/i.test(wind.source.source) || wind.source.status === "stale";
+  const age = ageMinutes(wind.source, now);
+  const live = isFreshObservation(wind.source, now);
+  if (!live && !forecast) return null;
+  return {
+    mode: live ? "live" as const : "prediction" as const,
+    ageLabel: live && age !== null ? formatAge(age) : null,
+    direction: wind.directionCardinal,
+    degrees: wind.directionDeg,
+    speedText,
+    gustText: wind.gustKt !== null ? `gust ${Math.round(wind.gustKt)}` : null,
+    href: wind.source.sourceUrl ?? null,
+  };
+}
+
+function shoreWindSpeed(wind: WindObservation) {
+  const range = wind.speedRangeKt;
+  const forecast = /forecast|model|proxy/i.test(wind.source.source);
+  if (forecast && range && Math.round(range[0]) !== Math.round(range[1])) {
+    return `${Math.round(range[0])}–${Math.round(range[1])}`;
+  }
+  if (wind.speedKt === null) return null;
+  return String(Math.round(wind.speedKt));
 }
 
 function liveSwell(swell: SwellObservation | null, stationId: string, now: number): LiveSwell | null {
@@ -719,20 +661,6 @@ function liveSwell(swell: SwellObservation | null, stationId: string, now: numbe
     directionCardinal: swell.directionCardinal,
     ageMinutes: age,
     href: swell.source.sourceUrl ?? ndbcUrl(stationId),
-  };
-}
-
-function liveWind(wind: WindObservation | null, now: number): LiveWind | null {
-  if (!wind || wind.speedKt === null || !isFreshObservation(wind.source, now)) return null;
-  const age = ageMinutes(wind.source, now);
-  if (age === null) return null;
-  return {
-    speedKt: wind.speedKt,
-    gustKt: wind.gustKt,
-    directionDeg: wind.directionDeg,
-    directionCardinal: wind.directionCardinal,
-    ageMinutes: age,
-    href: wind.source.sourceUrl ?? null,
   };
 }
 
@@ -751,49 +679,6 @@ function ageMinutes(source: SourceMeta, now: number) {
   if (!source.observedAt) return null;
   const age = Math.round((now - new Date(source.observedAt).getTime()) / 60000);
   return Number.isFinite(age) ? Math.max(0, age) : null;
-}
-
-function pickMarineAlert(alerts: WeatherAlert[], now: number) {
-  const active = alerts.filter((alert) => {
-    if (!isMarineAlert(alert.event)) return false;
-    if (alert.source.status === "mock" || alert.source.status === "missing" || alert.source.status === "error") return false;
-    if (alert.effectiveAt && new Date(alert.effectiveAt).getTime() > now) return false;
-    if (alert.expiresAt && new Date(alert.expiresAt).getTime() <= now) return false;
-    return true;
-  });
-  return active.sort((left, right) => {
-    const rank = alertRank(left.event) - alertRank(right.event);
-    if (rank !== 0) return rank;
-    return new Date(right.expiresAt ?? 0).getTime() - new Date(left.expiresAt ?? 0).getTime();
-  })[0] ?? null;
-}
-
-function isMarineAlert(event: string) {
-  return /small craft|gale|storm warning|hurricane|high surf|hazardous seas|special marine|tropical/i.test(event);
-}
-
-function alertRank(event: string) {
-  const name = event.toLowerCase();
-  if (name.includes("hurricane warning")) return 0;
-  if (name.includes("tropical storm warning")) return 1;
-  if (name.includes("storm warning")) return 2;
-  if (name.includes("gale")) return 3;
-  if (name.includes("small craft")) return 4;
-  if (name.includes("high surf warning")) return 5;
-  if (name.includes("high surf")) return 6;
-  return 7;
-}
-
-function alertTitle(event: string) {
-  if (/small craft/i.test(event)) return "Small Craft Advisory";
-  if (/high surf warning/i.test(event)) return "High Surf Warning";
-  if (/high surf/i.test(event)) return "High Surf Advisory";
-  if (/gale warning/i.test(event)) return "Gale Warning";
-  if (/hurricane warning/i.test(event)) return "Hurricane Warning";
-  if (/hurricane watch/i.test(event)) return "Hurricane Watch";
-  if (/tropical storm warning/i.test(event)) return "Tropical Storm Warning";
-  if (/tropical storm watch/i.test(event)) return "Tropical Storm Watch";
-  return event.replace(/\b[A-Z]{2,3}\d{3}\b/g, "").replace(/\s+/g, " ").trim();
 }
 
 function ndbcUrl(stationId: string) {
@@ -818,15 +703,6 @@ function formatClock(value: string) {
     minute: "2-digit",
     timeZone: HAWAII_TZ,
   }).format(new Date(value));
-}
-
-function formatUntil(value: string) {
-  const time = formatClock(value).replace(":00", "");
-  const day = new Intl.DateTimeFormat("en-US", {
-    weekday: "long",
-    timeZone: HAWAII_TZ,
-  }).format(new Date(value));
-  return `${time} ${day}`;
 }
 
 function windColor(knots: number) {
