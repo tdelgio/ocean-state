@@ -1,4 +1,4 @@
-import { AdvisoryBanner, pickMarineAlert, TravelArrow, V8Card, V8Heading, V8Shell, WindReadout } from "@/components/ocean/v8";
+import { AdvisoryBanner, BuoyMetrics, pickMarineAlert, TravelArrow, V8Card, V8Heading, V8Shell, WindReadout } from "@/components/ocean/v8";
 import type { MarineForecastDay, OceanConditionSnapshot, SwellObservation, WindObservation } from "@/lib/ocean";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
@@ -86,7 +86,8 @@ function ChannelDetail({
 
   return (
     <>
-      <p className="mt-3 text-[15px] text-[#3a454c]">{detail}</p>
+      <p className="mt-4 text-[16px] font-medium text-[#1c1c1c]">{channel.displayName}</p>
+      <p className="mt-0.5 text-[15px] text-[#3a454c]">{detail}</p>
       <V8Card>
         <V8Heading>Wind</V8Heading>
         {wind ? (
@@ -105,36 +106,41 @@ function ChannelDetail({
         )}
       </V8Card>
       <V8Card prediction>
-        <V8Heading>Seas</V8Heading>
-        <div className="border-t border-[#eadcc4] px-4 py-4">
-          <p className="text-[14px] font-semibold text-[#8a5a12]">Predicción</p>
-          <p className="mt-1 text-[13px] text-[#5c4a28]">Not a live reading</p>
-          <p className="mt-3 text-[22px] font-semibold leading-tight text-[#1c1c1c]">
-            {swell ?? cleanSeas(channel.seas) ?? "No sea forecast"}
-          </p>
+        <div className="px-4 pb-2 pt-4">
+          <h2 className="text-[16px] font-semibold text-[#8a5a12]">Predicción</h2>
+          <p className="mt-1 text-[14px] text-[#5c4a28]">Not a live reading</p>
+        </div>
+        <div className="grid gap-3 px-4 pb-4 sm:grid-cols-2">
+          <div className="rounded-ocean bg-white/70 px-3 py-3">
+            <p className="text-[13px] font-semibold text-[#3a454c]">Seas</p>
+            <p className="mt-2 text-[22px] font-bold leading-tight text-[#1c1c1c]">{swell ?? "No swell detail"}</p>
+            {cleanSeas(channel.seas) ? <p className="mt-1 text-[15px] text-[#3a454c]">{cleanSeas(channel.seas)}</p> : null}
+          </div>
+          <div className="rounded-ocean bg-white/70 px-3 py-3">
+            <p className="text-[13px] font-semibold text-[#3a454c]">Surface current</p>
+            {currentUsable ? (
+              <p className="mt-2 flex items-end gap-2 text-[#1c1c1c]">
+                <span className="text-[28px] font-bold leading-none">
+                  {current.speedKt?.toFixed(1)}
+                  <span className="ml-1 text-[15px] font-medium">kt</span>
+                </span>
+                <span className="mb-0.5 flex items-center gap-1 text-[20px] font-semibold text-[#0c7eab]">
+                  {current.directionDeg !== null ? <TravelArrow degrees={current.directionDeg} className="size-5" /> : null}
+                  {current.directionCardinal ?? ""}
+                </span>
+              </p>
+            ) : (
+              <p className="mt-2 text-[16px] text-[#3a454c]">No current estimate</p>
+            )}
+          </div>
+          {channel.rainSummary ? (
+            <div className="rounded-ocean bg-white/70 px-3 py-3 sm:col-span-2">
+              <p className="text-[13px] font-semibold text-[#3a454c]">Showers</p>
+              <p className="mt-2 text-[16px] leading-6 text-[#1c1c1c]">{channel.rainSummary}</p>
+            </div>
+          ) : null}
         </div>
       </V8Card>
-      {currentUsable ? (
-        <V8Card prediction>
-          <V8Heading>Surface current</V8Heading>
-          <div className="flex items-end justify-between gap-3 border-t border-[#eadcc4] px-4 py-4">
-            <div>
-              <p className="text-[14px] font-semibold text-[#8a5a12]">Predicción</p>
-              <p className="mt-1 text-[13px] text-[#5c4a28]">Not a live reading</p>
-            </div>
-            <p className="text-right">
-              <span className="block text-[32px] font-semibold leading-none text-[#1c1c1c]">
-                {current.speedKt?.toFixed(1)}
-                <span className="ml-1 text-[16px] font-medium text-[#3a454c]">kt</span>
-              </span>
-              <span className="mt-1 flex items-center justify-end gap-1 text-[22px] font-semibold text-[#0c7eab]">
-                {current.directionDeg !== null ? <TravelArrow degrees={current.directionDeg} className="size-5" /> : null}
-                {current.directionCardinal ?? ""}
-              </span>
-            </p>
-          </div>
-        </V8Card>
-      ) : null}
       {days.length ? <ChannelDays days={days} /> : null}
     </>
   );
@@ -144,28 +150,48 @@ function ChannelDays({ days }: { days: MarineForecastDay[] }) {
   return (
     <V8Card prediction>
       <div className="px-4 pb-2 pt-4">
-        <h2 className="text-[14px] font-semibold text-[#3a454c]">Predicción</h2>
-        <p className="mt-1 text-[14px] text-[#5c4a28]">Coming days · not observed</p>
+        <h2 className="text-[16px] font-semibold text-[#8a5a12]">Coming days</h2>
+        <p className="mt-1 text-[14px] text-[#5c4a28]">Predicción · not observed</p>
       </div>
-      <ul>
-        {days.map((day) => {
-          const wind = predictionWind(day.wind);
-          const energy = day.groundswell.heightFt !== null ? day.groundswell : day.bumpEnergy.heightFt !== null ? day.bumpEnergy : null;
-          return (
-            <li key={day.dayLabel} className="border-t border-[#eadcc4] px-4 py-3">
-              <p className="text-[16px] font-semibold text-[#1c1c1c]">{plainDay(day.dayLabel)}</p>
-              <p className="mt-1 text-[15px] text-[#1c1c1c]">
-                {energy?.heightFt !== null && energy?.heightFt !== undefined
-                  ? `${formatFeet(energy.heightFt)} ft${energy.periodSec !== null ? ` @ ${Math.round(energy.periodSec)}s` : ""} ${energy.directionCardinal ?? ""}`.trim()
-                  : "No swell detail"}
-              </p>
-              <p className="mt-0.5 text-[15px] font-semibold text-[#1c1c1c]">
-                {wind ? `${wind.direction ?? ""} ${wind.speedText} kt`.trim() : "No wind detail"}
-              </p>
-            </li>
-          );
-        })}
-      </ul>
+      <div className="overflow-x-auto px-3 pb-3">
+        <table className="w-full min-w-[320px] border-collapse text-left">
+          <thead>
+            <tr className="text-[12px] font-semibold text-[#5c4a28]">
+              <th className="px-1 py-2 font-semibold">Day</th>
+              <th className="px-1 py-2 font-semibold">Swell</th>
+              <th className="px-1 py-2 font-semibold">Dir</th>
+              <th className="px-1 py-2 font-semibold">Wind</th>
+            </tr>
+          </thead>
+          <tbody>
+            {days.map((day) => {
+              const wind = predictionWind(day.wind);
+              const energy = day.groundswell.heightFt !== null ? day.groundswell : day.bumpEnergy.heightFt !== null ? day.bumpEnergy : null;
+              return (
+                <tr key={day.dayLabel} className="border-t border-[#eadcc4] text-[15px]">
+                  <th className="whitespace-nowrap px-1 py-3 text-left font-semibold text-[#1c1c1c]">{plainDay(day.dayLabel)}</th>
+                  <td className="whitespace-nowrap px-1 py-3 text-[#1c1c1c]">
+                    {energy?.heightFt !== null && energy?.heightFt !== undefined
+                      ? `${formatFeet(energy.heightFt)} ft${energy.periodSec !== null ? ` @ ${Math.round(energy.periodSec)}s` : ""}`
+                      : "—"}
+                  </td>
+                  <td className="whitespace-nowrap px-1 py-3 font-semibold text-[#0c7eab]">
+                    {energy?.directionCardinal ? (
+                      <span className="inline-flex items-center gap-1">
+                        {cardinalDegrees(energy.directionCardinal) !== null ? <TravelArrow degrees={cardinalDegrees(energy.directionCardinal) ?? 0} className="size-3.5" /> : null}
+                        {energy.directionCardinal}
+                      </span>
+                    ) : "—"}
+                  </td>
+                  <td className="whitespace-nowrap px-1 py-3 font-semibold text-[#1c1c1c]">
+                    {wind ? `${wind.direction ?? ""} ${wind.speedText} kt`.trim() : "—"}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
     </V8Card>
   );
 }
@@ -178,24 +204,32 @@ function OffshoreBuoys({ snapshot, now }: { snapshot: OceanConditionSnapshot; no
         {offshoreBuoys.map((buoy) => {
           const swell = liveSwell(findSwell(snapshot, buoy.stationId), buoy.stationId, now);
           const href = swell?.href ?? `https://www.ndbc.noaa.gov/station_page.php?station=${buoy.stationId.toLowerCase()}`;
-          const reading = swell
-            ? [`${swell.heightFt.toFixed(1)} ft`, swell.periodSec !== null ? `@ ${Math.round(swell.periodSec)} s` : null, swell.directionCardinal].filter(Boolean).join(" ")
-            : "—";
           return (
             <li key={buoy.stationId}>
-              <a href={href} target="_blank" rel="noreferrer" className="grid grid-cols-[minmax(0,1fr)_auto_16px] items-center gap-3 border-t border-[#e4e4e4] px-4 py-4">
-                <span>
-                  <span className="block text-[17px] font-semibold leading-tight text-[#1c1c1c]">
-                    {buoy.name} <span className="font-medium text-[#3a454c]">{buoy.stationId}</span>
+              <a href={href} target="_blank" rel="noreferrer" className="block border-t border-[#e4e4e4] px-4 py-5">
+                <span className="flex items-start justify-between gap-3">
+                  <span>
+                    <span className="block text-[18px] font-semibold leading-tight text-[#1c1c1c]">
+                      {buoy.name} <span className="font-medium text-[#3a454c]">{buoy.stationId}</span>
+                    </span>
+                    <span className="mt-1.5 flex flex-wrap items-center gap-2 text-[15px] text-[#3a454c]">
+                      <span>{buoy.place}</span>
+                      <span className={swell ? "size-2 rounded-full bg-[#1f8f4e]" : "size-2 rounded-full border border-[#6d767c]"} aria-hidden />
+                      <span>{swell ? `Live · ${formatAge(swell.ageMinutes)}` : "Down"}</span>
+                    </span>
                   </span>
-                  <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[14px] text-[#3a454c]">
-                    <span>{buoy.place}</span>
-                    <span className={swell ? "size-2 rounded-full bg-[#1f8f4e]" : "size-2 rounded-full border border-[#8b939a]"} aria-hidden />
-                    <span>{swell ? `Live · ${formatAge(swell.ageMinutes)}` : "Down"}</span>
-                  </span>
+                  <ChevronRight className="mt-1 size-5 shrink-0 text-[#8b939a]" aria-hidden />
                 </span>
-                <span className="text-right text-[16px] font-bold text-[#1c1c1c]">{reading}</span>
-                <ChevronRight className="size-5 text-[#8b939a]" aria-hidden />
+                {swell ? (
+                  <BuoyMetrics
+                    heightFt={swell.heightFt}
+                    periodSec={swell.periodSec}
+                    directionDeg={swell.directionDeg}
+                    directionCardinal={swell.directionCardinal}
+                  />
+                ) : (
+                  <p className="mt-4 text-[16px] text-[#3a454c]">No recent swell</p>
+                )}
               </a>
             </li>
           );
@@ -244,6 +278,13 @@ function plainDay(label: string) {
   return label.trim().replace(/\b\w/g, (letter) => letter.toUpperCase()).replace(/\s+/g, " ");
 }
 
+function cardinalDegrees(cardinal: string | null) {
+  if (!cardinal) return null;
+  const directions = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
+  const index = directions.indexOf(cardinal.toUpperCase());
+  return index >= 0 ? index * 22.5 : null;
+}
+
 function formatFeet(feet: number) {
   return Number.isInteger(feet) ? String(feet) : feet.toFixed(1);
 }
@@ -262,6 +303,7 @@ function liveSwell(swell: SwellObservation | null, stationId: string, now: numbe
   return {
     heightFt: swell.heightFt,
     periodSec: swell.dominantPeriodSec,
+    directionDeg: swell.directionDeg,
     directionCardinal: swell.directionCardinal,
     ageMinutes: age,
     href: swell.source.sourceUrl ?? `https://www.ndbc.noaa.gov/station_page.php?station=${stationId.toLowerCase()}`,

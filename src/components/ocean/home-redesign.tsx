@@ -1,4 +1,4 @@
-import { AdvisoryBanner, pickMarineAlert, V8Card, V8Heading, V8Shell, WindReadout } from "@/components/ocean/v8";
+import { AdvisoryBanner, BuoyMetrics, pickMarineAlert, V8Card, V8Heading, V8Shell, WindReadout } from "@/components/ocean/v8";
 import type {
   MarineForecastDay,
   OceanConditionSnapshot,
@@ -143,7 +143,7 @@ export function HomeRedesign({
   });
   const alert = pickMarineAlert(snapshot.alerts, now);
   const forecast = buildForecast(snapshot, config, now);
-  const tide = kahuluiTide(snapshot.tide, now);
+  const tide = tideForShore(snapshot, shore, now);
 
   return (
     <V8Shell section="live">
@@ -265,33 +265,32 @@ function SwellHero({
 function BuoyRow({ buoy }: { buoy: BuoyConfig & { swell: LiveSwell | null } }) {
   const swell = buoy.swell;
   const href = swell?.href ?? ndbcUrl(buoy.stationId);
-  const reading = swell
-    ? [
-        `${formatHeight(swell.heightFt)} ft`,
-        swell.periodSec !== null ? `@ ${Math.round(swell.periodSec)} s` : null,
-        swell.directionCardinal,
-      ].filter(Boolean).join(" ")
-    : "—";
 
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-      className="grid grid-cols-[minmax(0,1fr)_auto_18px] items-center gap-x-3 border-t border-[#e4e4e4] px-4 py-4"
-    >
-      <span className="min-w-0">
-        <span className="block text-[17px] font-semibold leading-tight text-[#1c1c1c]">
-          {buoy.name} <span className="font-medium text-[#3a454c]">{buoy.stationId}</span>
+    <a href={href} target="_blank" rel="noreferrer" className="block border-t border-[#e4e4e4] px-4 py-5">
+      <span className="flex items-start justify-between gap-3">
+        <span className="min-w-0">
+          <span className="block text-[18px] font-semibold leading-tight text-[#1c1c1c]">
+            {buoy.name} <span className="font-medium text-[#3a454c]">{buoy.stationId}</span>
+          </span>
+          <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] text-[#3a454c]">
+            <span>{buoy.place}</span>
+            <StatusMark live={Boolean(swell)} />
+            <span>{swell ? `Live · ${formatAge(swell.ageMinutes)}` : "Down"}</span>
+          </span>
         </span>
-        <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[14px] text-[#3a454c]">
-          <span>{buoy.place}</span>
-          <StatusMark live={Boolean(swell)} />
-          <span>{swell ? `Live · ${formatAge(swell.ageMinutes)}` : "Down"}</span>
-        </span>
+        <ChevronRight className="mt-1 size-5 shrink-0 text-[#8b939a]" aria-hidden />
       </span>
-      <span className="text-right text-[16px] font-bold leading-tight text-[#1c1c1c]">{reading}</span>
-      <ChevronRight className="size-5 text-[#8b939a]" aria-hidden />
+      {swell ? (
+        <BuoyMetrics
+          heightFt={swell.heightFt}
+          periodSec={swell.periodSec}
+          directionDeg={swell.directionDeg}
+          directionCardinal={swell.directionCardinal}
+        />
+      ) : (
+        <p className="mt-4 text-[16px] text-[#3a454c]">No recent swell</p>
+      )}
     </a>
   );
 }
@@ -300,6 +299,7 @@ function TideCard({
   tide,
 }: {
   tide: {
+    name: string;
     href: string;
     summary: string | null;
     events: TideEvent[];
@@ -313,9 +313,9 @@ function TideCard({
           <div className="flex flex-wrap items-center gap-2">
             <TideMark />
             <a href={tide.href} target="_blank" rel="noreferrer" className="text-[18px] font-semibold text-[#1c1c1c]">
-              Kahului
+              {tide.name}
             </a>
-            <span className="text-[14px] font-semibold text-[#8a5a12]">Predicción</span>
+            <span className="text-[14px] font-semibold text-[#8a5a12]">Predicted</span>
           </div>
           <p className="mt-1 text-[13px] text-[#5c4a28]">Not a live reading</p>
         </div>
@@ -579,8 +579,17 @@ function summarizeSurf(value: string | null | undefined) {
   return min === max ? `${format(min)} ft` : `${format(min)}-${format(max)} ft`;
 }
 
-function kahuluiTide(tide: TideObservation, now: number) {
-  const href = tide.source.sourceUrl ?? `https://tidesandcurrents.noaa.gov/stationhome.html?id=${tide.stationId || "1615680"}`;
+function tideForShore(snapshot: OceanConditionSnapshot, shore: HomeShore, now: number) {
+  if (shore === "south") return presentTide("Kihei", snapshot.shoreTides.south, now);
+  if (shore === "west") return presentTide("Lahaina", snapshot.shoreTides.west, now);
+  return presentTide("Kahului", snapshot.shoreTides.north, now);
+}
+
+function presentTide(name: string, tide: TideObservation, now: number) {
+  const href = tide.source.sourceUrl
+    ?? (tide.stationId.startsWith("TPT")
+      ? `https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=${tide.stationId}`
+      : `https://tidesandcurrents.noaa.gov/stationhome.html?id=${tide.stationId || "1615680"}`);
   const usable = tide.source.status !== "mock" && tide.source.status !== "missing" && tide.source.status !== "error";
   const events = usable ? tide.predictions : [];
   const upcoming = [tide.nextHigh, tide.nextLow]
@@ -591,7 +600,7 @@ function kahuluiTide(tide: TideObservation, now: number) {
         .map((event) => `${event.type === "high" ? "High" : "Low"} ${event.heightFt.toFixed(1)} ft at ${formatClock(event.time)}`)
         .join(" · ")
     : null;
-  return { href, summary, events, now };
+  return { name, href, summary, events, now };
 }
 
 function findSwell(snapshot: OceanConditionSnapshot, stationId: string): SwellObservation | null {

@@ -175,6 +175,57 @@ export function pickMarineAlert(alerts: WeatherAlert[], now: number) {
   })[0] ?? null;
 }
 
+export function BuoyMetrics({
+  heightFt,
+  periodSec,
+  directionDeg,
+  directionCardinal,
+}: {
+  heightFt: number;
+  periodSec: number | null;
+  directionDeg: number | null;
+  directionCardinal: string | null;
+}) {
+  return (
+    <div className="mt-4 grid grid-cols-3 gap-3">
+      <BuoyMetric icon={<WaveGlyph />} label="Height" value={`${heightFt.toFixed(1)} ft`} />
+      <BuoyMetric icon={<PeriodGlyph />} label="Period" value={periodSec !== null ? `${Math.round(periodSec)} s` : "—"} />
+      <BuoyMetric
+        icon={directionDeg !== null ? <TravelArrow degrees={directionDeg} className="size-5 text-[#0c7eab]" /> : <span className="size-5" />}
+        label="Direction"
+        value={directionCardinal ?? "—"}
+      />
+    </div>
+  );
+}
+
+function BuoyMetric({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
+  return (
+    <div className="rounded-ocean bg-[#f4f7f8] px-2 py-3 text-center">
+      <div className="flex justify-center text-[#0c7eab]">{icon}</div>
+      <p className="mt-1.5 text-[18px] font-bold leading-none text-[#1c1c1c]">{value}</p>
+      <p className="mt-1.5 text-[12px] font-medium text-[#3a454c]">{label}</p>
+    </div>
+  );
+}
+
+function WaveGlyph() {
+  return (
+    <svg viewBox="0 0 24 16" className="h-5 w-6" aria-hidden>
+      <path d="M1 11c2.2 0 2.2-4 4.4-4s2.2 4 4.4 4 2.2-4 4.4-4 2.2 4 4.4 4 2.2-4 4.4-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function PeriodGlyph() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-5" aria-hidden>
+      <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export function TravelArrow({ degrees, className }: { degrees: number; className?: string }) {
   const travel = ((degrees + 180) % 360 + 360) % 360;
   return (
