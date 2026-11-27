@@ -1,0 +1,2 @@
+#YY MM DD hh mm SEP_FREQ frequency energy
+2026 11 27 14 30 0.0200 0.0333 0.10 0.0500 0.20 0.1000 1.50

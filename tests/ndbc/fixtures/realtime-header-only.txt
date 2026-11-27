@@ -1,0 +1,2 @@
+#YY  MM DD hh mm WDIR WSPD GST WVHT DPD APD MWD
+#yr  mo dy hr mn degT m/s  m/s    m sec sec degT

@@ -1,0 +1,2 @@
+# hour-only row: column 5 is above 59 so it is not treated as a minute
+2026 11 27 14 99 0.1000 1.25 0.2000 0.40
