@@ -1,0 +1,17 @@
+# Health log
+
+Automated daily availability check of the observed data sources, not forecasts. Each row is one run of `scripts/health-check.mjs`.
+
+Checked sources:
+
+- Production site. The default is the repository homepage, `https://ocean-state.vercel.app`. Set `PROD_URL` to override it. The cell is `skipped` when that URL is empty.
+- NDBC realtime buoys `51205`, `51213`, and `51001` (`data/realtime2/{id}.txt`). `OK (Xh)` means HTTP 200 and the newest observation is under 3 hours old. `stale (Xh)` means the file loaded but the newest observation is 3 hours old or older.
+- NOAA CO-OPS high/low predictions for Kahului `1615680`, using the same datagetter predictions request as the app (`product=predictions`, datum `MLLW`, interval `hilo`) for the current Hawaii date. `OK` means HTTP 200 and a non-empty prediction list.
+
+`FAIL (reason)` means the request or parse failed. The script always exits 0.
+
+Append a row with `node scripts/health-check.mjs --append`. A commit that changes only this file does not trigger a Vercel production build. `ignoreCommand` in `vercel.json` exits 0 in that case, which tells Vercel to skip the build.
+
+| Date (HST) | Site | 51205 | 51213 | 51001 | Tides |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-02 (HST) | OK | FAIL (HTTP 404) | FAIL (HTTP 404) | OK (0.7h) | OK |
