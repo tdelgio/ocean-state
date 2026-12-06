@@ -18,3 +18,4 @@ Append a row with `node scripts/health-check.mjs --append`. A commit that change
 | 2026-12-03 (HST) | OK | FAIL (HTTP 404) | FAIL (HTTP 404) | OK (0.6h) | OK |
 | 2026-12-04 (HST) | OK | FAIL (HTTP 404) | FAIL (HTTP 404) | OK (0.6h) | OK |
 | 2026-12-05 (HST) | OK | FAIL (HTTP 404) | FAIL (HTTP 404) | OK (0.6h) | OK |
+| 2026-12-06 (HST) | FAIL (timeout) | FAIL (HTTP 404) | FAIL (HTTP 404) | OK (0.7h) | OK |
