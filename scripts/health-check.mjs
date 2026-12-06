@@ -17,6 +17,8 @@ const BUOYS = ["51205", "51213", "51001"];
 const TIDE_STATION = "1615680";
 const FRESH_MS = 3 * 60 * 60 * 1000;
 const REQUEST_TIMEOUT_MS = 15000;
+const SITE_TIMEOUT_MS = 15000;
+const SITE_RETRY_PAUSE_MS = 2000;
 const LOG_PATH = fileURLToPath(new URL("../docs/health-log.md", import.meta.url));
 
 const headers = {
@@ -64,14 +66,72 @@ async function fetchText(url) {
   return { response, text };
 }
 
+function delay(ms) {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
+
+function formatSeconds(ms) {
+  const seconds = Math.max(0, ms / 1000);
+  const rounded = Math.round(seconds * 10) / 10;
+  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+}
+
+function isRetryableSiteError(error) {
+  if (!error) return false;
+  if (error.name === "TimeoutError" || error.name === "AbortError") return true;
+  if (error.name === "TypeError") return true;
+  const code = error.cause && error.cause.code;
+  return (
+    code === "ECONNRESET" ||
+    code === "ECONNREFUSED" ||
+    code === "ENOTFOUND" ||
+    code === "EAI_AGAIN" ||
+    code === "UND_ERR_CONNECT_TIMEOUT" ||
+    code === "UND_ERR_HEADERS_TIMEOUT" ||
+    code === "UND_ERR_BODY_TIMEOUT" ||
+    code === "UND_ERR_SOCKET"
+  );
+}
+
+async function probeSite(url) {
+  const started = Date.now();
+  const response = await fetch(url, {
+    headers,
+    redirect: "follow",
+    signal: AbortSignal.timeout(SITE_TIMEOUT_MS),
+  });
+  await response.arrayBuffer();
+  return { status: response.status, elapsedMs: Date.now() - started };
+}
+
 async function checkSite(url) {
   if (!url) return "skipped";
-  try {
-    const { response } = await fetchText(url);
-    return response.status === 200 ? "OK" : `FAIL (HTTP ${response.status})`;
-  } catch (error) {
-    return `FAIL (${failureReason(error)})`;
+  let retried = false;
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    try {
+      const { status, elapsedMs } = await probeSite(url);
+      if (status === 200) {
+        const latency = `${formatSeconds(elapsedMs)}s`;
+        return retried ? `OK (${latency}, retry)` : `OK (${latency})`;
+      }
+      if (attempt === 1 && status >= 500 && status <= 599) {
+        retried = true;
+        await delay(SITE_RETRY_PAUSE_MS);
+        continue;
+      }
+      return `FAIL (HTTP ${status})`;
+    } catch (error) {
+      if (attempt === 1 && isRetryableSiteError(error)) {
+        retried = true;
+        await delay(SITE_RETRY_PAUSE_MS);
+        continue;
+      }
+      return `FAIL (${failureReason(error)})`;
+    }
   }
+  return "FAIL (request failed)";
 }
 
 function newestObservationMs(text) {
