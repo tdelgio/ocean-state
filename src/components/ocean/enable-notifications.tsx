@@ -1,0 +1,77 @@
+"use client";
+
+import { useState, useSyncExternalStore } from "react";
+
+const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+
+function subscribe() {
+  return () => {};
+}
+
+function notificationsSupported() {
+  return (
+    Boolean(publicKey) &&
+    "serviceWorker" in navigator &&
+    "PushManager" in window &&
+    "Notification" in window
+  );
+}
+
+export function EnableNotificationsButton() {
+  const visible = useSyncExternalStore(subscribe, notificationsSupported, () => false);
+  const [status, setStatus] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+
+  if (!visible) return null;
+
+  async function activate() {
+    if (!publicKey) return;
+    setPending(true);
+    setStatus(null);
+    try {
+      const permission = await Notification.requestPermission();
+      if (permission !== "granted") {
+        setStatus("Permiso denegado");
+        return;
+      }
+      const registration = await navigator.serviceWorker.register("/sw.js");
+      const subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(publicKey),
+      });
+      const response = await fetch("/api/push/subscribe", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(subscription),
+      });
+      setStatus(response.ok ? "Listo" : "No se pudo activar");
+    } catch {
+      setStatus("No se pudo activar");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <span className="inline-flex items-center gap-2">
+      <button
+        type="button"
+        onClick={() => void activate()}
+        disabled={pending}
+        className="text-[#0d5968] underline-offset-4 transition-transform duration-150 hover:underline active:scale-[0.97] disabled:opacity-60 dark:text-[#9debf9]"
+      >
+        Activar notificaciones
+      </button>
+      {status ? <span className="font-medium text-[#5f7078] dark:text-[#b7cbd3]">{status}</span> : null}
+    </span>
+  );
+}
+
+function urlBase64ToUint8Array(value: string) {
+  const padding = "=".repeat((4 - (value.length % 4)) % 4);
+  const base64 = (value + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(base64);
+  const output = new Uint8Array(raw.length);
+  for (let index = 0; index < raw.length; index += 1) output[index] = raw.charCodeAt(index);
+  return output;
+}

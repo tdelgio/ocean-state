@@ -1,5 +1,6 @@
 import { TopNavigation } from "@/components/ocean/top-navigation";
 import { LiveDataRefresh } from "@/components/ocean/live-data-refresh";
+import { EnableNotificationsButton } from "@/components/ocean/enable-notifications";
 import { InstallAppLink } from "@/components/ocean/install-app-link";
 import { Activity, Coffee } from "lucide-react";
 import Link from "next/link";
@@ -40,6 +41,7 @@ export function OceanAppShell({
                   Data Health
                 </Link>
                 <InstallAppLink />
+                <EnableNotificationsButton />
                 <a
                   href={SUPPORT_OCEAN_STATE_URL}
                   target="_blank"

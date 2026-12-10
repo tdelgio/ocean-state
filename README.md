@@ -69,7 +69,7 @@ npm run dev
 
 Open `http://localhost:3000`.
 
-There is no `.env.example`, and the app does not read environment variables. No keys are required for the public NOAA, NWS, METAR, and PacIOOS requests above.
+Public NOAA, NWS, METAR, and PacIOOS requests need no keys. Web Push uses the empty names in `.env.example`. See below. Do not commit a filled `.env` file.
 
 Other scripts:
 
@@ -89,6 +89,47 @@ src/lib/sources/         older fetch helpers; only nws-hourly is used by src/lib
 src/lib/report/          unused mock report composer
 vercel.json              Vercel install and build commands
 netlify.toml             alternate Netlify build; Node 20.18.1
+```
+
+## Web Push
+
+The only interface addition is the footer button **Activar notificaciones**. It stays hidden when the browser has no Push API or when `NEXT_PUBLIC_VAPID_PUBLIC_KEY` was missing at build time.
+
+`public/sw.js` shows a notification from the push payload (`title`, `body`, `url`) and focuses or opens that url on click. Subscriptions are stored in Upstash Redis when `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` (or `KV_REST_API_URL` and `KV_REST_API_TOKEN`) are set. Otherwise the process keeps them in memory and logs a warning. That memory does not survive another Vercel instance or a cold start.
+
+Vercel no longer sells KV as its own product. To persist subscriptions, add the free Upstash Redis integration by hand:
+
+1. Open the Vercel project, then **Storage** or **Integrations**, and add **Upstash Redis** (Marketplace).
+2. Create a free database and connect it to this project.
+3. Confirm the project receives `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`, or the `KV_REST_API_*` aliases. Do not paste those values into git.
+
+Generate a VAPID pair locally. Do not commit the output:
+
+```bash
+npx web-push generate-vapid-keys
+```
+
+In Vercel, open **Project Settings → Environment Variables** and set:
+
+- `VAPID_PUBLIC_KEY` and `NEXT_PUBLIC_VAPID_PUBLIC_KEY` to the same public key
+- `VAPID_PRIVATE_KEY`
+- `VAPID_SUBJECT` as a `mailto:` address
+- `PUSH_SEND_SECRET` for manual test sends
+- `CRON_SECRET` so Vercel can call the daily route
+
+Redeploy after saving them. `NEXT_PUBLIC_VAPID_PUBLIC_KEY` is inlined at build time, so a new deployment is required before the button appears.
+
+On iPhone, Web Push needs iOS 16.4 or newer and the site added to the Home Screen before the button can subscribe.
+
+`vercel.json` schedules `GET /api/push/daily` at `0 17 * * *` UTC, which is 7:00 Pacific/Honolulu. On the Hobby plan that run can drift within the hour. The route checks `Authorization: Bearer $CRON_SECRET`. It reads live NDBC observations through the existing buoy client (51205, then 51213, then 51001, skipping any without a live row) and sends one short note: measured conditions, then a one-line estimate. The three estimated slots (mañana 7–11, mediodía 11–14, tarde 14–18) are in the JSON response and the push `slots` field, not on a separate page, so the interface change stays limited to the button. The estimate holds direction steady, decays swell slightly, and raises wind toward the afternoon. It is not a model forecast. If nothing live is available, it does not send.
+
+Manual test, after the variables exist. This delivers to stored subscriptions:
+
+```bash
+curl -X POST "$PROD_URL/api/push/send" \
+  -H "Authorization: Bearer $PUSH_SEND_SECRET" \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Ocean State","body":"Prueba","url":"/home?shore=north"}'
 ```
 
 ## Deployment
