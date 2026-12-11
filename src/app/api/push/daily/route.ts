@@ -1,24 +1,39 @@
-import { getNdbcObservations } from "@/lib/ocean/ndbc";
+import { getMauiTodayWaveDetails } from "@/lib/ocean/marine";
+import { getNwsForecastWindows } from "@/lib/ocean/nws";
+import { getNoaaMauiTodayAmSurf } from "@/lib/ocean/surf";
+import type { GeoPoint } from "@/lib/ocean/types";
 import { bearerMatches } from "@/lib/push/auth";
 import { sendToSubscriptions } from "@/lib/push/notify";
-import { buildDailyNote, type BuoyId, type BuoyReading } from "@/lib/push/summary";
+import {
+  buildShoreForecastNote,
+  periodForShore,
+  summarizeDaytimeWind,
+  type ShoreForecastInput,
+  type ShoreId,
+} from "@/lib/push/summary";
 import { listSubscriptions } from "@/lib/push/store";
 import { readVapidConfig } from "@/lib/push/vapid";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const BUOYS: BuoyId[] = ["51205", "51213", "51001"];
+const SHORE_POINTS: Record<ShoreId, GeoPoint> = {
+  north: { latitude: 20.941, longitude: -156.284 },
+  south: { latitude: 20.756, longitude: -156.457 },
+  west: { latitude: 20.872, longitude: -156.678 },
+  east: { latitude: 20.759, longitude: -155.988 },
+};
+
+const SHORE_ORDER: ShoreId[] = ["north", "south", "west", "east"];
 
 export async function GET(request: Request) {
   if (!bearerMatches(request.headers.get("authorization"), process.env.CRON_SECRET)) {
     return Response.json({ error: "unauthorized" }, { status: 401 });
   }
 
-  const readings = await Promise.all(BUOYS.map(readBuoy));
-  const note = buildDailyNote(readings);
+  const note = buildShoreForecastNote(await gatherShoreForecasts());
   if (!note.send) {
-    return Response.json({ sent: false, reason: "no observed data", note });
+    return Response.json({ sent: false, reason: "no shore data", note });
   }
 
   const subscriptions = await listSubscriptions();
@@ -30,44 +45,31 @@ export async function GET(request: Request) {
   if (!vapid) return Response.json({ error: "vapid missing", note }, { status: 503 });
 
   const result = await sendToSubscriptions(
-    { title: note.title, body: note.body, url: note.url, slots: note.slots },
+    { title: note.title, body: note.body, url: note.url, shores: note.shores },
     vapid,
     Promise.resolve(subscriptions),
   );
   return Response.json({ ...result, note });
 }
 
-async function readBuoy(id: BuoyId): Promise<BuoyReading> {
-  try {
-    const observation = await getNdbcObservations(id);
-    const windLive = observation.wind.source.status === "live";
-    const swellLive = observation.swell.source.status === "live";
-    return {
-      id,
-      windKt: windLive ? observation.wind.speedKt : null,
-      gustKt: windLive ? observation.wind.gustKt : null,
-      windDeg: windLive ? observation.wind.directionDeg : null,
-      windCardinal: windLive ? observation.wind.directionCardinal : null,
-      swellM: swellLive && observation.swell.heightFt !== null ? Math.round(observation.swell.heightFt * 0.3048 * 10) / 10 : null,
-      swellPeriodS: swellLive ? observation.swell.dominantPeriodSec : null,
-      swellDeg: swellLive ? observation.swell.directionDeg : null,
-      swellCardinal: swellLive ? observation.swell.directionCardinal : null,
-    };
-  } catch {
-    return emptyReading(id);
-  }
-}
+async function gatherShoreForecasts(): Promise<ShoreForecastInput[]> {
+  const [surf, waves, winds] = await Promise.all([
+    getNoaaMauiTodayAmSurf(),
+    getMauiTodayWaveDetails(),
+    Promise.all(SHORE_ORDER.map(async (shore) => [shore, await getNwsForecastWindows(SHORE_POINTS[shore])] as const)),
+  ]);
+  const windByShore = new Map(winds);
 
-function emptyReading(id: BuoyId): BuoyReading {
-  return {
-    id,
-    windKt: null,
-    gustKt: null,
-    windDeg: null,
-    windCardinal: null,
-    swellM: null,
-    swellPeriodS: null,
-    swellDeg: null,
-    swellCardinal: null,
-  };
+  return SHORE_ORDER.map((shore) => {
+    const wind = summarizeDaytimeWind(windByShore.get(shore) ?? []);
+    const components = shore === "north" || shore === "east" ? waves.PHZ117 : waves.PHZ118;
+    return {
+      shore,
+      surfRangeFt: surf[shore],
+      swellPeriodS: periodForShore(components, shore),
+      windCardinal: wind.windCardinal,
+      windMinKt: wind.windMinKt,
+      windMaxKt: wind.windMaxKt,
+    };
+  });
 }

@@ -19,6 +19,7 @@ self.addEventListener("push", (event) => {
       data: {
         url: payload.url || fallback.url,
         slots: payload.slots || null,
+        shores: payload.shores || null,
       },
     }),
   );

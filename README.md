@@ -121,7 +121,7 @@ Redeploy after saving them. `NEXT_PUBLIC_VAPID_PUBLIC_KEY` is inlined at build t
 
 On iPhone, Web Push needs iOS 16.4 or newer and the site added to the Home Screen before the button can subscribe.
 
-`vercel.json` schedules `GET /api/push/daily` at `0 17 * * *` UTC, which is 7:00 Pacific/Honolulu. On the Hobby plan that run can drift within the hour. The route checks `Authorization: Bearer $CRON_SECRET`. It reads live NDBC observations through the existing buoy client (51205, then 51213, then 51001, skipping any without a live row) and sends one short note: measured conditions, then a one-line estimate. The three estimated slots (mañana 7–11, mediodía 11–14, tarde 14–18) are in the JSON response and the push `slots` field, not on a separate page, so the interface change stays limited to the button. The estimate holds direction steady, decays swell slightly, and raises wind toward the afternoon. It is not a model forecast. If nothing live is available, it does not send.
+`.github/workflows/daily-push.yml` calls `GET /api/push/daily` at `0 17 * * *` UTC, which is 7:00 Pacific/Honolulu. The route checks `Authorization: Bearer $CRON_SECRET`. It sends an English four-shore forecast: NOAA SRF Honolulu Today AM surf height, a swell period from today's Coastal Waters Forecast wave detail when that swell faces the shore (PHZ117 for North and East, PHZ118 for South and West), and the daytime NWS hourly wind through 18:00 HST. If no shore has surf or wind, it does not send. `vercel.json` does not schedule this route.
 
 Manual test, after the variables exist. This delivers to stored subscriptions:
 

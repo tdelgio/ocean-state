@@ -7,23 +7,42 @@ vi.mock("web-push", () => ({
   sendNotification: (...args: unknown[]) => sendNotification(...args),
 }));
 
-vi.mock("@/lib/ocean/ndbc", () => ({
-  getNdbcObservations: vi.fn(async (stationId: string) => ({
-    wind: {
-      speedKt: stationId === "51001" ? 17 : null,
-      gustKt: stationId === "51001" ? 22 : null,
-      directionDeg: 45,
-      directionCardinal: "NE",
-      source: { status: stationId === "51001" ? "live" : "missing" },
-    },
-    swell: {
-      heightFt: stationId === "51001" ? 4.9 : null,
-      dominantPeriodSec: stationId === "51001" ? 8 : null,
-      directionDeg: 0,
-      directionCardinal: "N",
-      source: { status: stationId === "51001" ? "live" : "missing" },
-    },
+vi.mock("@/lib/ocean/surf", () => ({
+  getNoaaMauiTodayAmSurf: vi.fn(async () => ({
+    north: "5-7",
+    south: "1-3",
+    west: "1-3",
+    east: "7-10",
   })),
+}));
+
+vi.mock("@/lib/ocean/marine", () => ({
+  getMauiTodayWaveDetails: vi.fn(async () => ({
+    PHZ117: [
+      { directionCardinal: "N", heightFt: 6, periodSec: 12 },
+      { directionCardinal: "E", heightFt: 8, periodSec: 10 },
+    ],
+    PHZ118: [],
+  })),
+}));
+
+vi.mock("@/lib/ocean/nws", () => ({
+  getNwsForecastWindows: vi.fn(async (point: { latitude: number }) => {
+    const speed = point.latitude === 20.941 ? 20 : point.latitude === 20.756 ? 8 : point.latitude === 20.872 ? 15 : 12;
+    const cardinal = point.latitude === 20.756 ? "NE" : point.latitude === 20.872 ? "ENE" : "E";
+    return [
+      {
+        startTime: "2026-12-11T20:00:00Z",
+        windSpeedKt: speed,
+        windDirectionCardinal: cardinal,
+      },
+      {
+        startTime: "2026-12-11T23:00:00Z",
+        windSpeedKt: speed + (point.latitude === 20.941 ? 1 : point.latitude === 20.756 ? 2 : point.latitude === 20.872 ? 2 : 1),
+        windDirectionCardinal: cardinal,
+      },
+    ];
+  }),
 }));
 
 import { GET as daily } from "../../src/app/api/push/daily/route";
@@ -40,6 +59,8 @@ describe("push routes", () => {
   beforeEach(() => {
     resetMemoryStoreForTests();
     sendNotification.mockReset();
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-11T17:00:00Z"));
     process.env.PUSH_SEND_SECRET = "send-secret";
     process.env.CRON_SECRET = "cron-secret";
     process.env.VAPID_PUBLIC_KEY = "public-key";
@@ -53,6 +74,7 @@ describe("push routes", () => {
 
   afterEach(() => {
     resetMemoryStoreForTests();
+    vi.useRealTimers();
   });
 
   it("stores a valid subscription and rejects an invalid body", async () => {
@@ -80,7 +102,7 @@ describe("push routes", () => {
       new Request("http://localhost/api/push/send", {
         method: "POST",
         headers: { authorization: "Bearer send-secret", "content-type": "application/json" },
-        body: JSON.stringify({ title: "Prueba", body: "Hola" }),
+        body: JSON.stringify({ title: "Test", body: "Hello" }),
       }),
     );
     expect(response.status).toBe(200);
@@ -89,17 +111,22 @@ describe("push routes", () => {
     expect(sendNotification).toHaveBeenCalledOnce();
   });
 
-  it("builds the live-shaped daily note without sending when the cron secret is valid and nobody is subscribed", async () => {
+  it("builds the four-shore forecast from NOAA surf, coastal waters, and hourly wind", async () => {
     const denied = await daily(new Request("http://localhost/api/push/daily"));
     expect(denied.status).toBe(401);
     const response = await daily(new Request("http://localhost/api/push/daily", { headers: { authorization: "Bearer cron-secret" } }));
     expect(response.status).toBe(200);
     const json = await response.json();
     expect(json.sent).toBe(0);
-    expect(json.note.body).toContain("Medido ahora:");
-    expect(json.note.body).toContain("Estimado:");
-    expect(json.note.slots).toHaveLength(3);
-    expect(json.note.observedFrom).toBe("51001");
+    expect(json.note.title).toBe("Ocean State · Maui Forecast");
+    expect(json.note.body).toBe(
+      [
+        "North: 5-7 ft · 12s | Wind E 20-21 kt",
+        "South: 1-3 ft | Wind NE 8-10 kt",
+        "West: 1-3 ft | Wind ENE 15-17 kt",
+        "East: 7-10 ft · 10s | Wind E 12-13 kt",
+      ].join("\n"),
+    );
     expect(sendNotification).not.toHaveBeenCalled();
   });
 });

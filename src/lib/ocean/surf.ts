@@ -187,18 +187,58 @@ function parseHawaiiWeatherTodayMauiSpots(text: string): SurfSpotForecast[] {
   });
 }
 
+export function parseMauiTodayAmSurfRanges(text: string): Record<ForecastRegionId, string | null> {
+  const ranges: Record<ForecastRegionId, string | null> = {
+    north: null,
+    south: null,
+    east: null,
+    west: null,
+  };
+  const mauiSection = mauiSurfSection(text);
+  if (!mauiSection) return ranges;
+
+  for (const shoreId of ["north", "south", "east", "west"] as const) {
+    const label = SHORE_LABELS[shoreId];
+    const line = mauiSection.match(new RegExp(`^\\s*${label}\\s+(?:Facing\\s+)?(.+)$`, "im"))?.[1];
+    const todayAm = surfTableValues(line)[0];
+    ranges[shoreId] = todayAm ?? null;
+  }
+  return ranges;
+}
+
+export async function getNoaaMauiTodayAmSurf(): Promise<Record<ForecastRegionId, string | null>> {
+  const empty: Record<ForecastRegionId, string | null> = { north: null, south: null, east: null, west: null };
+  try {
+    const response = await fetch(SRF_URL, {
+      next: { revalidate: 1800 },
+      signal: AbortSignal.timeout(SRF_FETCH_TIMEOUT_MS),
+    });
+    if (!response.ok) return empty;
+    return parseMauiTodayAmSurfRanges(htmlToText(await response.text()));
+  } catch {
+    return empty;
+  }
+}
+
+function mauiSurfSection(text: string) {
+  return text.match(/(?:^|\n)\s*HIZ[^\n]*\n\s*Maui-\s*\n([\s\S]*?)(?=\n\s*\$\$)/i)?.[1] ?? null;
+}
+
+function surfTableValues(line: string | undefined) {
+  if (!line) return [];
+  return [...line.matchAll(/\d+(?:\s*(?:-|to)\s*\d+)?/gi)].map((match) =>
+    match[0].replace(/\s+to\s+/i, "-").replace(/\s+/g, ""),
+  );
+}
+
 function parseMauiSurfTable(text: string, label: string) {
   // Anchor to Maui's forecast-zone header. Matching a bare "Maui" can start
   // in the discussion and accidentally consume another island's surf table.
-  const mauiSection = text.match(
-    /(?:^|\n)\s*HIZ[^\n]*\n\s*Maui-\s*\n([\s\S]*?)(?=\n\s*\$\$)/i,
-  )?.[1];
+  const mauiSection = mauiSurfSection(text);
   if (!mauiSection) return null;
 
   const line = mauiSection.match(new RegExp(`^\\s*${label}\\s+(?:Facing\\s+)?(.+)$`, "im"))?.[1];
-  if (!line) return null;
-  const values = [...line.matchAll(/\d+(?:\s*(?:-|to)\s*\d+)?/gi)]
-    .map((match) => match[0].replace(/\s+to\s+/i, "-").replace(/\s+/g, ""));
+  const values = surfTableValues(line);
   if (!values.length) return null;
 
   const [todayAm, todayPm] = values;

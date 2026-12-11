@@ -229,3 +229,163 @@ function round1(value: number) {
 function meters(value: number) {
   return value.toFixed(1).replace(".", ",");
 }
+
+/**
+ * English 4-shore daily forecast for the 7:00 HST push.
+ * Surf height is the NOAA SRF Honolulu "Today AM" face height.
+ * Swell period is the NOAA CWF "Today" Wave Detail component that faces that
+ * shore: PHZ117 for North and East, PHZ118 for South and West.
+ * Wind is the NWS hourly forecast for today's daytime hours in HST (06:00
+ * through the hour starting before 18:00). No Maliko line.
+ */
+
+export type ShoreId = "north" | "south" | "west" | "east";
+
+export type WaveComponent = {
+  directionCardinal: string | null;
+  heightFt: number;
+  periodSec: number;
+};
+
+export type DaytimeWindSample = {
+  startTime: string;
+  windSpeedKt: number | null;
+  windDirectionCardinal: string | null;
+};
+
+export type ShoreForecastInput = {
+  shore: ShoreId;
+  surfRangeFt: string | null;
+  swellPeriodS: number | null;
+  windCardinal: string | null;
+  windMinKt: number | null;
+  windMaxKt: number | null;
+};
+
+export type ShoreForecastNote = {
+  send: boolean;
+  title: string;
+  body: string;
+  url: string;
+  shores: ShoreForecastInput[];
+};
+
+const SHORE_ORDER: ShoreId[] = ["north", "south", "west", "east"];
+const SHORE_LABEL: Record<ShoreId, string> = {
+  north: "North",
+  south: "South",
+  west: "West",
+  east: "East",
+};
+const SHORE_EXPOSURE: Record<ShoreId, string[]> = {
+  north: ["N", "NNE", "NNW", "NW"],
+  east: ["E", "ENE", "ESE", "NE"],
+  south: ["S", "SSE", "SSW", "SE"],
+  west: ["W", "WSW", "WNW", "SW"],
+};
+
+export function periodForShore(components: WaveComponent[], shore: ShoreId): number | null {
+  const allowed = new Set(SHORE_EXPOSURE[shore]);
+  const matches = components.filter(
+    (wave) => wave.directionCardinal !== null && allowed.has(wave.directionCardinal) && Number.isFinite(wave.periodSec),
+  );
+  if (!matches.length) return null;
+  matches.sort((a, b) => b.heightFt - a.heightFt || b.periodSec - a.periodSec);
+  return matches[0].periodSec;
+}
+
+export function summarizeDaytimeWind(samples: DaytimeWindSample[], now = new Date()) {
+  const hours = samples.filter((sample) => sample.windSpeedKt !== null && isDaytimeToday(sample.startTime, now));
+  if (!hours.length) return { windCardinal: null, windMinKt: null, windMaxKt: null };
+  const speeds = hours.map((sample) => Math.round(sample.windSpeedKt as number));
+  const counts = new Map<string, { count: number; maxKt: number }>();
+  for (const sample of hours) {
+    if (!sample.windDirectionCardinal) continue;
+    const current = counts.get(sample.windDirectionCardinal) ?? { count: 0, maxKt: 0 };
+    current.count += 1;
+    current.maxKt = Math.max(current.maxKt, Math.round(sample.windSpeedKt as number));
+    counts.set(sample.windDirectionCardinal, current);
+  }
+  const windCardinal = [...counts.entries()].sort((a, b) => b[1].count - a[1].count || b[1].maxKt - a[1].maxKt || a[0].localeCompare(b[0]))[0]?.[0] ?? null;
+  return {
+    windCardinal,
+    windMinKt: Math.min(...speeds),
+    windMaxKt: Math.max(...speeds),
+  };
+}
+
+export function buildShoreForecastNote(shores: ShoreForecastInput[]): ShoreForecastNote {
+  const byId = new Map(shores.map((shore) => [shore.shore, shore]));
+  const ordered = SHORE_ORDER.map((shore) => byId.get(shore) ?? emptyShore(shore));
+  const send = ordered.some(shoreHasData);
+  const lines = ordered.map(formatShoreLine);
+  return {
+    send,
+    title: "Ocean State · Maui Forecast",
+    body: send ? lines.join("\n") : "",
+    url: "/forecast",
+    shores: ordered,
+  };
+}
+
+export function formatWindKnots(cardinal: string, minKt: number, maxKt: number) {
+  const speed = minKt === maxKt ? `${minKt}` : `${minKt}-${maxKt}`;
+  return `Wind ${cardinal} ${speed} kt`;
+}
+
+function formatShoreLine(shore: ShoreForecastInput) {
+  const label = SHORE_LABEL[shore.shore];
+  const surf = formatSurf(shore);
+  const wind =
+    shore.windCardinal && shore.windMinKt !== null && shore.windMaxKt !== null
+      ? formatWindKnots(shore.windCardinal, shore.windMinKt, shore.windMaxKt)
+      : null;
+  if (surf && wind) return `${label}: ${surf} | ${wind}`;
+  if (surf) return `${label}: ${surf}`;
+  if (wind) return `${label}: ${wind}`;
+  return `${label}: no data`;
+}
+
+function formatSurf(shore: ShoreForecastInput) {
+  if (!shore.surfRangeFt) return null;
+  const height = `${shore.surfRangeFt} ft`;
+  return shore.swellPeriodS !== null ? `${height} · ${shore.swellPeriodS}s` : height;
+}
+
+function shoreHasData(shore: ShoreForecastInput) {
+  return Boolean(shore.surfRangeFt) || (shore.windCardinal !== null && shore.windMinKt !== null && shore.windMaxKt !== null);
+}
+
+function emptyShore(shore: ShoreId): ShoreForecastInput {
+  return {
+    shore,
+    surfRangeFt: null,
+    swellPeriodS: null,
+    windCardinal: null,
+    windMinKt: null,
+    windMaxKt: null,
+  };
+}
+
+function isDaytimeToday(startTime: string, now: Date) {
+  const start = hstParts(new Date(startTime));
+  const today = hstParts(now);
+  if (!start || !today) return false;
+  return start.date === today.date && start.hour >= 6 && start.hour < 18;
+}
+
+function hstParts(date: Date) {
+  if (!Number.isFinite(date.getTime())) return null;
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Pacific/Honolulu",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "numeric",
+    hourCycle: "h23",
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  const hour = Number(values.hour);
+  if (!Number.isFinite(hour)) return null;
+  return { date: `${values.year}-${values.month}-${values.day}`, hour };
+}

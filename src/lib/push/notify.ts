@@ -9,6 +9,7 @@ export type PushPayload = {
   body: string;
   url: string;
   slots?: unknown;
+  shores?: unknown;
 };
 
 export async function sendToSubscriptions(payload: PushPayload, vapid: VapidConfig, subscriptions = listSubscriptions()) {

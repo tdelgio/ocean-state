@@ -17,6 +17,48 @@ const CHANNEL_ZONES = {
 
 type MarineZone = keyof typeof ZONES;
 
+export type CoastalWaveDetail = {
+  directionCardinal: string | null;
+  heightFt: number;
+  periodSec: number;
+};
+
+export function parseTodayWaveDetails(text: string, zoneId: string): CoastalWaveDetail[] {
+  const section = text.match(new RegExp(`${zoneId}-[\\s\\S]*?\\n\\s*\\$\\$`))?.[0];
+  if (!section) return [];
+  const today = section
+    .split(/\n\s*\.(?=[A-Z][A-Z ]+\.\.\.)/)
+    .map((entry) => entry.match(/^(TODAY)\.\.\.([\s\S]*)/i)?.[2] ?? null)
+    .find((body): body is string => Boolean(body));
+  if (!today) return [];
+  const detail = today.match(/Wave\s+Detail:\s*([\s\S]*)/i)?.[1] ?? "";
+  return [...detail.matchAll(/([a-z]+(?:\s+[a-z]+)?)\s+(\d+(?:\.\d+)?)\s+(?:feet|foot)\s+at\s+(\d+)\s+seconds?/gi)]
+    .map((match) => ({
+      directionCardinal: normalizeDirection(match[1]),
+      heightFt: Number.parseFloat(match[2]),
+      periodSec: Number.parseInt(match[3], 10),
+    }))
+    .filter((wave) => Number.isFinite(wave.heightFt) && Number.isFinite(wave.periodSec));
+}
+
+export async function getMauiTodayWaveDetails(): Promise<{ PHZ117: CoastalWaveDetail[]; PHZ118: CoastalWaveDetail[] }> {
+  const empty = { PHZ117: [], PHZ118: [] };
+  try {
+    const response = await fetch(CWF_URL, {
+      next: { revalidate: 900 },
+      signal: AbortSignal.timeout(CWF_FETCH_TIMEOUT_MS),
+    });
+    if (!response.ok) return empty;
+    const text = htmlToText(await response.text());
+    return {
+      PHZ117: parseTodayWaveDetails(text, "PHZ117"),
+      PHZ118: parseTodayWaveDetails(text, "PHZ118"),
+    };
+  } catch {
+    return empty;
+  }
+}
+
 export async function getMauiMarineForecastDays(): Promise<
   Record<MarineZone, MarineForecastDay[]>
 > {

@@ -1,61 +1,114 @@
 import { describe, expect, it } from "vitest";
 
-import { buildDailyNote, malikoLevel, type BuoyReading } from "../../src/lib/push/summary";
+import { parseTodayWaveDetails } from "../../src/lib/ocean/marine";
+import { parseMauiTodayAmSurfRanges } from "../../src/lib/ocean/surf";
+import {
+  buildShoreForecastNote,
+  periodForShore,
+  summarizeDaytimeWind,
+  type ShoreForecastInput,
+  type WaveComponent,
+} from "../../src/lib/push/summary";
 
-const pauwela: BuoyReading = {
-  id: "51205",
-  windKt: 17,
-  gustKt: 22,
-  windDeg: 45,
-  windCardinal: "NE",
-  swellM: 1.5,
-  swellPeriodS: 8,
-  swellDeg: 0,
-  swellCardinal: "N",
-};
+const now = new Date("2026-12-11T17:00:00Z");
 
-describe("malikoLevel", () => {
-  it("uses east-northeast trades and the 14 and 18 knot bands", () => {
-    expect(malikoLevel(22, 70)).toBe("good");
-    expect(malikoLevel(16, 80)).toBe("fair");
-    expect(malikoLevel(16, 200)).toBe("poor");
-    expect(malikoLevel(10, 70)).toBe("poor");
-    expect(malikoLevel(32, 70)).toBe("poor");
-    expect(malikoLevel(null, 70)).toBe("unknown");
+const srf = `
+HIZ023-112200-
+Maui-
+North Facing  5-7  4-6  3-5
+South Facing  1 to 3  1-2  1-2
+West Facing   1-3  1-2  1-2
+East Facing   7-10  6-8  5-7
+$$
+`;
+
+const cwf = `
+PHZ117-120000-
+.TODAY...
+Wave Detail: north 6 feet at 12 seconds. east 8 feet at 10 seconds.
+.TONIGHT...
+Wave Detail: north 4 feet at 9 seconds.
+$$
+PHZ118-120000-
+.TODAY...
+Wave Detail: south 1 foot at 14 seconds.
+$$
+`;
+
+const windward: WaveComponent[] = [
+  { directionCardinal: "N", heightFt: 6, periodSec: 12 },
+  { directionCardinal: "E", heightFt: 8, periodSec: 10 },
+];
+
+describe("NOAA text helpers", () => {
+  it("reads the Maui SRF Today AM column only", () => {
+    expect(parseMauiTodayAmSurfRanges(srf)).toEqual({
+      north: "5-7",
+      south: "1-3",
+      west: "1-3",
+      east: "7-10",
+    });
+  });
+
+  it("reads today's CWF wave detail for the windward and leeward zones", () => {
+    expect(parseTodayWaveDetails(cwf, "PHZ117")).toEqual(windward);
+    expect(parseTodayWaveDetails(cwf, "PHZ118")).toEqual([
+      { directionCardinal: "S", heightFt: 1, periodSec: 14 },
+    ]);
+    expect(parseTodayWaveDetails(cwf, "PHZ119")).toEqual([]);
   });
 });
 
-describe("buildDailyNote", () => {
-  it("skips buoys with no data and does not send when nothing is observed", () => {
-    const empty: BuoyReading = { ...pauwela, id: "51205", windKt: null, windCardinal: null, swellM: null, swellCardinal: null, swellPeriodS: null };
-    expect(buildDailyNote([empty, { ...empty, id: "51213" }, { ...empty, id: "51001" }]).send).toBe(false);
+describe("shore forecast formatting", () => {
+  it("matches swell period by shore exposure and drops a period that does not apply", () => {
+    expect(periodForShore(windward, "north")).toBe(12);
+    expect(periodForShore(windward, "east")).toBe(10);
+    expect(periodForShore(windward, "south")).toBeNull();
+    expect(periodForShore(windward, "west")).toBeNull();
+    expect(periodForShore([{ directionCardinal: "S", heightFt: 1, periodSec: 14 }], "south")).toBe(14);
   });
 
-  it("prefers Pauwela, then Lanai, then the open-ocean buoy", () => {
-    const offshore: BuoyReading = { ...pauwela, id: "51001", windKt: 9, windCardinal: "E" };
-    const lanai: BuoyReading = { ...pauwela, id: "51213", windKt: 12 };
-    expect(buildDailyNote([{ ...pauwela, windKt: null, windCardinal: null, swellM: null, swellCardinal: null, swellPeriodS: null }, lanai, offshore]).observedFrom).toBe("51213");
-    expect(buildDailyNote([{ ...pauwela, windKt: null, windCardinal: null, swellM: null, swellCardinal: null, swellPeriodS: null }, { ...lanai, windKt: null, windCardinal: null, swellM: null, swellCardinal: null, swellPeriodS: null }, offshore]).observedFrom).toBe("51001");
+  it("uses today's daytime HST hours for the primary wind and knot range", () => {
+    const summary = summarizeDaytimeWind(
+      [
+        { startTime: "2026-12-11T16:00:00Z", windSpeedKt: 20, windDirectionCardinal: "E" },
+        { startTime: "2026-12-11T22:00:00Z", windSpeedKt: 21, windDirectionCardinal: "E" },
+        { startTime: "2026-12-12T03:00:00Z", windSpeedKt: 20, windDirectionCardinal: "NE" },
+        { startTime: "2026-12-12T04:00:00Z", windSpeedKt: 30, windDirectionCardinal: "S" },
+        { startTime: "2026-12-10T22:00:00Z", windSpeedKt: 5, windDirectionCardinal: "W" },
+      ],
+      now,
+    );
+    expect(summary).toEqual({ windCardinal: "E", windMinKt: 20, windMaxKt: 21 });
   });
 
-  it("splits a short measured line from an afternoon estimate and keeps three estimated slots", () => {
-    const note = buildDailyNote([pauwela]);
+  it("prints four English shore lines and omits a period when none applies", () => {
+    const shores: ShoreForecastInput[] = [
+      { shore: "north", surfRangeFt: "5-7", swellPeriodS: 12, windCardinal: "E", windMinKt: 20, windMaxKt: 21 },
+      { shore: "south", surfRangeFt: "1-3", swellPeriodS: null, windCardinal: "NE", windMinKt: 7, windMaxKt: 10 },
+      { shore: "west", surfRangeFt: "1-3", swellPeriodS: null, windCardinal: "ENE", windMinKt: 14, windMaxKt: 17 },
+      { shore: "east", surfRangeFt: "7-10", swellPeriodS: 10, windCardinal: "E", windMinKt: 12, windMaxKt: 12 },
+    ];
+    const note = buildShoreForecastNote(shores);
     expect(note.send).toBe(true);
-    expect(note.title).toBe("Ocean State · Maui 7:00");
-    expect(note.body.startsWith("Medido ahora:")).toBe(true);
-    expect(note.body).toContain("viento NE 17 kn (ráfagas 22)");
-    expect(note.body).toContain("oleaje N 1,5 m a 8 s");
-    expect(note.body).toContain("Estimado:");
-    expect(note.body).not.toMatch(/pronóstico|va a estar/i);
-    expect(note.body.length).toBeLessThanOrEqual(200);
-    expect(note.slots.map((slot) => slot.id)).toEqual(["manana", "mediodia", "tarde"]);
-    expect(note.slots.every((slot) => slot.estimate)).toBe(true);
-    const afternoon = note.slots[2];
-    expect(afternoon.windKt?.[0]).toBeGreaterThan(17);
-    expect(afternoon.swellM).toBeLessThan(1.5);
-    expect(afternoon.swellPeriodS).toBe(8);
-    expect(afternoon.swellCardinal).toBe("N");
-    expect(afternoon.maliko).toBe("good");
-    expect(note.body).toContain("Maliko mejor después del mediodía");
+    expect(note.title).toBe("Ocean State · Maui Forecast");
+    expect(note.body).toBe(
+      [
+        "North: 5-7 ft · 12s | Wind E 20-21 kt",
+        "South: 1-3 ft | Wind NE 7-10 kt",
+        "West: 1-3 ft | Wind ENE 14-17 kt",
+        "East: 7-10 ft · 10s | Wind E 12 kt",
+      ].join("\n"),
+    );
+    expect(note.body).not.toMatch(/Maliko/i);
+  });
+
+  it("does not send when every shore is empty", () => {
+    const note = buildShoreForecastNote([
+      { shore: "north", surfRangeFt: null, swellPeriodS: 12, windCardinal: null, windMinKt: null, windMaxKt: null },
+    ]);
+    expect(note.send).toBe(false);
+    expect(note.body).toBe("");
+    expect(note.shores.find((shore) => shore.shore === "south")?.surfRangeFt).toBeNull();
   });
 });

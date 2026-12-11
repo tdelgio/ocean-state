@@ -2,11 +2,5 @@
   "framework": "nextjs",
   "buildCommand": "npm run build",
   "installCommand": "npm install",
-  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ':(exclude)docs/health-log.md'",
-  "crons": [
-    {
-      "path": "/api/push/daily",
-      "schedule": "0 17 * * *"
-    }
-  ]
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ':(exclude)docs/health-log.md'"
 }
