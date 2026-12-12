@@ -256,6 +256,7 @@ export type DaytimeWindSample = {
 export type ShoreForecastInput = {
   shore: ShoreId;
   surfRangeFt: string | null;
+  swellCardinal: string | null;
   swellPeriodS: number | null;
   windCardinal: string | null;
   windMinKt: number | null;
@@ -284,14 +285,22 @@ const SHORE_EXPOSURE: Record<ShoreId, string[]> = {
   west: ["W", "WSW", "WNW", "SW"],
 };
 
-export function periodForShore(components: WaveComponent[], shore: ShoreId): number | null {
+export function swellForShore(components: WaveComponent[], shore: ShoreId): { directionCardinal: string; periodSec: number | null } | null {
   const allowed = new Set(SHORE_EXPOSURE[shore]);
   const matches = components.filter(
-    (wave) => wave.directionCardinal !== null && allowed.has(wave.directionCardinal) && Number.isFinite(wave.periodSec),
+    (wave): wave is WaveComponent & { directionCardinal: string } =>
+      wave.directionCardinal !== null && allowed.has(wave.directionCardinal),
   );
   if (!matches.length) return null;
-  matches.sort((a, b) => b.heightFt - a.heightFt || b.periodSec - a.periodSec);
-  return matches[0].periodSec;
+  matches.sort((a, b) => b.heightFt - a.heightFt || (b.periodSec ?? 0) - (a.periodSec ?? 0));
+  return {
+    directionCardinal: matches[0].directionCardinal,
+    periodSec: Number.isFinite(matches[0].periodSec) ? matches[0].periodSec : null,
+  };
+}
+
+export function periodForShore(components: WaveComponent[], shore: ShoreId): number | null {
+  return swellForShore(components, shore)?.periodSec ?? null;
 }
 
 export function summarizeDaytimeWind(samples: DaytimeWindSample[], now = new Date()) {
@@ -348,7 +357,7 @@ function formatShoreLine(shore: ShoreForecastInput) {
 
 function formatSurf(shore: ShoreForecastInput) {
   if (!shore.surfRangeFt) return null;
-  const height = `${shore.surfRangeFt} ft`;
+  const height = shore.swellCardinal ? `${shore.surfRangeFt} ft ${shore.swellCardinal}` : `${shore.surfRangeFt} ft`;
   return shore.swellPeriodS !== null ? `${height} · ${shore.swellPeriodS}s` : height;
 }
 
@@ -360,6 +369,7 @@ function emptyShore(shore: ShoreId): ShoreForecastInput {
   return {
     shore,
     surfRangeFt: null,
+    swellCardinal: null,
     swellPeriodS: null,
     windCardinal: null,
     windMinKt: null,

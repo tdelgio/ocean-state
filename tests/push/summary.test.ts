@@ -5,6 +5,7 @@ import { parseMauiTodayAmSurfRanges } from "../../src/lib/ocean/surf";
 import {
   buildShoreForecastNote,
   periodForShore,
+  swellForShore,
   summarizeDaytimeWind,
   type ShoreForecastInput,
   type WaveComponent,
@@ -60,12 +61,16 @@ describe("NOAA text helpers", () => {
 });
 
 describe("shore forecast formatting", () => {
-  it("matches swell period by shore exposure and drops a period that does not apply", () => {
-    expect(periodForShore(windward, "north")).toBe(12);
-    expect(periodForShore(windward, "east")).toBe(10);
-    expect(periodForShore(windward, "south")).toBeNull();
-    expect(periodForShore(windward, "west")).toBeNull();
-    expect(periodForShore([{ directionCardinal: "S", heightFt: 1, periodSec: 14 }], "south")).toBe(14);
+  it("matches swell direction and period by shore exposure and drops a swell that does not apply", () => {
+    expect(swellForShore(windward, "north")).toEqual({ directionCardinal: "N", periodSec: 12 });
+    expect(swellForShore(windward, "east")).toEqual({ directionCardinal: "E", periodSec: 10 });
+    expect(swellForShore([{ directionCardinal: "NNW", heightFt: 5, periodSec: 12 }], "north")).toEqual({
+      directionCardinal: "NNW",
+      periodSec: 12,
+    });
+    expect(swellForShore(windward, "south")).toBeNull();
+    expect(swellForShore(windward, "west")).toBeNull();
+    expect(periodForShore([{ directionCardinal: "SSW", heightFt: 1, periodSec: 14 }], "south")).toBe(14);
   });
 
   it("uses today's daytime HST hours for the primary wind and knot range", () => {
@@ -84,20 +89,20 @@ describe("shore forecast formatting", () => {
 
   it("prints four English shore lines and omits a period when none applies", () => {
     const shores: ShoreForecastInput[] = [
-      { shore: "north", surfRangeFt: "5-7", swellPeriodS: 12, windCardinal: "E", windMinKt: 20, windMaxKt: 21 },
-      { shore: "south", surfRangeFt: "1-3", swellPeriodS: null, windCardinal: "NE", windMinKt: 7, windMaxKt: 10 },
-      { shore: "west", surfRangeFt: "1-3", swellPeriodS: null, windCardinal: "ENE", windMinKt: 14, windMaxKt: 17 },
-      { shore: "east", surfRangeFt: "7-10", swellPeriodS: 10, windCardinal: "E", windMinKt: 12, windMaxKt: 12 },
+      { shore: "north", surfRangeFt: "5-7", swellCardinal: "NNW", swellPeriodS: 12, windCardinal: "E", windMinKt: 20, windMaxKt: 21 },
+      { shore: "south", surfRangeFt: "1-3", swellCardinal: null, swellPeriodS: null, windCardinal: "NE", windMinKt: 7, windMaxKt: 10 },
+      { shore: "west", surfRangeFt: "1-3", swellCardinal: "W", swellPeriodS: null, windCardinal: "ENE", windMinKt: 14, windMaxKt: 17 },
+      { shore: "east", surfRangeFt: "7-10", swellCardinal: "E", swellPeriodS: 10, windCardinal: "E", windMinKt: 12, windMaxKt: 12 },
     ];
     const note = buildShoreForecastNote(shores);
     expect(note.send).toBe(true);
     expect(note.title).toBe("Ocean State · Maui Forecast");
     expect(note.body).toBe(
       [
-        "North: 5-7 ft · 12s | Wind E 20-21 kt",
+        "North: 5-7 ft NNW · 12s | Wind E 20-21 kt",
         "South: 1-3 ft | Wind NE 7-10 kt",
-        "West: 1-3 ft | Wind ENE 14-17 kt",
-        "East: 7-10 ft · 10s | Wind E 12 kt",
+        "West: 1-3 ft W | Wind ENE 14-17 kt",
+        "East: 7-10 ft E · 10s | Wind E 12 kt",
       ].join("\n"),
     );
     expect(note.body).not.toMatch(/Maliko/i);
@@ -105,7 +110,7 @@ describe("shore forecast formatting", () => {
 
   it("does not send when every shore is empty", () => {
     const note = buildShoreForecastNote([
-      { shore: "north", surfRangeFt: null, swellPeriodS: 12, windCardinal: null, windMinKt: null, windMaxKt: null },
+      { shore: "north", surfRangeFt: null, swellCardinal: "N", swellPeriodS: 12, windCardinal: null, windMinKt: null, windMaxKt: null },
     ]);
     expect(note.send).toBe(false);
     expect(note.body).toBe("");
