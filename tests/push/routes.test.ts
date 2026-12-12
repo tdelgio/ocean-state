@@ -118,7 +118,7 @@ describe("push routes", () => {
     expect(response.status).toBe(200);
     const json = await response.json();
     expect(json.sent).toBe(0);
-    expect(json.note.title).toBe("Ocean State · Maui Forecast");
+    expect(json.note.title).toBe("Maui Forecast");
     expect(json.note.body).toBe(
       [
         "North: 5-7 ft N · 12s | Wind E 20-21 kt",

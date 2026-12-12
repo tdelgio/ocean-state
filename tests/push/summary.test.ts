@@ -96,7 +96,7 @@ describe("shore forecast formatting", () => {
     ];
     const note = buildShoreForecastNote(shores);
     expect(note.send).toBe(true);
-    expect(note.title).toBe("Ocean State · Maui Forecast");
+    expect(note.title).toBe("Maui Forecast");
     expect(note.body).toBe(
       [
         "North: 5-7 ft NNW · 12s | Wind E 20-21 kt",

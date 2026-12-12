@@ -330,7 +330,7 @@ export function buildShoreForecastNote(shores: ShoreForecastInput[]): ShoreForec
   const lines = ordered.map(formatShoreLine);
   return {
     send,
-    title: "Ocean State · Maui Forecast",
+    title: "Maui Forecast",
     body: send ? lines.join("\n") : "",
     url: "/forecast",
     shores: ordered,
