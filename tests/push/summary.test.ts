@@ -136,10 +136,10 @@ describe("shore forecast formatting", () => {
     expect(note.title).toBe("Maui Forecast");
     expect(note.body).toBe(
       [
-        "North: 5-7 ft NNW · 12s   |   Wind E 20-21 kt",
-        "South: 1-3 ft   |   Wind NE 7-10 kt",
-        "West: 1-3 ft W   |   Wind ENE 14-17 kt",
-        "East: 7-10 ft E · 10s   |   Wind E 12 kt",
+        "North: 5-7 ft NNW · 12s  |  Wind E 20-21 kt",
+        "South: 1-3 ft  |  Wind NE 7-10 kt",
+        "West: 1-3 ft W  |  Wind ENE 14-17 kt",
+        "East: 7-10 ft E · 10s  |  Wind E 12 kt",
       ].join("\n"),
     );
     expect(note.body).not.toMatch(/Maliko/i);

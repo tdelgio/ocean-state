@@ -393,7 +393,7 @@ function formatShoreLine(shore: ShoreForecastInput) {
     shore.windCardinal && shore.windMinKt !== null && shore.windMaxKt !== null
       ? formatWindKnots(shore.windCardinal, shore.windMinKt, shore.windMaxKt)
       : null;
-  if (surf && wind) return `${label}: ${surf}   |   ${wind}`;
+  if (surf && wind) return `${label}: ${surf}  |  ${wind}`;
   if (surf) return `${label}: ${surf}`;
   if (wind) return `${label}: ${wind}`;
   return `${label}: no data`;
