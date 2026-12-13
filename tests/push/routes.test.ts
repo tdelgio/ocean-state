@@ -121,10 +121,10 @@ describe("push routes", () => {
     expect(json.note.title).toBe("Maui Forecast");
     expect(json.note.body).toBe(
       [
-        "North: 5-7 ft N · 12s | Wind E 20-21 kt",
-        "South: 1-3 ft | Wind NE 8-10 kt",
-        "West: 1-3 ft | Wind ENE 15-17 kt",
-        "East: 7-10 ft E · 10s | Wind E 12-13 kt",
+        "North: 5-7 ft N · 12s   |   Wind E 20-21 kt",
+        "South: 1-3 ft   |   Wind NE 8-10 kt",
+        "West: 1-3 ft   |   Wind ENE 15-17 kt",
+        "East: 7-10 ft E · 10s   |   Wind E 12-13 kt",
       ].join("\n"),
     );
     expect(sendNotification).not.toHaveBeenCalled();
