@@ -58,19 +58,56 @@ describe("NOAA text helpers", () => {
     ]);
     expect(parseTodayWaveDetails(cwf, "PHZ119")).toEqual([]);
   });
+
+  it("reads a component joined with 'and' in the coastal waters bulletin", () => {
+    const bulletin = `
+PHZ117-140000-
+.TODAY...
+Wave Detail: East 7 feet at 10 seconds and northwest 3 feet at 13 seconds.
+$$
+PHZ118-140000-
+.TODAY...
+Wave Detail: East 5 feet at 6 seconds.
+$$
+`;
+    expect(parseTodayWaveDetails(bulletin, "PHZ117")).toEqual([
+      { directionCardinal: "E", heightFt: 7, periodSec: 10 },
+      { directionCardinal: "NW", heightFt: 3, periodSec: 13 },
+    ]);
+    expect(parseTodayWaveDetails(bulletin, "PHZ118")).toEqual([
+      { directionCardinal: "E", heightFt: 5, periodSec: 6 },
+    ]);
+  });
 });
 
 describe("shore forecast formatting", () => {
-  it("matches swell direction and period by shore exposure and drops a swell that does not apply", () => {
+  it("prefers a swell facing the shore over a taller one that only wraps", () => {
     expect(swellForShore(windward, "north")).toEqual({ directionCardinal: "N", periodSec: 12 });
     expect(swellForShore(windward, "east")).toEqual({ directionCardinal: "E", periodSec: 10 });
     expect(swellForShore([{ directionCardinal: "NNW", heightFt: 5, periodSec: 12 }], "north")).toEqual({
       directionCardinal: "NNW",
       periodSec: 12,
     });
-    expect(swellForShore(windward, "south")).toBeNull();
-    expect(swellForShore(windward, "west")).toBeNull();
+    expect(swellForShore(windward, "south")).toEqual({ directionCardinal: "E", periodSec: 10 });
+    expect(swellForShore(windward, "west")).toEqual({ directionCardinal: "N", periodSec: 12 });
+    expect(swellForShore([{ directionCardinal: "E", heightFt: 5, periodSec: 6 }], "west")).toBeNull();
     expect(periodForShore([{ directionCardinal: "SSW", heightFt: 1, periodSec: 14 }], "south")).toBe(14);
+  });
+
+  it("uses the 13 Dec windward northwest swell for north and the leeward east swell only for south", () => {
+    const windwardToday: WaveComponent[] = [
+      { directionCardinal: "E", heightFt: 7, periodSec: 10 },
+      { directionCardinal: "NW", heightFt: 3, periodSec: 13 },
+    ];
+    const leewardToday: WaveComponent[] = [{ directionCardinal: "E", heightFt: 5, periodSec: 6 }];
+    expect(swellForShore(windwardToday, "north")).toEqual({ directionCardinal: "NW", periodSec: 13 });
+    expect(swellForShore(windwardToday, "east")).toEqual({ directionCardinal: "E", periodSec: 10 });
+    expect(swellForShore(leewardToday, "south")).toEqual({ directionCardinal: "E", periodSec: 6 });
+    expect(swellForShore(leewardToday, "west")).toBeNull();
+    expect(swellForShore([{ directionCardinal: "NW", heightFt: 4, periodSec: 14 }], "west")).toEqual({
+      directionCardinal: "NW",
+      periodSec: 14,
+    });
   });
 
   it("uses today's daytime HST hours for the primary wind and knot range", () => {

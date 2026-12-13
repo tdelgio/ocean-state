@@ -233,8 +233,12 @@ function meters(value: number) {
 /**
  * English 4-shore daily forecast for the 7:00 HST push.
  * Surf height is the NOAA SRF Honolulu "Today AM" face height.
- * Swell period is the NOAA CWF "Today" Wave Detail component that faces that
- * shore: PHZ117 for North and East, PHZ118 for South and West.
+ * Swell direction and period come from the NOAA CWF "Today" Wave Detail
+ * components in that shore's zone: PHZ117 for North and East, PHZ118 for
+ * South and West. A component can reach a shore when it is within 90° of
+ * the direction that shore faces. A component within 45° is facing the
+ * shore and is used ahead of a taller component that only wraps in. When
+ * nothing in the zone can reach the shore, direction and period are omitted.
  * Wind is the NWS hourly forecast for today's daytime hours in HST (06:00
  * through the hour starting before 18:00). No Maliko line.
  */
@@ -278,24 +282,64 @@ const SHORE_LABEL: Record<ShoreId, string> = {
   west: "West",
   east: "East",
 };
-const SHORE_EXPOSURE: Record<ShoreId, string[]> = {
-  north: ["N", "NNE", "NNW", "NW"],
-  east: ["E", "ENE", "ESE", "NE"],
-  south: ["S", "SSE", "SSW", "SE"],
-  west: ["W", "WSW", "WNW", "SW"],
+const SHORE_FACING_DEG: Record<ShoreId, number> = {
+  north: 0,
+  east: 90,
+  south: 180,
+  west: 270,
 };
+const CARDINAL_DEG: Record<string, number> = {
+  N: 0,
+  NNE: 22.5,
+  NE: 45,
+  ENE: 67.5,
+  E: 90,
+  ESE: 112.5,
+  SE: 135,
+  SSE: 157.5,
+  S: 180,
+  SSW: 202.5,
+  SW: 225,
+  WSW: 247.5,
+  W: 270,
+  WNW: 292.5,
+  NW: 315,
+  NNW: 337.5,
+};
+const FACING_LIMIT_DEG = 45;
+const WRAP_LIMIT_DEG = 90;
+
+function directionDistance(bearingDeg: number, facingDeg: number) {
+  const delta = Math.abs(bearingDeg - facingDeg) % 360;
+  return Math.min(delta, 360 - delta);
+}
 
 export function swellForShore(components: WaveComponent[], shore: ShoreId): { directionCardinal: string; periodSec: number | null } | null {
-  const allowed = new Set(SHORE_EXPOSURE[shore]);
-  const matches = components.filter(
-    (wave): wave is WaveComponent & { directionCardinal: string } =>
-      wave.directionCardinal !== null && allowed.has(wave.directionCardinal),
+  const facing = SHORE_FACING_DEG[shore];
+  const reachable = components.flatMap((wave) => {
+    if (!wave.directionCardinal) return [];
+    const bearing = CARDINAL_DEG[wave.directionCardinal];
+    if (bearing === undefined) return [];
+    const distance = directionDistance(bearing, facing);
+    if (distance > WRAP_LIMIT_DEG) return [];
+    return [{
+      directionCardinal: wave.directionCardinal,
+      heightFt: wave.heightFt,
+      periodSec: wave.periodSec,
+      distance,
+      facingShore: distance <= FACING_LIMIT_DEG,
+    }];
+  });
+  const facingMatches = reachable.filter((match) => match.facingShore);
+  const pool = facingMatches.length ? facingMatches : reachable;
+  if (!pool.length) return null;
+  pool.sort(
+    (a, b) => b.heightFt - a.heightFt || (b.periodSec ?? 0) - (a.periodSec ?? 0) || a.distance - b.distance,
   );
-  if (!matches.length) return null;
-  matches.sort((a, b) => b.heightFt - a.heightFt || (b.periodSec ?? 0) - (a.periodSec ?? 0));
+  const best = pool[0];
   return {
-    directionCardinal: matches[0].directionCardinal,
-    periodSec: Number.isFinite(matches[0].periodSec) ? matches[0].periodSec : null,
+    directionCardinal: best.directionCardinal,
+    periodSec: Number.isFinite(best.periodSec) ? best.periodSec : null,
   };
 }
 
