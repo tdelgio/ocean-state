@@ -121,7 +121,7 @@ Redeploy after saving them. `NEXT_PUBLIC_VAPID_PUBLIC_KEY` is inlined at build t
 
 On iPhone, Web Push needs iOS 16.4 or newer and the site added to the Home Screen before the button can subscribe.
 
-`.github/workflows/daily-push.yml` calls `GET /api/push/daily` at `0 17 * * *` UTC, which is 7:00 Pacific/Honolulu. The route checks `Authorization: Bearer $CRON_SECRET`. It sends an English four-shore forecast: NOAA SRF Honolulu Today AM surf height, a swell period from today's Coastal Waters Forecast wave detail when that swell faces the shore (PHZ117 for North and East, PHZ118 for South and West), and the daytime NWS hourly wind through 18:00 HST. If no shore has surf or wind, it does not send. `vercel.json` does not schedule this route.
+`GET /api/push/daily` sends the daily forecast. GitHub Actions no longer schedules that route. The route checks `Authorization: Bearer $CRON_SECRET`. It sends an English four-shore forecast: NOAA SRF Honolulu Today AM surf height, a swell period from today's Coastal Waters Forecast wave detail when that swell faces the shore (PHZ117 for North and East, PHZ118 for South and West), and the daytime NWS hourly wind through 18:00 HST. If no shore has surf or wind, it does not send. `vercel.json` does not schedule this route.
 
 Manual test, after the variables exist. This delivers to stored subscriptions:
 
