@@ -80,13 +80,19 @@ describe("push routes", () => {
   it("stores a valid subscription and rejects an invalid body", async () => {
     const ok = await subscribe(new Request("http://localhost/api/push/subscribe", { method: "POST", body: JSON.stringify(subscription) }));
     expect(ok.status).toBe(200);
+    expect(ok.headers.get("Cache-Control")).toBe("no-store");
     const invalid = await subscribe(new Request("http://localhost/api/push/subscribe", { method: "POST", body: JSON.stringify({ endpoint: "http://nope" }) }));
     expect(invalid.status).toBe(400);
+    expect(invalid.headers.get("Cache-Control")).toBe("no-store");
+    const malformed = await subscribe(new Request("http://localhost/api/push/subscribe", { method: "POST", body: "{" }));
+    expect(malformed.status).toBe(400);
+    expect(await malformed.json()).toEqual({ error: "invalid json" });
   });
 
   it("requires the send secret and VAPID keys", async () => {
     const missing = await send(new Request("http://localhost/api/push/send", { method: "POST" }));
     expect(missing.status).toBe(401);
+    expect(missing.headers.get("Cache-Control")).toBe("no-store");
     const wrong = await send(new Request("http://localhost/api/push/send", { method: "POST", headers: { authorization: "Bearer wrong" } }));
     expect(wrong.status).toBe(401);
 
@@ -106,6 +112,7 @@ describe("push routes", () => {
       }),
     );
     expect(response.status).toBe(200);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
     const json = await response.json();
     expect(json).toMatchObject({ sent: 0, removed: 1, targeted: 1 });
     expect(sendNotification).toHaveBeenCalledOnce();
@@ -114,8 +121,10 @@ describe("push routes", () => {
   it("builds the four-shore forecast from NOAA surf, coastal waters, and hourly wind", async () => {
     const denied = await daily(new Request("http://localhost/api/push/daily"));
     expect(denied.status).toBe(401);
+    expect(denied.headers.get("Cache-Control")).toBe("no-store");
     const response = await daily(new Request("http://localhost/api/push/daily", { headers: { authorization: "Bearer cron-secret" } }));
     expect(response.status).toBe(200);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
     const json = await response.json();
     expect(json.sent).toBe(0);
     expect(json.note.title).toBe("Maui Forecast");

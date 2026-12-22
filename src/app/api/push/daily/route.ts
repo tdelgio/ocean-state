@@ -1,3 +1,4 @@
+import { jsonNoStore } from "@/lib/http/json";
 import { getMauiTodayWaveDetails } from "@/lib/ocean/marine";
 import { getNwsForecastWindows } from "@/lib/ocean/nws";
 import { getNoaaMauiTodayAmSurf } from "@/lib/ocean/surf";
@@ -28,28 +29,32 @@ const SHORE_ORDER: ShoreId[] = ["north", "south", "west", "east"];
 
 export async function GET(request: Request) {
   if (!bearerMatches(request.headers.get("authorization"), process.env.CRON_SECRET)) {
-    return Response.json({ error: "unauthorized" }, { status: 401 });
+    return jsonNoStore({ error: "unauthorized" }, { status: 401 });
   }
 
-  const note = buildShoreForecastNote(await gatherShoreForecasts());
-  if (!note.send) {
-    return Response.json({ sent: false, reason: "no shore data", note });
+  try {
+    const note = buildShoreForecastNote(await gatherShoreForecasts());
+    if (!note.send) {
+      return jsonNoStore({ sent: false, reason: "no shore data", note });
+    }
+
+    const subscriptions = await listSubscriptions();
+    if (!subscriptions.length) {
+      return jsonNoStore({ sent: 0, failed: 0, removed: 0, note });
+    }
+
+    const vapid = readVapidConfig();
+    if (!vapid) return jsonNoStore({ error: "vapid missing", note }, { status: 503 });
+
+    const result = await sendToSubscriptions(
+      { title: note.title, body: note.body, url: note.url, shores: note.shores },
+      vapid,
+      Promise.resolve(subscriptions),
+    );
+    return jsonNoStore({ ...result, note });
+  } catch {
+    return jsonNoStore({ error: "daily push failed" }, { status: 500 });
   }
-
-  const subscriptions = await listSubscriptions();
-  if (!subscriptions.length) {
-    return Response.json({ sent: 0, failed: 0, removed: 0, note });
-  }
-
-  const vapid = readVapidConfig();
-  if (!vapid) return Response.json({ error: "vapid missing", note }, { status: 503 });
-
-  const result = await sendToSubscriptions(
-    { title: note.title, body: note.body, url: note.url, shores: note.shores },
-    vapid,
-    Promise.resolve(subscriptions),
-  );
-  return Response.json({ ...result, note });
 }
 
 async function gatherShoreForecasts(): Promise<ShoreForecastInput[]> {
