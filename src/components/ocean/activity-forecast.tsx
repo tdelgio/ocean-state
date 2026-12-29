@@ -467,7 +467,7 @@ function ShoresMode({
           label: "Wind swell",
           tone: "swell",
           primary: bumpEnergy.height,
-          secondary: `${bumpEnergy.period} · ${bumpEnergy.direction} · short-period wind swell`,
+          secondary: `${bumpEnergy.period} · ${bumpEnergy.direction}`,
           source: shoreOcean.bumpEnergy.source,
         }
       : null,
@@ -477,7 +477,7 @@ function ShoresMode({
           label: "Ground swell",
           tone: "swell",
           primary: groundswell.height,
-          secondary: `${groundswell.period} · ${groundswell.direction} · long-period`,
+          secondary: `${groundswell.period} · ${groundswell.direction}`,
           source: shoreOcean.groundswell.source,
         }
       : null,
@@ -649,7 +649,7 @@ type ForecastMatrixSlot = {
   swellHeight: string;
   period: string;
   waveDirection: string;
-  waves: Array<{ height: string; period: string; direction: string }>;
+  waves: Array<{ height: string; period: string; direction: string; label?: string }>;
   rain: string;
   tone: WindTone;
 };
@@ -729,6 +729,9 @@ function ForecastMatrix({ slots }: { slots: ForecastMatrixSlot[] }) {
                       ].filter(Boolean).join(" · ");
                       return (
                         <div key={`${slot.key}-wave-${index}`} className="flex flex-col items-center justify-center">
+                          {wave.label ? (
+                            <p className="mb-1 text-[0.52rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{wave.label}</p>
+                          ) : null}
                           {wave.height !== "-" ? (
                             <p className={`weather-data text-xl leading-none ${getWaveHeightClass(wave.height)}`}>
                               {wave.height}
@@ -982,12 +985,20 @@ function forecastWaveCells(
       height: `${component.heightFt}`,
       period: `${component.periodSec}s`,
       direction: component.directionCardinal ?? "-",
+      label: forecastComponentLabel(component.periodSec),
     }));
   }
-  return [groundswell, windSwell].flatMap((energy) => {
+  return [
+    { energy: groundswell, label: "Ground swell" },
+    { energy: windSwell, label: "Wind swell" },
+  ].flatMap(({ energy, label }) => {
     const cell = getForecastEnergyForRows(energy, null, energy);
-    return cell ? [cell] : [];
+    return cell ? [{ ...cell, label }] : [];
   });
+}
+
+function forecastComponentLabel(periodSec: number) {
+  return periodSec >= 10 ? "Ground swell" : "Wind swell";
 }
 
 function buildForecastDaypartSlots(
@@ -1547,7 +1558,7 @@ function getOffshoreSwellMetric(
   if (useForecastFallback && forecastToday?.groundswell.heightFt !== null && forecastToday?.groundswell.heightFt !== undefined) {
     const groundswell = formatMarineForecastEnergy(forecastToday.groundswell);
     return {
-      label: "Ground Swell",
+      label: "Ground swell",
       value: groundswell.height,
       detail: groundswell.meta,
       source: forecastToday.source,
@@ -1681,7 +1692,7 @@ function ChannelOceanMetric({
       {components.map((component, index) => (
         <div key={`${component.directionCardinal ?? "wave"}-${component.periodSec}-${index}`} className="mt-2">
           <p className="text-[0.62rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-            {component.periodSec >= 10 ? "Ground swell" : "Wind swell"}
+            {forecastComponentLabel(component.periodSec)}
           </p>
           <p className={`weather-data text-2xl leading-none ${getWaveHeightClass(`${component.heightFt} ft`)}`}>{component.heightFt} ft</p>
           <p className="mt-1 text-xs font-semibold leading-4 text-muted-foreground">
@@ -1969,7 +1980,7 @@ function getHarborWaves(snapshot: OceanConditionSnapshot, shore: Shore) {
   const zone = getShoreConfig(shore).zone;
   const forecastToday = getTodayMarineForecast(snapshot.marineForecastDays[zone]);
   const forecastWaves = (forecastToday?.waveComponents ?? []).map((component) => ({
-    label: component.periodSec >= 10 ? "Ground swell" : "Wind swell",
+    label: forecastComponentLabel(component.periodSec),
     value: `${component.heightFt} ft`,
     detail: `${component.periodSec}s · ${component.directionCardinal ?? "direction unavailable"} · forecast`,
   }));
@@ -2125,7 +2136,7 @@ function LiveSeaInlineCard({
         {forecastComponents.length ? forecastComponents.map((component, index) => (
           <WavePanelBody
             key={`${component.directionCardinal ?? "wave"}-${component.periodSec}-${index}`}
-            name={component.periodSec >= 10 ? "Ground swell" : "Wind swell"}
+            name={forecastComponentLabel(component.periodSec)}
             height={`${component.heightFt} ft`}
             direction={component.directionCardinal}
             degrees={swellArrowDegrees(component.directionCardinal)}
