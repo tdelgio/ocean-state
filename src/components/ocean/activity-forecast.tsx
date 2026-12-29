@@ -23,6 +23,7 @@ import {
   getPauwelaProxyNote,
   getSourceDisplayName,
 } from "@/lib/ocean/display-labels";
+import { getHomeWindKind, isForecastWindSource, isLiveWindSource } from "@/lib/ocean/live-wind";
 import type {
   ForecastRegionId,
   ForecastWindow,
@@ -174,7 +175,7 @@ export function HomeForecastOverview({
       ? buildMalikoRunPoints(snapshot).filter((point) => isLiveWindSource(point.source))
       : [];
   const hasRunWind = liveRunPoints.length >= 2;
-  const hasLiveWind = isLiveWindSource(shoreOcean.wind.source) && shoreOcean.wind.speedKt !== null;
+  const homeWindKind = getHomeWindKind(shoreOcean.wind);
 
   return (
     <div className="mx-auto w-full max-w-2xl space-y-7">
@@ -197,7 +198,11 @@ export function HomeForecastOverview({
 
       <section className="space-y-4">
         <div className="grid gap-4">
-          {hasLiveWind && !hasRunWind ? <LiveWindCard wind={wind} source={shoreOcean.wind.source} /> : null}
+          {!hasRunWind && homeWindKind === "live" ? <LiveWindCard wind={wind} source={shoreOcean.wind.source} /> : null}
+          {!hasRunWind && homeWindKind === "forecast" ? <LiveWindCard wind={wind} source={shoreOcean.wind.source} forecast /> : null}
+          {!hasRunWind && homeWindKind === "unavailable" ? (
+            <p className="px-1 text-sm font-semibold text-[#5f7078] dark:text-[#b7cbd3]">Wind unavailable</p>
+          ) : null}
           <LiveSeaInlineCard shoreOcean={shoreOcean} snapshot={snapshot} />
         </div>
         <div className="grid gap-4">
@@ -1313,14 +1318,14 @@ function RunWindCard({ points }: { points: RunWindPoint[] }) {
                 </div>
               </div>
               <div className="grid place-items-center">
-                {hasDirection ? <WindArrow degrees={point.wind.degrees} medium className="text-[#102b3a] dark:text-[#e8f4f7]" /> : <span className="size-7" aria-hidden />}
+                {hasDirection ? <WindArrow degrees={point.wind.degrees} className="text-[#102b3a] dark:text-[#e8f4f7]" /> : <span className="size-8" aria-hidden />}
               </div>
               <div className="min-w-0 text-left">
                   <div className="flex flex-wrap items-baseline justify-start gap-x-2 gap-y-1">
-                    <p className="weather-data whitespace-nowrap text-xl leading-none text-[#102b3a] dark:text-[#f4fbff]">{hasDirection ? point.wind.direction : "No dir"}</p>
-                    <p className={`weather-data whitespace-nowrap text-lg leading-none tracking-[0.04em] ${tone.speedText}`}>{point.wind.speed}</p>
+                    <p className="weather-data whitespace-nowrap text-4xl leading-none text-[#102b3a] dark:text-[#f4fbff]">{hasDirection ? point.wind.direction : "No dir"}</p>
+                    <p className={`weather-data whitespace-nowrap text-2xl leading-none tracking-[0.04em] ${tone.speedText}`}>{point.wind.speed}</p>
                   </div>
-                  {point.wind.gust !== "-" ? <p className="weather-data mt-1.5 whitespace-nowrap text-[0.6rem] leading-none text-[#687980] dark:text-[#a9bdc5]">gust {point.wind.gust}</p> : null}
+                  {point.wind.gust !== "-" ? <p className="weather-data mt-1.5 whitespace-nowrap text-xs leading-none text-[#687980] dark:text-[#a9bdc5]">gust {point.wind.gust}</p> : null}
               </div>
             </div>
           );
@@ -2057,14 +2062,19 @@ function hasUsableWindDirection(direction: string) {
   return direction !== "-" && direction.toLowerCase() !== "no dir" && !direction.toLowerCase().includes("unavailable");
 }
 
-function LiveWindCard({ wind, source }: { wind: WindDisplay; source: SourceLike }) {
+function LiveWindCard({ wind, source, forecast = false }: { wind: WindDisplay; source: SourceLike; forecast?: boolean }) {
   const tone = getWindToneFromText(wind.speed, wind.gust);
   const classes = getWindToneClasses(tone);
   return (
     <div className="ocean-card rounded-[1.5rem] border p-5 shadow-[0_16px_38px_rgba(8,74,92,0.08)]">
       <ObservationCardHeader icon={Navigation} label="Wind" tone="wind" source={source} />
+      {forecast ? (
+        <p className="mt-3 w-fit rounded-full bg-amber-50 px-2 py-0.5 text-[0.56rem] font-semibold uppercase tracking-[0.1em] text-amber-800 ring-1 ring-amber-200/80 dark:bg-amber-900/30 dark:text-amber-100 dark:ring-amber-300/20">
+          Forecast
+        </p>
+      ) : null}
       <div className={`mt-4 flex items-center gap-4 rounded-2xl border p-5 ${classes.card}`}>
-        {wind.speed === "No live wind" ? null : <WindArrow degrees={wind.degrees} large className={classes.text} />}
+        {wind.speed === "No live wind" || wind.speed === "Wind unavailable" ? null : <WindArrow degrees={wind.degrees} large className={classes.text} />}
         <div>
           <p className={`weather-data text-5xl leading-none tracking-normal ${classes.text}`}>
             {wind.direction}
@@ -2072,9 +2082,11 @@ function LiveWindCard({ wind, source }: { wind: WindDisplay; source: SourceLike 
           <p className={`weather-data mt-2 text-2xl ${classes.speedText}`}>
             {wind.speed}
           </p>
-          <p className={`mt-2 ${classes.badge} weather-data`}>
-            gust {wind.gust}
-          </p>
+          {wind.gust !== "-" ? (
+            <p className={`mt-2 ${classes.badge} weather-data`}>
+              gust {wind.gust}
+            </p>
+          ) : null}
         </div>
       </div>
     </div>
@@ -2349,9 +2361,7 @@ function SourceFreshnessBadge({
           : "updated";
   const station = getSourceDisplayName(source);
   const isForecastSource =
-    source.source.includes("MFM forecast") ||
-    source.source.includes("Coastal Waters Forecast") ||
-    source.source.includes("NWS hourly forecast") ||
+    isForecastWindSource(source) ||
     source.source.includes("tide prediction");
   const statusLabel =
     inactive
@@ -2560,13 +2570,14 @@ function windObservationToDisplayWithFallback(
 ): WindDisplay {
   if (
     wind.speedKt === null ||
-    (wind.source.status !== "live" &&
-      !wind.source.source.includes("MFM forecast") &&
-      !wind.source.source.includes("Coastal Waters Forecast"))
+    wind.source.status === "mock" ||
+    wind.source.status === "missing" ||
+    wind.source.status === "error" ||
+    (wind.source.status !== "live" && !isForecastWindSource(wind.source))
   ) {
     return {
       direction: "-",
-      speed: "No live wind",
+      speed: "Wind unavailable",
       gust: "-",
       degrees: fallback.degrees,
       isSample: true,
@@ -2663,10 +2674,6 @@ function estimateCorridorWind(wind: SourceWindLike, multiplier: number, fallback
 }
 
 type SourceWindLike = ShoreOceanObservations["wind"];
-
-function isLiveWindSource(source: SourceLike) {
-  return source.status === "live" && !source.source.includes("NWS") && !source.source.includes("forecast");
-}
 
 function estimateSource(label: string, source: SourceLike): SourceLike {
   return {
