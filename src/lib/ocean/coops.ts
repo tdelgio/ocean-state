@@ -1,5 +1,5 @@
 import { mockTideObservation } from "./mock-data";
-import type { CurrentObservation, SourceMeta, TideEvent, TideObservation, TideTrend } from "./types";
+import type { CurrentObservation, SourceMeta, TideCurvePoint, TideEvent, TideObservation, TideTrend } from "./types";
 
 const COOPS_API_URL = "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter";
 const COOPS_METADATA_URL = "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations";
@@ -39,14 +39,16 @@ interface ErddapTableResponse {
 
 export async function getCoopsTideObservation(stationId: string): Promise<TideObservation> {
   try {
-    const [metadataResult, predictionsResult, waterLevelsResult] = await Promise.allSettled([
+    const [metadataResult, predictionsResult, waterLevelsResult, curveResult] = await Promise.allSettled([
       fetchStationMetadata(stationId),
       fetchTidePredictions(stationId),
       fetchCurrentWaterLevels(stationId),
+      fetchTideCurvePredictions(stationId),
     ]);
     const metadata = metadataResult.status === "fulfilled" ? metadataResult.value : null;
     const predictions = predictionsResult.status === "fulfilled" ? predictionsResult.value : [];
     const waterLevels = waterLevelsResult.status === "fulfilled" ? waterLevelsResult.value : [];
+    const curve = curveResult.status === "fulfilled" ? curveResult.value : [];
     if (!predictions.length && !waterLevels.length) {
       throw new Error("CO-OPS tide observation returned no usable tide or water-level data");
     }
@@ -72,6 +74,7 @@ export async function getCoopsTideObservation(stationId: string): Promise<TideOb
       nextHigh: findNextEvent(events, "high"),
       nextLow: findNextEvent(events, "low"),
       predictions: events,
+      curve,
       source,
     };
   } catch (error) {
@@ -90,7 +93,10 @@ export async function getCoopsTideObservation(stationId: string): Promise<TideOb
 
 export async function getCoopsTidePredictionObservation(stationId: string, stationName: string): Promise<TideObservation> {
   try {
-    const predictions = await fetchTidePredictionsWithSubordinateFallback(stationId);
+    const [predictions, curve] = await Promise.all([
+      fetchTidePredictionsWithSubordinateFallback(stationId),
+      fetchTideCurvePredictions(stationId).catch(() => [] as TideCurvePoint[]),
+    ]);
     const fetchedAt = new Date().toISOString();
     const events = parsePredictions(predictions);
     return {
@@ -101,6 +107,7 @@ export async function getCoopsTidePredictionObservation(stationId: string, stati
       nextHigh: findNextEvent(events, "high"),
       nextLow: findNextEvent(events, "low"),
       predictions: events,
+      curve,
       source: {
         source: "NOAA tide prediction",
         status: "stale",
@@ -118,6 +125,7 @@ export async function getCoopsTidePredictionObservation(stationId: string, stati
       nextHigh: null,
       nextLow: null,
       predictions: [],
+      curve: [],
       source: {
         source: "NOAA tide prediction unavailable",
         stationId,
@@ -263,6 +271,23 @@ async function fetchCurrentVelocity(stationId: string): Promise<CoopsCurrent[]> 
   if (!response.ok) throw new Error(`CO-OPS currents failed with ${response.status}`);
   const json = (await response.json()) as { data?: CoopsCurrent[] };
   return json.data ?? [];
+}
+
+async function fetchTideCurvePredictions(stationId: string): Promise<TideCurvePoint[]> {
+  const beginDate = formatHawaiiDate(new Date(Date.now() - 12 * 60 * 60 * 1000));
+  const datum = stationId.startsWith("TPT") ? "STND" : "MLLW";
+  const predictions = await fetchTidePredictionsForQuery(stationId, {
+    begin_date: beginDate,
+    range: "48",
+    time_zone: "lst",
+    datum,
+    interval: "6",
+  });
+  return predictions.flatMap((prediction) => {
+    const heightFt = Number(prediction.v);
+    if (!Number.isFinite(heightFt)) return [];
+    return [{ time: normalizeHawaiiTimestamp(prediction.t), heightFt }];
+  });
 }
 
 async function fetchTidePredictions(stationId: string): Promise<CoopsPrediction[]> {

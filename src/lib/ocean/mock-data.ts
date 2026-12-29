@@ -309,6 +309,7 @@ export const mockTideObservation: TideObservation = {
   nextHigh: null,
   nextLow: null,
   predictions: [],
+  curve: [],
   source: {
     source: "Mock NOAA CO-OPS 1615680",
     status: "mock",

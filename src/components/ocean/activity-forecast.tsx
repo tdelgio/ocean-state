@@ -16,6 +16,7 @@ import {
 
 import { PreserveForecastScroll } from "@/components/ocean/preserve-forecast-scroll";
 import { SwellArrow } from "@/components/ocean/swell-arrow";
+import { TideChart } from "@/components/ocean/tide-chart";
 import { RunSourcePopover } from "@/components/ocean/run-source-popover";
 import {
   getChannelCurrentDetail,
@@ -2295,6 +2296,7 @@ function CurrentCard({ current }: { current: OceanConditionSnapshot["current"] }
 
 function TideCard({ tide }: { tide: OceanConditionSnapshot["tide"] }) {
   const tideEvents = getOrderedTideEvents(tide);
+  const chart = (tide.curve?.length ?? 0) > 1 && tide.nextHigh && tide.nextLow;
   return (
     <section className="ocean-card rounded-[1.5rem] border border-primary/18 bg-tide p-5 dark:border-border/18 dark:bg-tide">
       <ObservationCardHeader icon={Waves} label="Tide" tone="tide" source={tide.source} />
@@ -2315,10 +2317,11 @@ function TideCard({ tide }: { tide: OceanConditionSnapshot["tide"] }) {
             {formatTideHeight(tide)}
           </dd>
         </div>
-        {tideEvents.map((event) => (
+        {chart ? null : tideEvents.map((event) => (
           <TideEventRow key={event.label} label={event.label} event={event.value} />
         ))}
       </dl>
+      {chart ? <TideChart tide={tide} formatTime={formatTime} /> : null}
     </section>
   );
 }
@@ -2344,23 +2347,24 @@ function TideEventRow({
   label: string;
   event: OceanConditionSnapshot["tide"]["nextLow"];
 }) {
-  const shortLabel = label.toLowerCase().includes("high") ? "High" : "Low";
   return (
-    <div className="ocean-panel flex items-center justify-between gap-4 border px-4 py-3">
-      <dt className="text-center">
-        <span className="block text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-          {shortLabel}
-        </span>
-        {event ? (
-          <span className="weather-data mt-1 block text-base leading-none tracking-[0.01em] text-primary">
-            {formatTime(event.time)}
-          </span>
-        ) : (
-          <span className="weather-data mt-1 block text-sm text-primary">not available</span>
-        )}
+    <div className="ocean-panel flex items-baseline justify-between gap-4 border px-4 py-3">
+      <dt className="text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+        {label}
       </dt>
-      <dd className="weather-data text-right text-sm leading-none text-muted-foreground">
-        {event ? formatFeet(event.heightFt) : null}
+      <dd className="text-right">
+        {event ? (
+          <>
+            <span className="weather-data block text-base leading-none tracking-[0.01em] text-primary">
+              {formatTime(event.time)}
+            </span>
+            <span className="weather-data mt-1 block text-sm leading-none text-muted-foreground">
+              {formatFeet(event.heightFt)}
+            </span>
+          </>
+        ) : (
+          <span className="weather-data text-sm text-primary">not available</span>
+        )}
       </dd>
     </div>
   );

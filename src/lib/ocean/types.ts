@@ -128,6 +128,11 @@ export interface TideEvent {
   type: "high" | "low";
 }
 
+export interface TideCurvePoint {
+  time: string;
+  heightFt: number;
+}
+
 export interface TideObservation {
   stationId: string;
   stationName: string;
@@ -136,6 +141,7 @@ export interface TideObservation {
   nextHigh: TideEvent | null;
   nextLow: TideEvent | null;
   predictions: TideEvent[];
+  curve: TideCurvePoint[];
   source: SourceMeta;
 }
 
