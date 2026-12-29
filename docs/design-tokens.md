@@ -2,13 +2,19 @@
 
 Ocean State colors are defined once in `src/app/globals.css` and exposed to Tailwind through `@theme inline`. Components should use the token classes (`bg-background`, `text-foreground`, `border-border`, `text-primary`, and so on) rather than hex values or Tailwind palette shades.
 
-## Where to change the palette
+## Drop in a new palette
 
-1. Edit the light values in `:root`.
-2. Edit the dark values in `.dark`.
-3. Leave component class names alone.
+Edit only the five inputs at the top of `:root` in `src/app/globals.css`:
 
-A flat palette is a token edit: set `--glow` close to the background and the shell gradients and glows flatten with it.
+```css
+--palette-ink: #102b3a;
+--palette-primary: #0d5968;
+--palette-accent: #0d9684;
+--palette-light: #f7fcfd;
+--palette-neutral: #5f7078;
+```
+
+Light and dark semantic tokens are derived from those inputs with `color-mix`. For a flat palette, set `--glow` to the background after the inputs. Leave warning, danger, success, wind, rain, and alert colors alone so those meanings stay stable.
 
 ## Tokens
 
