@@ -12,7 +12,7 @@ export default async function ChannelsPage({
   const selectedChannel = normalizeChannel(params.channel);
 
   return (
-    <OceanAppShell active="/channels" marineAlertCount={snapshot.alerts.length} marineAlertHeadline={snapshot.alerts[0]?.headline}>
+    <OceanAppShell active="/channels" alerts={snapshot.alerts}>
       <ActivityForecastPage activity="channels" selectedChannel={selectedChannel} snapshot={snapshot} />
     </OceanAppShell>
   );

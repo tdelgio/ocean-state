@@ -142,6 +142,7 @@ function parseZone(text: string, zoneId: string, source: SourceMeta): MarineFore
         wind: parseForecastWind(body, source),
         bumpEnergy: strongestEnergy(waveComponents.filter((wave) => wave.periodSec >= 1 && wave.periodSec <= 9)),
         groundswell: strongestEnergy(waveComponents.filter((wave) => wave.periodSec >= 10)),
+        waveComponents,
         rainSummary: parseRainSummary(body),
         source,
       };

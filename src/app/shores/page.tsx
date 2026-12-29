@@ -11,7 +11,7 @@ export default async function ShoresPage({
   const selectedShore = normalizeShore((await searchParams).shore);
 
   return (
-    <OceanAppShell active="/shores" marineAlertCount={snapshot.alerts.length} marineAlertHeadline={snapshot.alerts[0]?.headline}>
+    <OceanAppShell active="/shores" alerts={snapshot.alerts}>
       <ActivityForecastPage activity="shores" selectedShore={selectedShore} snapshot={snapshot} />
     </OceanAppShell>
   );

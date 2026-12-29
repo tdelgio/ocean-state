@@ -1,7 +1,9 @@
+import { AlertBar } from "@/components/ocean/alert-bar";
 import { TopNavigation } from "@/components/ocean/top-navigation";
 import { LiveDataRefresh } from "@/components/ocean/live-data-refresh";
 import { EnableNotificationsButton } from "@/components/ocean/enable-notifications";
 import { InstallAppLink } from "@/components/ocean/install-app-link";
+import type { WeatherAlert } from "@/lib/ocean/types";
 import { Activity, Coffee } from "lucide-react";
 import Link from "next/link";
 
@@ -9,18 +11,19 @@ const SUPPORT_OCEAN_STATE_URL = "https://paypal.me/tdelgio";
 
 export function OceanAppShell({
   active,
+  alerts = [],
   children,
 }: {
   active: string;
+  alerts?: WeatherAlert[];
   children: React.ReactNode;
-  marineAlertCount?: number;
-  marineAlertHeadline?: string;
 }) {
   return (
     <main className="ocean-shell relative min-h-screen overflow-x-hidden text-foreground">
       <LiveDataRefresh />
       <div className="ocean-texture-overlay pointer-events-none fixed inset-0" />
       <TopNavigation active={active} />
+      <AlertBar alerts={alerts} />
       <div className="relative flex min-h-screen min-w-0">
         <div className="flex min-h-screen min-w-0 flex-1 flex-col">
           <section className="mx-auto w-full min-w-0 max-w-2xl px-3 py-5 sm:px-6 lg:px-8">{children}</section>

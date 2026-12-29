@@ -210,6 +210,7 @@ async function loadOceanConditionSnapshot(route: RouteConfig): Promise<OceanCond
         stationId: "51201",
         swell: waimeaBuoy.swell,
         groundswell: waimeaBuoy.groundswell,
+        bumpEnergy: waimeaBuoy.bumpEnergy,
         waveHistory: waimeaBuoy.waveHistory,
         spectralHistory: waimeaBuoy.spectralHistory,
       },

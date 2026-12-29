@@ -11,7 +11,7 @@ export default async function DataHealthPage() {
   const report = buildDataHealthReport(snapshot.sources, snapshot.generatedAt);
 
   return (
-    <OceanAppShell active="/status" marineAlertCount={snapshot.alerts.length} marineAlertHeadline={snapshot.alerts[0]?.headline}>
+    <OceanAppShell active="/status" alerts={snapshot.alerts}>
       <DataHealthOverview report={report} generatedAt={snapshot.generatedAt} />
     </OceanAppShell>
   );

@@ -49,7 +49,7 @@ async function fetchNdbcRealtime(stationId: string): Promise<{ text: string; fet
 }
 
 export async function fetchNdbcSpectralText(stationId: string): Promise<string> {
-  const response = await fetch(`${NDBC_REALTIME_BASE_URL}/${stationId}.data_spec`, {
+  const response = await fetch(`${NDBC_REALTIME_BASE_URL}/${stationId}.spec`, {
     next: { revalidate: 600 },
     signal: AbortSignal.timeout(NDBC_SPECTRAL_TIMEOUT_MS),
   });
@@ -134,8 +134,8 @@ export async function getNdbcObservations(stationId: string): Promise<{
       waterTempF: row.waterTempF,
       source: swellSource,
     };
-    const spectral = await getNdbcSpectralPartitions(stationId, swell);
-    const spectralHistory = await getNdbcSpectralHistory(stationId);
+    const spectral = await getNdbcPublishedPartitions(stationId);
+    const spectralHistory = spectral.history;
 
     return {
       wind: {
@@ -242,64 +242,106 @@ export function parseNdbcStationPageWind(html: string, stationId: string): WindO
   };
 }
 
-async function getNdbcSpectralHistory(stationId: string): Promise<SpectralHeightSample[]> {
+export function parseNdbcSpectralHistory(text: string): SpectralHeightSample[] {
+  return parseNdbcSpecRows(text).map((row) => ({
+    observedAt: row.observedAt,
+    bumpHeightFt: row.windWaveHeightFt,
+    groundswellHeightFt: row.swellHeightFt,
+  }));
+}
+
+async function getNdbcPublishedPartitions(stationId: string): Promise<NdbcSpectralPartition & { history: SpectralHeightSample[] }> {
+  const emptySource = createSource("NDBC spectral summary", "missing", stationId, new Date().toISOString());
+  const empty = {
+    bumpEnergy: emptyPartition("bump-energy", emptySource, "No published wind-wave partition."),
+    groundswell: emptyPartition("groundswell", emptySource, "No published swell partition."),
+    history: [] as SpectralHeightSample[],
+  };
+
   try {
-    return parseNdbcSpectralHistory(await fetchNdbcSpectralText(stationId));
+    const text = await fetchNdbcSpectralText(stationId);
+    const rows = parseNdbcSpecRows(text);
+    const latest = rows[0];
+    if (!latest) return empty;
+
+    const fetchedAt = new Date().toISOString();
+    const source = createSource("NDBC spectral summary", "live", stationId, fetchedAt, latest.observedAt);
+    return {
+      bumpEnergy: {
+        label: "bump-energy",
+        heightFt: latest.windWaveHeightFt,
+        periodSec: latest.windWavePeriodSec,
+        directionDeg: latest.windWaveDirectionDeg,
+        directionCardinal: latest.windWaveDirectionCardinal,
+        description: latest.windWaveHeightFt === null ? "No published wind-wave partition." : "NDBC wind-wave height, period, and direction.",
+        source,
+      },
+      groundswell: {
+        label: "groundswell",
+        heightFt: latest.swellHeightFt,
+        periodSec: latest.swellPeriodSec,
+        directionDeg: latest.swellDirectionDeg,
+        directionCardinal: latest.swellDirectionCardinal,
+        description: latest.swellHeightFt === null ? "No published swell partition." : "NDBC swell height, period, and direction.",
+        source,
+      },
+      history: rows.map((row) => ({
+        observedAt: row.observedAt,
+        bumpHeightFt: row.windWaveHeightFt,
+        groundswellHeightFt: row.swellHeightFt,
+      })),
+    };
   } catch {
-    return [];
+    return empty;
   }
 }
 
-export function parseNdbcSpectralHistory(text: string): SpectralHeightSample[] {
+export function parseNdbcSpecRows(text: string) {
   return text
     .split("\n")
     .map((line) => line.trim())
     .filter((line) => line && !line.startsWith("#"))
     .flatMap((line) => {
-      const parsed = parseLatestNdbcSpectralRow(line);
-      if (!parsed) return [];
+      const row = line.split(/\s+/);
+      if (row.length < 12) return [];
+      const swellDirectionCardinal = cardinalOrNull(row[10]);
+      const windWaveDirectionCardinal = cardinalOrNull(row[11]);
       return [{
-        observedAt: parsed.observedAt,
-        bumpHeightFt: spectralHeightFeet(parsed.samples, 4, 9),
-        groundswellHeightFt: spectralHeightFeet(parsed.samples, 10, Infinity),
+        observedAt: parseNdbcTimestamp(row),
+        swellHeightFt: metersToFeet(numberOrNull(row[6])),
+        swellPeriodSec: numberOrNull(row[7]),
+        swellDirectionCardinal,
+        swellDirectionDeg: cardinalToDegrees(swellDirectionCardinal),
+        windWaveHeightFt: metersToFeet(numberOrNull(row[8])),
+        windWavePeriodSec: numberOrNull(row[9]),
+        windWaveDirectionCardinal,
+        windWaveDirectionDeg: cardinalToDegrees(windWaveDirectionCardinal),
       }];
     });
 }
 
-async function getNdbcSpectralPartitions(stationId: string, swell: SwellObservation): Promise<NdbcSpectralPartition> {
-  try {
-    const text = await fetchNdbcSpectralText(stationId);
-    const parsed = parseLatestNdbcSpectralRow(text);
-    if (!parsed) throw new Error(`NDBC ${stationId} had no parseable spectral row`);
+function emptyPartition(label: SeaEnergyObservation["label"], source: SourceMeta, description: string): SeaEnergyObservation {
+  return {
+    label,
+    heightFt: null,
+    periodSec: null,
+    directionDeg: null,
+    directionCardinal: null,
+    description,
+    source,
+  };
+}
 
-    const fetchedAt = new Date().toISOString();
-    const source = createSource("NDBC raw spectral", "live", stationId, fetchedAt, parsed.observedAt);
-    const bumpHeightFt = spectralHeightFeet(parsed.samples, 4, 9);
-    const groundHeightFt = spectralHeightFeet(parsed.samples, 10, Infinity);
+function cardinalOrNull(value: string | undefined) {
+  if (!value || value === "MM") return null;
+  return value.toUpperCase();
+}
 
-    return {
-      bumpEnergy: {
-        label: "bump-energy",
-        heightFt: bumpHeightFt,
-        periodSec: dominantPeriodInRange(parsed.samples, 4, 9),
-        directionDeg: swell.directionDeg,
-        directionCardinal: swell.directionCardinal,
-        description: bumpHeightFt === null ? "No separate 4-9s bump partition in spectral data." : "4-9s short-period wind sea from NDBC spectral density.",
-        source,
-      },
-      groundswell: {
-        label: "groundswell",
-        heightFt: groundHeightFt,
-        periodSec: dominantPeriodInRange(parsed.samples, 10, Infinity),
-        directionDeg: swell.directionDeg,
-        directionCardinal: swell.directionCardinal,
-        description: groundHeightFt === null ? "No separate groundswell partition." : "10s+ long-period swell from NDBC spectral density.",
-        source,
-      },
-    };
-  } catch {
-    return partitionFromStandardSwell(swell);
-  }
+function cardinalToDegrees(cardinal: string | null) {
+  if (!cardinal) return null;
+  const directions = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
+  const index = directions.indexOf(cardinal);
+  return index >= 0 ? index * 22.5 : null;
 }
 
 export function parseNdbcWaveHistory(text: string): WaveHeightSample[] {
@@ -483,69 +525,6 @@ function withSeaEnergyError(observation: SeaEnergyObservation, stationId: string
       error: error instanceof Error ? error.message : "Unknown NDBC spectral error",
     },
   };
-}
-
-function partitionFromStandardSwell(swell: SwellObservation): NdbcSpectralPartition {
-  const period = swell.dominantPeriodSec;
-  const isBump = period !== null && period >= 4 && period <= 9;
-  const isGround = period !== null && period >= 10;
-  const fallbackSource = {
-    ...swell.source,
-    source: `${swell.source.source} · standard wave fallback`,
-  };
-
-  return {
-    bumpEnergy: {
-      label: "bump-energy",
-      heightFt: isBump ? swell.heightFt : null,
-      periodSec: isBump ? period : null,
-      directionDeg: isBump ? swell.directionDeg : null,
-      directionCardinal: isBump ? swell.directionCardinal : null,
-      description: isBump ? "Dominant wave period is short-period wind sea." : "No separate 4-9s bump partition from standard buoy data.",
-      source: fallbackSource,
-    },
-    groundswell: {
-      label: "groundswell",
-      heightFt: isGround ? swell.heightFt : null,
-      periodSec: isGround ? period : null,
-      directionDeg: isGround ? swell.directionDeg : null,
-      directionCardinal: isGround ? swell.directionCardinal : null,
-      description: isGround ? "Dominant wave period is 10s+ long-period swell." : "No separate groundswell partition.",
-      source: fallbackSource,
-    },
-  };
-}
-
-function spectralHeightFeet(samples: Array<{ frequencyHz: number; density: number }>, minPeriodSec: number, maxPeriodSec: number) {
-  const filtered = samples
-    .map((sample, index) => ({ ...sample, index, periodSec: 1 / sample.frequencyHz }))
-    .filter((sample) => sample.periodSec >= minPeriodSec && sample.periodSec <= maxPeriodSec);
-  if (!filtered.length) return null;
-
-  const m0 = filtered.reduce((sum, sample) => {
-    const width = frequencyBinWidth(samples, sample.index);
-    return sum + sample.density * width;
-  }, 0);
-  if (m0 <= 0) return null;
-  return metersToFeet(4 * Math.sqrt(m0));
-}
-
-function dominantPeriodInRange(samples: Array<{ frequencyHz: number; density: number }>, minPeriodSec: number, maxPeriodSec: number) {
-  const dominant = samples
-    .map((sample) => ({ ...sample, periodSec: 1 / sample.frequencyHz }))
-    .filter((sample) => sample.periodSec >= minPeriodSec && sample.periodSec <= maxPeriodSec)
-    .sort((a, b) => b.density - a.density)[0];
-  return dominant ? round(dominant.periodSec, 1) : null;
-}
-
-function frequencyBinWidth(samples: Array<{ frequencyHz: number }>, index: number) {
-  const previous = samples[index - 1]?.frequencyHz;
-  const current = samples[index].frequencyHz;
-  const next = samples[index + 1]?.frequencyHz;
-  if (previous !== undefined && next !== undefined) return Math.abs((next - previous) / 2);
-  if (next !== undefined) return Math.abs(next - current);
-  if (previous !== undefined) return Math.abs(current - previous);
-  return 0;
 }
 
 function numberOrNull(value: string | undefined): number | null {

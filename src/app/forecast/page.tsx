@@ -14,7 +14,7 @@ export default async function ForecastPage({
   const selectedRegion = normalizeForecastRegion(params.region ?? params.shore);
 
   return (
-    <OceanAppShell active="/forecast" marineAlertCount={snapshot.alerts.length} marineAlertHeadline={snapshot.alerts[0]?.headline}>
+    <OceanAppShell active="/forecast" alerts={snapshot.alerts}>
       <ExtendedForecastOverview snapshot={snapshot} selectedRegion={selectedRegion} />
     </OceanAppShell>
   );

@@ -117,6 +117,7 @@ export interface SwellProxyObservation {
   stationId: string;
   swell: SwellObservation;
   groundswell: SeaEnergyObservation;
+  bumpEnergy: SeaEnergyObservation;
   waveHistory: WaveHeightSample[];
   spectralHistory: SpectralHeightSample[];
 }
@@ -173,6 +174,7 @@ export interface MarineForecastDay {
   wind: WindObservation;
   bumpEnergy: MarineForecastEnergy;
   groundswell: MarineForecastEnergy;
+  waveComponents?: Array<MarineForecastEnergy & { heightFt: number; periodSec: number }>;
   rainSummary: string | null;
   source: SourceMeta;
 }
@@ -220,7 +222,9 @@ export interface WeatherAlert {
   affectedZones?: string[];
   effectiveAt: string | null;
   expiresAt: string | null;
+  endsAt?: string | null;
   description: string;
+  detailsUrl?: string;
   source: SourceMeta;
 }
 

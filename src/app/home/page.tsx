@@ -20,7 +20,7 @@ export default async function HomeModePage({
   const { snapshot } = await getOceanIntelligence();
 
   return (
-    <OceanAppShell active="/home" marineAlertCount={snapshot.alerts.length} marineAlertHeadline={snapshot.alerts[0]?.headline}>
+    <OceanAppShell active="/home" alerts={snapshot.alerts}>
       <HomeForecastOverview key={selectedShore} snapshot={snapshot} selectedShore={selectedShore} />
     </OceanAppShell>
   );

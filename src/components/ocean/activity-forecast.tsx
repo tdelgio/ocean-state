@@ -5,7 +5,6 @@ import {
   ArrowRight,
   ArrowUp,
   ArrowUpRight,
-  AlertTriangle,
   CloudRain,
   Compass,
   ExternalLink,
@@ -190,8 +189,6 @@ export function HomeForecastOverview({
 
   return (
     <div className="mx-auto w-full max-w-2xl space-y-7">
-      <ForecastAlertBanner alerts={snapshot.alerts} />
-
       <div className="flex w-full max-w-full items-center justify-evenly gap-1.5 overflow-x-auto py-2">
         {shores.map((item) => (
           <ShoreChip
@@ -237,7 +234,6 @@ export function ExtendedForecastOverview({
   return (
     <div className="mx-auto w-full max-w-2xl space-y-4">
       <PreserveForecastScroll />
-      <ForecastAlertBanner alerts={snapshot.alerts} />
       <section className="rounded-[1.15rem] bg-surface/58 p-2.5 shadow-card ring-1 ring-border/70 dark:bg-card/72 dark:ring-surface/10 sm:p-4">
         <div className="flex items-center justify-between gap-3 border-b border-border/75 px-0.5 pb-2.5 dark:border-surface/12">
           <h1 className="flex items-center gap-2 text-xl font-semibold uppercase leading-none tracking-[0.03em] text-foreground dark:text-foreground sm:text-2xl">
@@ -297,55 +293,6 @@ function ForecastSourceIcon({
         <Info className="size-5 shrink-0 text-muted-foreground dark:text-muted-foreground" aria-hidden />
       )}
     </>
-  );
-}
-
-function ForecastAlertBanner({ alerts }: { alerts: OceanConditionSnapshot["alerts"] }) {
-  const uniqueAlerts = getUniqueMarineAlerts(alerts.filter(isPrimaryWeatherAlert)).sort(compareWeatherAlerts);
-  if (!uniqueAlerts.length) return null;
-
-  const source = uniqueAlerts[0]?.source;
-
-  return (
-    <div className="relative mt-3 rounded-[1.1rem] border border-alert/30 bg-alert-wash px-3.5 py-3 pr-11 text-alert-foreground shadow-card dark:border-alert/30 dark:bg-alert-wash dark:text-alert-foreground">
-      {source ? <WeatherRiskSource source={source} /> : null}
-      <div className="flex items-start gap-3">
-        <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-alert-wash text-alert-foreground ring-1 ring-alert/30">
-          <AlertTriangle className="size-4" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-[0.62rem] font-semibold uppercase tracking-[0.13em]">Weather alerts</p>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {uniqueAlerts.map((alert) => (
-              <span key={alert.id} className="rounded-full bg-surface/72 px-2.5 py-1 text-xs font-semibold leading-none ring-1 ring-alert/12 dark:bg-surface/8 dark:ring-alert/16">
-                {getFriendlyAlertLabel(alert)}
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function WeatherRiskSource({ source }: { source: SourceLike }) {
-  const label = `Open official source: ${getSourceDisplayName(source)}`;
-  const className = "absolute right-3 top-3 grid size-7 place-items-center rounded-full text-alert-foreground/70 transition hover:bg-surface/70 hover:text-alert-foreground dark:text-alert-foreground dark:hover:bg-surface/10 dark:hover:text-alert-foreground";
-  return source.sourceUrl ? (
-    <a
-      href={source.sourceUrl}
-      target="_blank"
-      rel="noreferrer"
-      className={className}
-      title={label}
-      aria-label={label}
-    >
-      <Info className="size-5" />
-    </a>
-  ) : (
-    <span className={className} title={label} aria-label={label}>
-      <Info className="size-5" />
-    </span>
   );
 }
 
@@ -526,7 +473,7 @@ function ShoresMode({
     shoreOcean.groundswell.heightFt !== null
       ? {
           icon: Waves,
-          label: "Groundswell",
+          label: "Ground swell",
           tone: "swell",
           primary: groundswell.height,
           secondary: `${groundswell.period} · ${groundswell.direction} · long-period`,
@@ -606,7 +553,6 @@ function ChannelsMode({
           </Link>
         </div>
       </div>
-      <ActiveMarineAlerts alerts={snapshot.alerts} selectedChannel={selectedChannel} />
       {selectedChannel === "offshore-waters" ? (
         <OffshoreWatersSection snapshot={snapshot} />
       ) : (
@@ -623,16 +569,27 @@ function HarborsMode({
   selectedHarbor: Harbor;
   snapshot: OceanConditionSnapshot;
 }) {
+  const harborTabBase = "inline-flex min-w-0 items-center justify-center rounded-[0.9rem] px-1 py-2 text-center text-[0.58rem] font-semibold uppercase leading-4 tracking-[0.06em] transition sm:px-4 sm:text-xs sm:tracking-[0.14em]";
+  const harborTabActive = "bg-selected text-selected-foreground";
+  const harborTabIdle = "text-foreground hover:bg-surface/80 hover:text-foreground dark:text-foreground dark:hover:bg-surface/8 dark:hover:text-foreground";
+
   return (
     <div className="mt-6 space-y-5">
-      <SegmentedTabs
-        items={harborTabs.map((harbor) => ({
-          id: harbor.id,
-          label: harbor.label,
-          href: `/harbors?harbor=${harbor.id}`,
-        }))}
-        activeId={selectedHarbor}
-      />
+      <div className="w-full pb-1">
+        <div className="grid w-full grid-cols-3 items-stretch gap-0.5 rounded-2xl border border-border bg-card/78 p-0.5 shadow-card dark:border-surface/12 dark:bg-background sm:gap-1">
+          {harborTabs.map((harbor) => (
+            <Link
+              key={harbor.id}
+              href={`/harbors?harbor=${harbor.id}`}
+              prefetch={false}
+              scroll={false}
+              className={`${harborTabBase} ${harbor.id === selectedHarbor ? harborTabActive : harborTabIdle}`}
+            >
+              {harbor.label}
+            </Link>
+          ))}
+        </div>
+      </div>
       <HarborWindsSection selectedHarbor={selectedHarbor} harbors={snapshot.harborWinds} snapshot={snapshot} />
     </div>
   );
@@ -1526,19 +1483,19 @@ function getOffshoreSwellDisplay(
   swell: ReturnType<typeof getOffshoreSwellMetric>,
 ) {
   if (!swell) return null;
+  if (buoy.groundswell.heightFt !== null) {
+    return {
+      direction: buoy.groundswell.directionCardinal,
+      degrees: buoy.groundswell.directionDeg,
+      period: buoy.groundswell.periodSec,
+    };
+  }
   if (buoy.swell.heightFt !== null) {
     const mixed = buoy.swell.mixedDirectionCardinals?.join(" / ");
     return {
       direction: mixed ? `Mixed ${mixed}` : buoy.swell.directionCardinal,
       degrees: mixed ? null : buoy.swell.directionDeg,
       period: buoy.swell.dominantPeriodSec,
-    };
-  }
-  if (buoy.groundswell.heightFt !== null) {
-    return {
-      direction: buoy.groundswell.directionCardinal,
-      degrees: buoy.groundswell.directionDeg,
-      period: buoy.groundswell.periodSec,
     };
   }
   return null;
@@ -1572,25 +1529,25 @@ function getOffshoreSwellMetric(
     };
   }
 
+  if (buoy.groundswell.heightFt !== null) {
+    const groundswell = formatSeaEnergy(buoy.groundswell);
+    return {
+      label: "Ground swell",
+      value: groundswell.height,
+      detail: groundswell.meta,
+      source: buoy.groundswell.source,
+    };
+  }
+
   if (buoy.swell.heightFt !== null) {
     const direction = buoy.swell.mixedDirectionCardinals
       ? `Mixed ${buoy.swell.mixedDirectionCardinals.join(" / ")}`
       : formatSwellDirection(buoy.swell.directionCardinal, buoy.swell.directionDeg);
     return {
-      label: "Swell",
+      label: "Total seas",
       value: formatFeet(buoy.swell.heightFt),
       detail: `${buoy.swell.dominantPeriodSec !== null ? `${buoy.swell.dominantPeriodSec}s` : "period unavailable"} · ${direction}`,
       source: buoy.swell.source,
-    };
-  }
-
-  if (buoy.groundswell.heightFt !== null) {
-    const groundswell = formatSeaEnergy(buoy.groundswell);
-    return {
-      label: "Ground Swell",
-      value: groundswell.height,
-      detail: groundswell.meta,
-      source: buoy.groundswell.source,
     };
   }
 
@@ -1869,139 +1826,6 @@ function HarborVesselActivity({ harborName, vessels = [] }: { harborName: string
   );
 }
 
-function HarborMarineAlerts({ alerts }: { alerts: OceanConditionSnapshot["alerts"] }) {
-  const uniqueAlerts = getUniqueMarineAlerts(alerts);
-  if (!uniqueAlerts.length) {
-    return (
-      <div className="mt-3 rounded-xl border border-primary/10 bg-surface/50 px-3 py-2 text-xs font-semibold text-muted-foreground dark:border-surface/12 dark:bg-surface dark:text-muted-foreground">
-        No active marine alerts
-      </div>
-    );
-  }
-
-  return (
-    <div className="mt-3 rounded-xl border border-alert/25 bg-alert-wash px-3 py-3 text-alert-foreground dark:border-alert/22 dark:bg-alert-wash dark:text-alert-foreground">
-      <p className="flex items-center gap-1.5 text-[0.62rem] font-semibold uppercase tracking-[0.1em]">
-        <AlertTriangle className="size-3.5" />
-        Marine alerts
-      </p>
-      <ul className="mt-2 space-y-1">
-        {uniqueAlerts.slice(0, 2).map((alert) => (
-          <li key={alert.id} className="text-sm font-semibold leading-5">
-            {getFriendlyAlertLabel(alert)}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-function ActiveMarineAlerts({
-  alerts,
-  selectedChannel,
-}: {
-  alerts: OceanConditionSnapshot["alerts"];
-  selectedChannel: Channel;
-}) {
-  const uniqueAlerts = getUniqueMarineAlerts(
-    alerts.filter((alert) => isChannelMarineAlert(alert, selectedChannel)),
-  ).sort(compareWeatherAlerts);
-  if (!uniqueAlerts.length) return null;
-
-  return (
-    <div className="rounded-2xl border border-alert/25 bg-alert-wash px-4 py-3 text-alert-foreground dark:border-alert/22 dark:bg-alert-wash dark:text-alert-foreground">
-      <p className="flex items-center gap-1.5 text-[0.64rem] font-semibold uppercase tracking-[0.1em]">
-        <AlertTriangle className="size-3.5" />
-        Marine advisory
-      </p>
-      <ul className="mt-2 space-y-1">
-        {uniqueAlerts.slice(0, 2).map((alert) => (
-          <li key={alert.id} className="text-sm font-semibold leading-5">
-            {getFriendlyAlertLabel(alert)}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-const CHANNEL_MARINE_ZONE_IDS = new Set(["PHZ116", "PHZ117", "PHZ118", "PHZ119", "PHZ120", "PHZ121"]);
-const CHANNEL_ALERT_ZONE: Record<InterIslandChannel, string> = {
-  pailolo: "PHZ120",
-  kaiwi: "PHZ116",
-  alenuihaha: "PHZ121",
-};
-
-function isChannelMarineAlert(alert: OceanConditionSnapshot["alerts"][number], selectedChannel: Channel) {
-  if (/\blocal statement\b/i.test(alert.event)) return false;
-
-  const affectedZoneIds = (alert.affectedZones ?? [])
-    .map((zoneUrl) => zoneUrl.split("/").at(-1)?.toUpperCase())
-    .filter((zoneId): zoneId is string => Boolean(zoneId));
-
-  if (affectedZoneIds.length) {
-    if (selectedChannel === "offshore-waters") {
-      return affectedZoneIds.some((zoneId) => CHANNEL_MARINE_ZONE_IDS.has(zoneId));
-    }
-    return affectedZoneIds.includes(CHANNEL_ALERT_ZONE[selectedChannel]);
-  }
-
-  return /small craft|gale|storm warning|hurricane force wind|hazardous seas|tropical storm|hurricane|special marine|marine weather/i.test(alert.event);
-}
-
-function getUniqueMarineAlerts(alerts: OceanConditionSnapshot["alerts"]) {
-  const seen = new Set<string>();
-  return alerts.filter((alert) => {
-    const key = normalizeAlertKey(getFriendlyAlertLabel(alert));
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-}
-
-function normalizeAlertKey(value: string) {
-  return value.trim().toLowerCase().replace(/\s+/g, " ");
-}
-
-function isPrimaryWeatherAlert(alert: OceanConditionSnapshot["alerts"][number]) {
-  return !/\blocal statement\b/i.test(alert.event);
-}
-
-function compareWeatherAlerts(
-  left: OceanConditionSnapshot["alerts"][number],
-  right: OceanConditionSnapshot["alerts"][number],
-) {
-  return getWeatherAlertOrder(left) - getWeatherAlertOrder(right);
-}
-
-function getWeatherAlertOrder(alert: OceanConditionSnapshot["alerts"][number]) {
-  const event = alert.event.toLowerCase();
-  if (event.includes("small craft advisory")) return 100;
-  if (event.includes("high surf advisory")) return 99;
-
-  const severityOrder: Record<string, number> = {
-    extreme: 0,
-    severe: 10,
-    moderate: 20,
-    minor: 30,
-    unknown: 40,
-  };
-  const eventOrder = event.includes("warning") ? 0 : event.includes("watch") ? 2 : event.includes("advisory") ? 4 : 6;
-  return (severityOrder[alert.severity.toLowerCase()] ?? 40) + eventOrder;
-}
-
-function getFriendlyAlertLabel(alert: OceanConditionSnapshot["alerts"][number]) {
-  const text = `${alert.event} ${alert.headline}`.toLowerCase();
-  if (text.includes("hydrologic outlook")) return "Heavy rain / flooding outlook";
-  if (text.includes("small craft")) return "Small Craft Advisory";
-  if (text.includes("high surf")) return "High Surf Advisory";
-  if (text.includes("tropical storm warning")) return "Tropical Storm Warning";
-  if (text.includes("tropical storm watch")) return "Tropical Storm Watch";
-  if (text.includes("hurricane warning")) return "Hurricane Warning";
-  if (text.includes("hurricane watch")) return "Hurricane Watch";
-  return alert.event || alert.headline;
-}
-
 function formatFullSurfBriefing(value: string | null | undefined) {
   const text = value?.replace(/\s+/g, " ").trim();
   if (!text) return null;
@@ -2072,7 +1896,6 @@ function HarborWindCard({
         <ConditionMetric icon={Waves} label="Tide" value={formatTideTrend(tide.trend)} detail={formatNextTide(tide)} source={tide.source} />
         <ConditionMetric icon={CloudRain} label="Rain / Visibility" value={formatRain(forecastWindows)} detail={getRainImpact(forecastWindows)} source={forecastWindows[0]?.source} />
       </div>
-      <HarborMarineAlerts alerts={snapshot.alerts} />
       <HarborVesselActivity harborName={harbor.name} vessels={vessels} />
     </article>
   );
@@ -2197,13 +2020,23 @@ function LiveSeaInlineCard({
           {getPauwelaProxyNote()}
         </p>
         <WavePanelBody
-          name="Waimea Bay · Oʻahu"
+          name="Ground swell"
           height={waimeaSignal.height}
           direction={waimeaSignal.direction}
           degrees={waimeaSignal.directionDeg}
           period={waimeaSignal.period}
           trend={getWaimeaTrend(snapshot.waimeaProxy, waimeaSignal.usesSpectralGroundswell)}
         />
+        {waimeaSignal.windWave ? (
+          <WavePanelBody
+            name="Wind swell"
+            height={waimeaSignal.windWave.height}
+            direction={waimeaSignal.windWave.direction}
+            degrees={waimeaSignal.windWave.directionDeg}
+            period={waimeaSignal.windWave.period}
+            trend={getWaimeaWindWaveTrend(snapshot.waimeaProxy)}
+          />
+        ) : null}
         <p className="mt-2 px-1 text-xs leading-5 text-muted-foreground dark:text-muted-foreground">
           Possible Maui arrival in about {waimeaSignal.arrivalHours}h · trend signal, not Maui wave height
         </p>
@@ -2211,15 +2044,17 @@ function LiveSeaInlineCard({
     );
   }
 
+  const forecastComponents = useForecastFallback ? forecastToday?.waveComponents ?? [] : [];
   const liveBumpEnergy = formatSeaEnergy(shoreOcean.bumpEnergy);
   const forecastBumpEnergy = forecastToday ? formatMarineForecastEnergy(forecastToday.bumpEnergy) : null;
   const bumpEnergy = useForecastFallback ? forecastBumpEnergy : liveBumpEnergy;
   const groundswell = useForecastFallback ? formatMarineForecastEnergy(forecastToday.groundswell) : formatSeaEnergy(shoreOcean.groundswell);
-  const source = useForecastFallback ? forecastToday.source : shoreOcean.swell.source;
+  const source = useForecastFallback ? forecastToday.source : shoreOcean.groundswell.heightFt !== null || shoreOcean.bumpEnergy.heightFt !== null ? shoreOcean.groundswell.source : shoreOcean.swell.source;
   const hasBumpEnergy = useForecastFallback ? forecastToday.bumpEnergy.heightFt !== null : shoreOcean.bumpEnergy.heightFt !== null;
   const hasGroundswell = useForecastFallback ? forecastToday.groundswell.heightFt !== null : shoreOcean.groundswell.heightFt !== null;
+  const hasPublishedTotalSeas = !useForecastFallback && !hasBumpEnergy && !hasGroundswell && shoreOcean.swell.heightFt !== null && !isObservationSourceInactive(shoreOcean.swell.source);
   const hasForecastSeas = useForecastFallback && Boolean(forecastToday.seas);
-  if (!hasBumpEnergy && !hasGroundswell && !hasForecastSeas) return null;
+  if (!hasBumpEnergy && !hasGroundswell && !hasForecastSeas && !hasPublishedTotalSeas && forecastComponents.length === 0) return null;
 
   return (
     <section className="ocean-card rounded-[1.5rem] border border-primary/18 bg-ocean p-5 shadow-card dark:border-border/18 dark:bg-ocean">
@@ -2229,10 +2064,21 @@ function LiveSeaInlineCard({
           {getForecastFallbackNote(getSourceDisplayName(shoreOcean.swell.source))}
         </p>
       ) : null}
-      <div className={`mt-5 grid gap-3 ${hasBumpEnergy && hasGroundswell ? "sm:grid-cols-2" : ""}`}>
-        {hasBumpEnergy ? (
+      <div className={`mt-5 grid gap-3 ${(forecastComponents.length > 1 || (hasBumpEnergy && hasGroundswell)) ? "sm:grid-cols-2" : ""}`}>
+        {forecastComponents.length ? forecastComponents.map((component, index) => (
+          <WavePanelBody
+            key={`${component.directionCardinal ?? "wave"}-${component.periodSec}-${index}`}
+            name={component.periodSec >= 10 ? "Ground swell" : "Wind swell"}
+            height={`${component.heightFt} ft`}
+            direction={component.directionCardinal}
+            degrees={swellArrowDegrees(component.directionCardinal)}
+            period={formatPeriod(component.periodSec)}
+            trend={null}
+          />
+        )) : null}
+        {!forecastComponents.length && hasBumpEnergy ? (
         <WavePanelBody
-          name="Wind Swell"
+          name="Wind swell"
           height={bumpEnergy?.height ?? "—"}
           direction={useForecastFallback ? forecastToday?.bumpEnergy.directionCardinal ?? null : shoreOcean.bumpEnergy.directionCardinal}
           degrees={useForecastFallback ? swellArrowDegrees(forecastToday?.bumpEnergy.directionCardinal ?? null) : shoreOcean.bumpEnergy.directionDeg}
@@ -2242,9 +2088,9 @@ function LiveSeaInlineCard({
             : getObservedPartitionTrend(shoreOcean, "bump")}
         />
         ) : null}
-        {hasGroundswell ? (
+        {!forecastComponents.length && hasGroundswell ? (
         <WavePanelBody
-          name="Groundswell"
+          name="Ground swell"
           height={groundswell.height}
           direction={useForecastFallback ? forecastToday?.groundswell.directionCardinal ?? null : shoreOcean.groundswell.directionCardinal}
           degrees={useForecastFallback ? swellArrowDegrees(forecastToday?.groundswell.directionCardinal ?? null) : shoreOcean.groundswell.directionDeg}
@@ -2254,7 +2100,17 @@ function LiveSeaInlineCard({
             : getObservedPartitionTrend(shoreOcean, "groundswell")}
         />
         ) : null}
-        {hasForecastSeas && !hasBumpEnergy && !hasGroundswell ? (
+        {hasPublishedTotalSeas ? (
+          <WavePanelBody
+            name="Total seas"
+            height={formatFeet(shoreOcean.swell.heightFt ?? 0)}
+            direction={shoreOcean.swell.directionCardinal}
+            degrees={shoreOcean.swell.directionDeg}
+            period={formatPeriod(shoreOcean.swell.dominantPeriodSec)}
+            trend={trendFromHistory(shoreOcean.waveHistory.map((sample) => ({ observedAt: sample.observedAt, heightFt: sample.heightFt })))}
+          />
+        ) : null}
+        {hasForecastSeas && !hasBumpEnergy && !hasGroundswell && forecastComponents.length === 0 ? (
           <WavePanelBody
             name="Forecast seas"
             height={forecastToday.seas ?? "—"}
@@ -2280,14 +2136,15 @@ function LiveSeaInlineCard({
 function getWaimeaMauiSignal(proxy: OceanConditionSnapshot["waimeaProxy"]) {
   const spectralGroundswell = proxy.groundswell;
   const useSpectralGroundswell = spectralGroundswell.heightFt !== null && !isObservationSourceInactive(spectralGroundswell.source);
-  const heightFt = useSpectralGroundswell ? spectralGroundswell.heightFt : proxy.swell.heightFt;
-  const periodSec = useSpectralGroundswell ? spectralGroundswell.periodSec : proxy.swell.dominantPeriodSec;
-  const directionDeg = useSpectralGroundswell ? spectralGroundswell.directionDeg : proxy.swell.directionDeg;
-  const directionCardinal = useSpectralGroundswell ? spectralGroundswell.directionCardinal : proxy.swell.directionCardinal;
-  const source = useSpectralGroundswell ? spectralGroundswell.source : proxy.swell.source;
+  if (!useSpectralGroundswell) return null;
 
-  if (isObservationSourceInactive(source)) return null;
-  if (heightFt === null || periodSec === null || periodSec < 10 || directionDeg === null) return null;
+  const heightFt = spectralGroundswell.heightFt;
+  const periodSec = spectralGroundswell.periodSec;
+  const directionDeg = spectralGroundswell.directionDeg;
+  const directionCardinal = spectralGroundswell.directionCardinal;
+  const source = spectralGroundswell.source;
+
+  if (heightFt === null || periodSec === null || directionDeg === null) return null;
 
   const normalizedDirection = ((directionDeg % 360) + 360) % 360;
   const canReachMaui = normalizedDirection >= 281.25 || normalizedDirection <= 11.25;
@@ -2296,6 +2153,14 @@ function getWaimeaMauiSignal(proxy: OceanConditionSnapshot["waimeaProxy"]) {
   const waimeaToMauiMeters = 190_000;
   const deepWaterGroupSpeedMetersPerSecond = 0.78 * periodSec;
   const arrivalHours = Math.max(1, Math.round(waimeaToMauiMeters / deepWaterGroupSpeedMetersPerSecond / 3600));
+  const windWave = proxy.bumpEnergy.heightFt !== null && !isObservationSourceInactive(proxy.bumpEnergy.source)
+    ? {
+        height: `${proxy.bumpEnergy.heightFt.toFixed(1)} ft`,
+        period: proxy.bumpEnergy.periodSec !== null ? `${Math.round(proxy.bumpEnergy.periodSec)}s` : null,
+        direction: proxy.bumpEnergy.directionCardinal,
+        directionDeg: proxy.bumpEnergy.directionDeg,
+      }
+    : null;
 
   return {
     height: `${heightFt.toFixed(1)} ft`,
@@ -2304,7 +2169,8 @@ function getWaimeaMauiSignal(proxy: OceanConditionSnapshot["waimeaProxy"]) {
     directionDeg,
     arrivalHours,
     source,
-    usesSpectralGroundswell: useSpectralGroundswell,
+    usesSpectralGroundswell: true,
+    windWave,
   };
 }
 
@@ -2328,15 +2194,23 @@ function WavePanelBody({
       <p className="text-[0.68rem] font-semibold uppercase tracking-[0.13em] text-muted-foreground dark:text-muted-foreground">
         {name}
       </p>
-      <div className="mt-2 flex flex-wrap items-end gap-x-4 gap-y-2">
+      <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-2">
         <p className={`weather-data text-4xl leading-none ${getWaveHeightClass(height)}`}>{height}</p>
         {direction ? (
-          <div className="flex items-center gap-1.5 pb-0.5 text-foreground">
-            {degrees !== null ? <SwellArrow degrees={degrees} size={18} className="text-foreground" /> : null}
-            <span className="weather-data text-xl leading-none">{direction}</span>
-          </div>
+          <>
+            <span className="px-0.5 text-lg leading-none text-muted-foreground" aria-hidden>·</span>
+            <div className="flex items-center gap-1.5 overflow-visible text-foreground">
+              {degrees !== null ? <SwellArrow degrees={degrees} size={18} className="shrink-0 text-foreground" /> : null}
+              <span className="weather-data text-xl leading-none">{direction}</span>
+            </div>
+          </>
         ) : null}
-        {period ? <span className="weather-data pb-0.5 text-xl leading-none text-foreground">{period}</span> : null}
+        {period ? (
+          <>
+            <span className="px-0.5 text-lg leading-none text-muted-foreground" aria-hidden>·</span>
+            <span className="weather-data text-xl leading-none text-foreground">{period}</span>
+          </>
+        ) : null}
       </div>
       {trend ? <SwellTrendLabel trend={trend} /> : null}
     </div>
@@ -2364,16 +2238,21 @@ function getNextMarineForecast(days: MarineForecastDay[], current: MarineForecas
 }
 
 function getWaimeaTrend(proxy: OceanConditionSnapshot["waimeaProxy"], usesSpectralGroundswell: boolean) {
-  const spectralLive = usesSpectralGroundswell && proxy.groundswell.source.source.includes("raw spectral");
+  const spectralLive = usesSpectralGroundswell && proxy.groundswell.source.source.includes("spectral summary");
   const samples = spectralLive
     ? proxy.spectralHistory.flatMap((sample) => sample.groundswellHeightFt === null ? [] : [{ observedAt: sample.observedAt, heightFt: sample.groundswellHeightFt }])
     : proxy.waveHistory.map((sample) => ({ observedAt: sample.observedAt, heightFt: sample.heightFt }));
   return trendFromHistory(samples);
 }
 
+function getWaimeaWindWaveTrend(proxy: OceanConditionSnapshot["waimeaProxy"]) {
+  const samples = proxy.spectralHistory.flatMap((sample) => sample.bumpHeightFt === null ? [] : [{ observedAt: sample.observedAt, heightFt: sample.bumpHeightFt }]);
+  return trendFromHistory(samples);
+}
+
 function getObservedPartitionTrend(shoreOcean: ShoreOceanObservations, partition: "bump" | "groundswell") {
   const source = partition === "bump" ? shoreOcean.bumpEnergy.source.source : shoreOcean.groundswell.source.source;
-  if (source.includes("raw spectral")) {
+  if (source.includes("spectral summary")) {
     const samples = shoreOcean.spectralHistory.flatMap((sample) => {
       const heightFt = partition === "bump" ? sample.bumpHeightFt : sample.groundswellHeightFt;
       return heightFt === null ? [] : [{ observedAt: sample.observedAt, heightFt }];
@@ -2465,24 +2344,23 @@ function TideEventRow({
   label: string;
   event: OceanConditionSnapshot["tide"]["nextLow"];
 }) {
+  const shortLabel = label.toLowerCase().includes("high") ? "High" : "Low";
   return (
-    <div className="ocean-panel flex items-baseline justify-between gap-4 border px-4 py-3">
-      <dt className="text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-        {label}
-      </dt>
-      <dd className="text-right">
+    <div className="ocean-panel flex items-center justify-between gap-4 border px-4 py-3">
+      <dt className="text-center">
+        <span className="block text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+          {shortLabel}
+        </span>
         {event ? (
-          <>
-            <span className="weather-data block text-base leading-none tracking-[0.01em] text-primary">
-              {formatTime(event.time)}
-            </span>
-            <span className="weather-data mt-1 block text-sm leading-none text-muted-foreground">
-              {formatFeet(event.heightFt)}
-            </span>
-          </>
+          <span className="weather-data mt-1 block text-base leading-none tracking-[0.01em] text-primary">
+            {formatTime(event.time)}
+          </span>
         ) : (
-          <span className="weather-data text-sm text-primary">not available</span>
+          <span className="weather-data mt-1 block text-sm text-primary">not available</span>
         )}
+      </dt>
+      <dd className="weather-data text-right text-sm leading-none text-muted-foreground">
+        {event ? formatFeet(event.heightFt) : null}
       </dd>
     </div>
   );

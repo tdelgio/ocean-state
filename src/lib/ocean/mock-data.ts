@@ -500,6 +500,7 @@ export function createMockOceanSnapshot(route: RouteConfig = malikoNorthShoreRou
       stationId: "51201",
       swell: mockOpenOceanNwSwellObservation,
       groundswell: mockOpenOceanNwGroundswellObservation,
+      bumpEnergy: mockOpenOceanNwBumpEnergyObservation,
       waveHistory: [],
       spectralHistory: [],
     },

@@ -7,6 +7,7 @@ import {
   degreesToCardinal,
   parseLatestNdbcRow,
   parseLatestNdbcSpectralRow,
+  parseNdbcSpecRows,
   parseNdbcLatestObservationWind,
   parseNdbcStationPageWind,
 } from "../../src/lib/ocean/ndbc";
@@ -176,6 +177,22 @@ describe("parseNdbcRealtimeText", () => {
 
   it("returns null when the file has no data row", () => {
     expect(parseNdbcRealtimeText("51205", fixture("realtime-header-only.txt"))).toBeNull();
+  });
+});
+
+describe("parseNdbcSpecRows", () => {
+  it("reads published swell and wind-wave fields without deriving partitions", () => {
+    const rows = parseNdbcSpecRows(`#YY MM DD hh mm WVHT SwH SwP WWH WWP SwD WWD STEEPNESS APD MWD
+2026 12 29 20 56  2.6  2.0 15.4  1.6  9.9  NW   N      SWELL  8.6 314
+`);
+    expect(rows[0]).toMatchObject({
+      swellHeightFt: 6.6,
+      swellPeriodSec: 15.4,
+      swellDirectionCardinal: "NW",
+      windWaveHeightFt: 5.2,
+      windWavePeriodSec: 9.9,
+      windWaveDirectionCardinal: "N",
+    });
   });
 });
 

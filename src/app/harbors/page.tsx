@@ -12,7 +12,7 @@ export default async function HarborsPage({
   const selectedHarbor = normalizeHarbor(params.harbor);
 
   return (
-    <OceanAppShell active="/harbors" marineAlertCount={snapshot.alerts.length} marineAlertHeadline={snapshot.alerts[0]?.headline}>
+    <OceanAppShell active="/harbors" alerts={snapshot.alerts}>
       <ActivityForecastPage activity="harbors" selectedHarbor={selectedHarbor} snapshot={snapshot} />
     </OceanAppShell>
   );

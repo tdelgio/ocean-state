@@ -1,4 +1,5 @@
 import { fetchNwsHourlyUrl, NWS_API_URL, NWS_FETCH_TIMEOUT_MS } from "../sources/nws-hourly";
+import { getNwsAlertDetailsUrl } from "./alerts";
 import { degreesToCardinal } from "./ndbc";
 import type { ForecastWindow, GeoPoint, SourceMeta, WeatherAlert, WindObservation } from "./types";
 
@@ -89,8 +90,13 @@ export async function getNwsAlerts(point: GeoPoint): Promise<WeatherAlert[]> {
           severity?: string | null;
           effective?: string | null;
           expires?: string | null;
+          ends?: string | null;
           description?: string | null;
           affectedZones?: string[] | null;
+          parameters?: {
+            AWIPSidentifier?: string[] | null;
+            eventEndingTime?: string[] | null;
+          } | null;
         };
       }>;
     };
@@ -104,7 +110,9 @@ export async function getNwsAlerts(point: GeoPoint): Promise<WeatherAlert[]> {
       affectedZones: feature.properties?.affectedZones ?? [],
       effectiveAt: feature.properties?.effective ?? null,
       expiresAt: feature.properties?.expires ?? null,
+      endsAt: feature.properties?.ends ?? feature.properties?.parameters?.eventEndingTime?.[0] ?? null,
       description: feature.properties?.description ?? "",
+      detailsUrl: getNwsAlertDetailsUrl(feature.properties?.parameters?.AWIPSidentifier?.[0]),
       source: {
         source: "NWS alerts",
         status: "live",
