@@ -614,7 +614,6 @@ function ModelTimeline({
 }
 
 type OutlookWave = {
-  label: string;
   heightFt: number;
   period: string;
   direction: string;
@@ -631,8 +630,7 @@ type OutlookPeriod = {
   windSpeed: string;
   windDirection: string;
   windKt: number | null;
-  waves: OutlookWave[];
-  silhouetteFt: number | null;
+  groundSwell: OutlookWave | null;
   rain: string | null;
 };
 
@@ -656,8 +654,8 @@ function ForecastOutlook({ periods, zoneLabel }: { periods: MarineForecastDay[];
       </div>
       <div className="overflow-x-auto pb-1">
         <div
-          className="relative grid w-max md:w-full"
-          style={{ gridTemplateColumns: `3.4rem repeat(${slots.length}, minmax(5.4rem, 1fr))` }}
+          className="forecast-outlook relative grid w-max md:w-full"
+          style={{ ["--outlook-cols" as string]: String(slots.length) }}
         >
           <div />
           {dayGroups.map((group, index) => (
@@ -701,33 +699,30 @@ function ForecastOutlook({ periods, zoneLabel }: { periods: MarineForecastDay[];
           })}
 
           <div className="relative col-span-full" style={{ gridColumn: "1 / -1" }}>
-            <div className="pointer-events-none absolute inset-y-0 left-[3.4rem] right-0">
-              <SwellSilhouette heights={slots.map((slot) => slot.silhouetteFt)} />
+            <div className="pointer-events-none absolute inset-0">
+              <SwellSilhouette heights={slots.map((slot) => slot.groundSwell?.heightFt ?? null)} />
             </div>
-            <div className="relative grid" style={{ gridTemplateColumns: `3.4rem repeat(${slots.length}, minmax(5.4rem, 1fr))` }}>
+            <div className="forecast-outlook relative grid" style={{ ["--outlook-cols" as string]: String(slots.length) }}>
               <OutlookRowLabel label="Swell" />
               {slots.map((slot) => (
-                <div key={`${slot.key}-swell`} className="relative z-10 flex flex-col items-center gap-2 px-1 pb-3 pt-2">
-                  {slot.waves.length ? slot.waves.map((wave) => (
-                    <div key={`${slot.key}-${wave.label}-${wave.direction}-${wave.period}`} className="flex flex-col items-center">
-                      {slot.waves.length > 1 ? (
-                        <p className="text-[0.52rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{wave.label}</p>
-                      ) : null}
+                <div key={`${slot.key}-swell`} className="relative z-10 flex min-w-0 flex-col items-center px-1 pb-3 pt-2">
+                  {slot.groundSwell ? (
+                    <>
                       <p className="weather-data text-[1.7rem] leading-none text-primary">
-                        {wave.heightFt}
+                        {slot.groundSwell.heightFt}
                         <span className="ml-0.5 text-sm">ft</span>
                       </p>
-                      <div className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
-                        {isKnownCardinalDirection(wave.direction) ? (
-                          <SwellArrow degrees={cardinalToDegrees(wave.direction)} size={13} thin className="text-muted-foreground" />
+                      <div className="mt-8 flex items-center gap-1 text-xs text-muted-foreground">
+                        {isKnownCardinalDirection(slot.groundSwell.direction) ? (
+                          <SwellArrow degrees={cardinalToDegrees(slot.groundSwell.direction)} size={13} thin className="text-muted-foreground" />
                         ) : null}
-                        <span>{wave.direction}</span>
+                        <span>{slot.groundSwell.direction}</span>
                         <span aria-hidden>·</span>
-                        <span>{wave.period}</span>
+                        <span>{slot.groundSwell.period}</span>
                       </div>
-                      {wave.trend ? <p className="mt-1 text-[0.68rem] font-semibold text-foreground">{wave.trend}</p> : <span className="mt-1 h-[1.05rem]" />}
-                    </div>
-                  )) : (
+                      {slot.groundSwell.trend ? <p className="mt-1 text-[0.68rem] font-semibold text-foreground">{slot.groundSwell.trend}</p> : <span className="mt-1 h-[1.05rem]" />}
+                    </>
+                  ) : (
                     <span className="text-xs text-muted-foreground">—</span>
                   )}
                 </div>
@@ -737,7 +732,7 @@ function ForecastOutlook({ periods, zoneLabel }: { periods: MarineForecastDay[];
 
           <OutlookRowLabel label="Rain" />
           {slots.map((slot) => (
-            <p key={`${slot.key}-rain`} className="px-1.5 pb-3 pt-1 text-center text-[0.68rem] leading-4 text-muted-foreground">
+            <p key={`${slot.key}-rain`} className="min-w-0 whitespace-normal break-words px-1 pb-3 pt-1 text-center text-[0.68rem] leading-4 text-muted-foreground">
               {slot.rain ?? ""}
             </p>
           ))}
@@ -745,7 +740,7 @@ function ForecastOutlook({ periods, zoneLabel }: { periods: MarineForecastDay[];
       </div>
       <p className="mt-2 px-1 text-right text-[0.68rem] text-muted-foreground md:hidden">Swipe to see more →</p>
       <p className="sr-only">
-        {slots.map((slot) => `${slot.dayLabel} ${slot.part}: wind ${slot.windSpeed} ${slot.windDirection}, ${slot.waves.map((wave) => `${wave.label} ${wave.heightFt} ft ${wave.direction} ${wave.period}${wave.trend ? ` ${wave.trend}` : ""}`).join(", ")}${slot.rain ? `, ${slot.rain}` : ""}`).join(". ")}
+        {slots.map((slot) => `${slot.dayLabel} ${slot.part}: wind ${slot.windSpeed} ${slot.windDirection}, ${slot.groundSwell ? `ground swell ${slot.groundSwell.heightFt} ft ${slot.groundSwell.direction} ${slot.groundSwell.period}${slot.groundSwell.trend ? ` ${slot.groundSwell.trend}` : ""}` : "ground swell unavailable"}${slot.rain ? `, ${slot.rain}` : ""}`).join(". ")}
       </p>
     </section>
   );
@@ -797,22 +792,12 @@ function buildOutlookPeriods(periods: MarineForecastDay[]): OutlookPeriod[] {
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }
 
+  const groundSwells = dated.map(({ period }) => pickOutlookGroundSwell(period.waveComponents ?? []));
+
   return dated.map(({ period, date }, index) => {
     const dayKey = formatHawaiiDateKey(date);
-    const previous = dated[index - 1]?.period;
-    const waves = (period.waveComponents ?? []).map((component) => {
-      const previousMatch = previous?.waveComponents?.find((candidate) =>
-        candidate.directionCardinal === component.directionCardinal && forecastComponentLabel(candidate.periodSec) === forecastComponentLabel(component.periodSec),
-      ) ?? previous?.waveComponents?.find((candidate) => forecastComponentLabel(candidate.periodSec) === forecastComponentLabel(component.periodSec));
-      const change = previousMatch ? classifyOutlookTrend(component.heightFt, previousMatch.heightFt) : null;
-      return {
-        label: forecastComponentLabel(component.periodSec),
-        heightFt: component.heightFt,
-        period: `${component.periodSec}s`,
-        direction: component.directionCardinal ?? "—",
-        trend: change,
-      };
-    });
+    const groundSwell = groundSwells[index];
+    const previousGroundSwell = groundSwells.slice(0, index).reverse().find((candidate) => candidate !== null) ?? null;
     const windSpeed = formatOutlookWindSpeed(period.wind, period.summary);
     return {
       key: `${period.dayLabel}-${index}`,
@@ -824,11 +809,27 @@ function buildOutlookPeriods(periods: MarineForecastDay[]): OutlookPeriod[] {
       windSpeed: windSpeed.label,
       windDirection: period.wind.directionCardinal ?? "-",
       windKt: windSpeed.kt,
-      waves,
-      silhouetteFt: waves.length ? Math.max(...waves.map((wave) => wave.heightFt)) : null,
+      groundSwell: groundSwell
+        ? {
+            ...groundSwell,
+            trend: previousGroundSwell ? classifyOutlookTrend(groundSwell.heightFt, previousGroundSwell.heightFt) : null,
+          }
+        : null,
       rain: period.rainSummary ? formatMarineRainCell(period.rainSummary).replace(/^-$/, "") || null : null,
     };
   });
+}
+
+function pickOutlookGroundSwell(components: NonNullable<MarineForecastDay["waveComponents"]>) {
+  const groundSwells = components.filter((component) => component.periodSec >= 10);
+  if (!groundSwells.length) return null;
+  const chosen = [...groundSwells].sort((a, b) => b.heightFt - a.heightFt || b.periodSec - a.periodSec)[0];
+  return {
+    heightFt: chosen.heightFt,
+    period: `${chosen.periodSec}s`,
+    direction: chosen.directionCardinal ?? "—",
+    trend: null,
+  };
 }
 
 function formatOutlookDayLabel(date: Date) {
