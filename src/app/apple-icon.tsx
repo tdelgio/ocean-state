@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { BRAND_COLORS } from "@/lib/brand-colors";
 
 export const size = {
   width: 180,
@@ -13,8 +14,8 @@ export default function AppleIcon() {
       <div
         style={{
           alignItems: "center",
-          background: "#082838",
-          color: "#8ce8ed",
+          background: BRAND_COLORS.iconBackground,
+          color: BRAND_COLORS.iconForeground,
           display: "flex",
           height: "100%",
           justifyContent: "center",
@@ -24,7 +25,7 @@ export default function AppleIcon() {
         <div
           style={{
             alignItems: "center",
-            border: "6px solid #8ce8ed",
+            border: `6px solid ${BRAND_COLORS.iconForeground}`,
             borderRadius: "50%",
             display: "flex",
             flexDirection: "column",

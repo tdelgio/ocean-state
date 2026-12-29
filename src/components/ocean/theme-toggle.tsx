@@ -44,8 +44,8 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
       aria-pressed={theme === "dark"}
       className={
         compact
-          ? "theme-toggle relative z-40 grid size-9 place-items-center rounded-full border text-[#102b3a] transition hover:-translate-y-0.5 hover:text-[#0d5968] dark:text-[#e9f8fb]"
-          : "theme-toggle relative z-40 flex w-full items-center justify-between rounded-2xl border px-3 py-3 text-sm font-semibold text-[#102b3a] transition hover:-translate-y-0.5 dark:text-[#e9f8fb]"
+          ? "theme-toggle relative z-40 grid size-9 place-items-center rounded-full border text-foreground transition hover:-translate-y-0.5 hover:text-primary dark:text-foreground"
+          : "theme-toggle relative z-40 flex w-full items-center justify-between rounded-2xl border px-3 py-3 text-sm font-semibold text-foreground transition hover:-translate-y-0.5 dark:text-foreground"
       }
     >
       {compact ? (
@@ -53,7 +53,7 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
       ) : (
         <>
           <span className="flex items-center gap-3">
-            <span className="grid size-8 place-items-center rounded-full bg-white/70">
+            <span className="grid size-8 place-items-center rounded-full bg-surface/70">
               <Icon className="size-4" />
             </span>
             <span>{theme === "dark" ? "Light mode" : "Dark mode"}</span>

@@ -127,13 +127,13 @@ export function ActivityForecastPage({
       <section className="ocean-card rounded-[1.5rem] border p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#4f626a]">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
               {getModeKicker(mode, activeShore)}
             </p>
-            <h2 className="mt-1 text-2xl font-semibold tracking-normal text-[#102b3a]">
+            <h2 className="mt-1 text-2xl font-semibold tracking-normal text-foreground">
               {getModeTitle(mode, activeShore)}
             </h2>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-[#5f7078]">
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
               {getModeSubtitle(mode, activeShore)}
             </p>
           </div>
@@ -201,7 +201,7 @@ export function HomeForecastOverview({
           {!hasRunWind && homeWindKind === "live" ? <LiveWindCard wind={wind} source={shoreOcean.wind.source} /> : null}
           {!hasRunWind && homeWindKind === "forecast" ? <LiveWindCard wind={wind} source={shoreOcean.wind.source} forecast /> : null}
           {!hasRunWind && homeWindKind === "unavailable" ? (
-            <p className="px-1 text-sm font-semibold text-[#5f7078] dark:text-[#b7cbd3]">Wind unavailable</p>
+            <p className="px-1 text-sm font-semibold text-muted-foreground dark:text-muted-foreground">Wind unavailable</p>
           ) : null}
           <LiveSeaInlineCard shoreOcean={shoreOcean} snapshot={snapshot} />
         </div>
@@ -227,10 +227,10 @@ export function ExtendedForecastOverview({
     <div className="mx-auto w-full max-w-2xl space-y-4">
       <PreserveForecastScroll />
       <ForecastAlertBanner alerts={snapshot.alerts} />
-      <section className="rounded-[1.15rem] bg-white/58 p-2.5 shadow-[0_14px_36px_rgba(7,35,45,0.04)] ring-1 ring-[#d8dedf]/70 dark:bg-[#0b2230]/72 dark:ring-white/10 sm:p-4">
-        <div className="flex items-center justify-between gap-3 border-b border-[#d8dedf]/75 px-0.5 pb-2.5 dark:border-white/12">
-          <h1 className="flex items-center gap-2 text-xl font-semibold uppercase leading-none tracking-[0.03em] text-[#102b3a] dark:text-[#f4fbff] sm:text-2xl">
-            <Waves className="size-4 text-[#0d9684] sm:size-5" />
+      <section className="rounded-[1.15rem] bg-surface/58 p-2.5 shadow-card ring-1 ring-border/70 dark:bg-card/72 dark:ring-surface/10 sm:p-4">
+        <div className="flex items-center justify-between gap-3 border-b border-border/75 px-0.5 pb-2.5 dark:border-surface/12">
+          <h1 className="flex items-center gap-2 text-xl font-semibold uppercase leading-none tracking-[0.03em] text-foreground dark:text-foreground sm:text-2xl">
+            <Waves className="size-4 text-accent sm:size-5" />
             Forecast
           </h1>
           <ForecastSourceIcon source={forecastSource} />
@@ -276,14 +276,14 @@ function ForecastSourceIcon({
           href={source.sourceUrl}
           target="_blank"
           rel="noreferrer"
-          className="grid size-7 shrink-0 place-items-center text-[#7b8c92] transition hover:text-[#0d5968] dark:text-[#9fb4bc] dark:hover:text-[#9debf9]"
+          className="grid size-7 shrink-0 place-items-center text-muted-foreground transition hover:text-primary dark:text-muted-foreground dark:hover:text-primary"
           title={`Open forecast source: ${getSourceDisplayName(source)}`}
           aria-label={`Open forecast source: ${getSourceDisplayName(source)}`}
         >
           <Info className="size-5" />
         </a>
       ) : (
-        <Info className="size-5 shrink-0 text-[#7b8c92] dark:text-[#9fb4bc]" aria-hidden />
+        <Info className="size-5 shrink-0 text-muted-foreground dark:text-muted-foreground" aria-hidden />
       )}
     </>
   );
@@ -296,17 +296,17 @@ function ForecastAlertBanner({ alerts }: { alerts: OceanConditionSnapshot["alert
   const source = uniqueAlerts[0]?.source;
 
   return (
-    <div className="relative mt-3 rounded-[1.1rem] border border-orange-700/18 bg-gradient-to-br from-orange-50/95 via-[#fff8ee]/92 to-white/82 px-3.5 py-3 pr-11 text-[#7c2d12] shadow-[0_10px_24px_rgba(124,45,18,0.06)] dark:border-orange-300/20 dark:from-orange-950/28 dark:via-[#2b1d14]/60 dark:to-[#102a3a]/70 dark:text-orange-100">
+    <div className="relative mt-3 rounded-[1.1rem] border border-warning/18 bg-gradient-to-br from-warning/15 via-card to-surface/82 px-3.5 py-3 pr-11 text-warning shadow-card dark:border-warning/20 dark:from-warning/28 dark:via-card dark:to-surface/70 dark:text-warning">
       {source ? <WeatherRiskSource source={source} /> : null}
       <div className="flex items-start gap-3">
-        <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-orange-100 text-orange-800 ring-1 ring-orange-200/80 dark:bg-orange-900/40 dark:text-orange-100 dark:ring-orange-300/20">
+        <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-warning/15 text-warning ring-1 ring-warning/80 dark:bg-warning/20 dark:text-warning dark:ring-warning/20">
           <AlertTriangle className="size-4" />
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-[0.62rem] font-semibold uppercase tracking-[0.13em]">Weather alerts</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {uniqueAlerts.map((alert) => (
-              <span key={alert.id} className="rounded-full bg-white/72 px-2.5 py-1 text-xs font-semibold leading-none ring-1 ring-orange-700/12 dark:bg-white/8 dark:ring-orange-200/16">
+              <span key={alert.id} className="rounded-full bg-surface/72 px-2.5 py-1 text-xs font-semibold leading-none ring-1 ring-warning/12 dark:bg-surface/8 dark:ring-warning/16">
                 {getFriendlyAlertLabel(alert)}
               </span>
             ))}
@@ -319,7 +319,7 @@ function ForecastAlertBanner({ alerts }: { alerts: OceanConditionSnapshot["alert
 
 function WeatherRiskSource({ source }: { source: SourceLike }) {
   const label = `Open official source: ${getSourceDisplayName(source)}`;
-  const className = "absolute right-3 top-3 grid size-7 place-items-center rounded-full text-[#7c2d12]/70 transition hover:bg-white/70 hover:text-[#7c2d12] dark:text-orange-100/75 dark:hover:bg-white/10 dark:hover:text-orange-50";
+  const className = "absolute right-3 top-3 grid size-7 place-items-center rounded-full text-warning/70 transition hover:bg-surface/70 hover:text-warning dark:text-warning dark:hover:bg-surface/10 dark:hover:text-warning";
   return source.sourceUrl ? (
     <a
       href={source.sourceUrl}
@@ -358,12 +358,12 @@ function SurfReportSummary({
     ?? "Surf report temporarily unavailable. The source will be checked again on the next refresh.";
 
   return (
-    <section className="ocean-card mt-3 rounded-[1.5rem] border border-[#0d9684]/18 bg-[#f3fbfa] p-5 shadow-[0_14px_32px_rgba(7,35,45,0.04)] dark:border-teal-200/16 dark:bg-[#0b282c]">
+    <section className="ocean-card mt-3 rounded-[1.5rem] border border-accent/18 bg-secondary p-5 shadow-card dark:border-accent/16 dark:bg-ocean">
       <div className="flex items-center gap-2">
-        <span className="relative grid h-9 w-11 shrink-0 place-items-center text-[#0284c7] dark:text-[#38bdf8]">
+        <span className="relative grid h-9 w-11 shrink-0 place-items-center text-accent dark:text-accent">
           <SurfWaveIcon />
         </span>
-        <span className="inline-flex rounded-full border border-teal-700/20 bg-teal-100 px-3 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-teal-900 dark:border-teal-200/25 dark:bg-teal-300/18 dark:text-teal-100">
+        <span className="inline-flex rounded-full border border-accent/20 bg-accent/15 px-3 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-accent dark:border-accent/25 dark:bg-accent/18 dark:text-accent">
           Surf report
         </span>
           {sourceUrl ? (
@@ -371,7 +371,7 @@ function SurfReportSummary({
               href={sourceUrl}
               target="_blank"
               rel="noreferrer"
-              className="ml-auto grid size-7 shrink-0 place-items-center text-[#61747c] transition hover:text-[#0d5968] dark:text-[#b7cbd3] dark:hover:text-[#9debf9]"
+              className="ml-auto grid size-7 shrink-0 place-items-center text-muted-foreground transition hover:text-primary dark:text-muted-foreground dark:hover:text-primary"
               title={`Open ${sourceName}`}
               aria-label={`Open ${sourceName}`}
             >
@@ -380,14 +380,14 @@ function SurfReportSummary({
           ) : null}
       </div>
       {forecastRange ? (
-        <p className="mt-3 text-[0.68rem] font-semibold uppercase tracking-[0.1em] text-[#61747c] dark:text-[#9fb8c0]">
+        <p className="mt-3 text-[0.68rem] font-semibold uppercase tracking-[0.1em] text-muted-foreground dark:text-muted-foreground">
           {forecastRange}
         </p>
       ) : null}
       {spots.length ? (
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
           {spots.map((spot) => (
-            <span key={spot.id} className="inline-flex items-center gap-1 rounded-full bg-white/75 px-2.5 py-1 text-xs font-semibold text-[#536b73] ring-1 ring-[#d8dedf]/70 dark:bg-white/8 dark:text-[#b7cbd3] dark:ring-white/10">
+            <span key={spot.id} className="inline-flex items-center gap-1 rounded-full bg-surface/75 px-2.5 py-1 text-xs font-semibold text-muted-foreground ring-1 ring-border/70 dark:bg-surface/8 dark:text-muted-foreground dark:ring-surface/10">
               <Waves className="size-3" />
               {[spot.name, spot.surf].filter(Boolean).join(" ")}
             </span>
@@ -395,11 +395,11 @@ function SurfReportSummary({
         </div>
       ) : null}
       {spots.length && surfOutlook?.spotBriefing ? (
-        <p className="mt-2 text-xs leading-5 text-[#61747c] dark:text-[#9fb8c0]">
+        <p className="mt-2 text-xs leading-5 text-muted-foreground dark:text-muted-foreground">
           {surfOutlook.spotBriefing}
         </p>
       ) : null}
-      <p className={`${spots.length ? "mt-3" : forecastRange ? "mt-2" : "mt-3"} text-sm font-semibold leading-6 text-[#102b3a] dark:text-[#e9f8fb]`}>
+      <p className={`${spots.length ? "mt-3" : forecastRange ? "mt-2" : "mt-3"} text-sm font-semibold leading-6 text-foreground dark:text-foreground`}>
         {reportText}
       </p>
     </section>
@@ -567,13 +567,13 @@ function ChannelsMode({
   snapshot: OceanConditionSnapshot;
 }) {
   const channelTabBase = "inline-flex min-w-0 items-center justify-center rounded-[0.9rem] px-1 py-2 text-center text-[0.58rem] font-semibold uppercase leading-4 tracking-[0.06em] transition sm:px-4 sm:text-xs sm:tracking-[0.14em]";
-  const channelTabActive = "bg-[#102b3a] text-white shadow-[0_8px_18px_rgba(7,35,45,0.12)] dark:bg-[#17d3b2] dark:text-[#06151c]";
-  const channelTabIdle = "text-[#5f7078] hover:bg-white/80 hover:text-[#102b3a] dark:text-[#b7cbd3] dark:hover:bg-white/8 dark:hover:text-white";
+  const channelTabActive = "bg-foreground text-emphasis-foreground shadow-card dark:bg-accent dark:text-background";
+  const channelTabIdle = "text-muted-foreground hover:bg-surface/80 hover:text-foreground dark:text-muted-foreground dark:hover:bg-surface/8 dark:hover:text-foreground";
 
   return (
     <div className="mt-6 space-y-5">
       <div className="w-full pb-1">
-        <div className="grid w-full grid-cols-4 items-stretch gap-0.5 rounded-2xl border border-[#d8dedf] bg-[#f8fcfd]/78 p-0.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] dark:border-white/12 dark:bg-[#071d2a] sm:gap-1">
+        <div className="grid w-full grid-cols-4 items-stretch gap-0.5 rounded-2xl border border-border bg-card/78 p-0.5 shadow-card dark:border-surface/12 dark:bg-background sm:gap-1">
           {interIslandChannelConfigs.map((channel) => (
             <Link
               key={channel.id}
@@ -650,7 +650,7 @@ function ModelTimeline({
     <section className="overflow-hidden">
       <div className="mb-2 flex flex-wrap items-end gap-2 px-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#61747c] dark:text-[#b7cbd3]">
+          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground dark:text-muted-foreground">
             4 day outlook
           </span>
           {usesLocalPointForecast ? (
@@ -691,19 +691,19 @@ function ForecastMatrix({ slots }: { slots: ForecastMatrixSlot[] }) {
   return (
     <div className="overflow-x-auto pb-3">
       <div
-        className="min-w-[48rem] overflow-hidden rounded-[0.95rem] bg-white shadow-[0_10px_24px_rgba(7,35,45,0.04)] ring-1 ring-[#d8dedf]/65 dark:bg-[#102a3a] dark:ring-white/10"
+        className="min-w-[48rem] overflow-hidden rounded-[0.95rem] bg-surface shadow-card ring-1 ring-border/65 dark:bg-surface dark:ring-surface/10"
         style={{ gridTemplateColumns: columns }}
       >
-        <ForecastMatrixRow label="Period" columns={columns} labelClassName="bg-[#eef5f6] dark:bg-[#0b2230]">
+        <ForecastMatrixRow label="Period" columns={columns} labelClassName="bg-muted dark:bg-card">
           {slots.map((slot) => (
             <div
               key={`${slot.key}-period`}
               className={`${cellBase} min-h-[3.15rem] py-1.5 ${getDayBandClasses(slot)}`}
             >
-              <p className="min-h-[0.75rem] text-[0.58rem] font-semibold uppercase leading-none tracking-[0.06em] text-[#61747c] dark:text-[#9fb4bc]">
+              <p className="min-h-[0.75rem] text-[0.58rem] font-semibold uppercase leading-none tracking-[0.06em] text-muted-foreground dark:text-muted-foreground">
                 {slot.isDayStart ? slot.day : " "}
               </p>
-              <p className="weather-data mt-1 text-[0.78rem] leading-none text-[#102b3a] dark:text-[#e5f2f6]">
+              <p className="weather-data mt-1 text-[0.78rem] leading-none text-foreground dark:text-foreground">
                 {slot.time}
               </p>
             </div>
@@ -715,16 +715,16 @@ function ForecastMatrix({ slots }: { slots: ForecastMatrixSlot[] }) {
             const power = getForecastPowerClasses(slot.tone);
             const isWindMetric = slot.windSpeed !== "-" && /[0-9]/.test(slot.windSpeed);
             return (
-              <div key={`${slot.key}-wind`} className={`${cellBase} ${power.background} ${slot.isDayStart ? "border-l border-[#c8b799] dark:border-white/18" : "border-l border-[#f0dfc2]/50 dark:border-white/6"}`}>
+              <div key={`${slot.key}-wind`} className={`${cellBase} ${power.background} ${slot.isDayStart ? "border-l border-border dark:border-surface/18" : "border-l border-border/50 dark:border-surface/6"}`}>
                 <p className={`weather-data max-w-[5.2rem] whitespace-normal text-center text-xs leading-tight ${power.speedText}`}>
                   {isWindMetric ? `${slot.windSpeed} kt` : slot.windSpeed}
                 </p>
                 <div className="mt-1 flex items-center justify-center gap-1">
                   {isKnownCardinalDirection(slot.windDirection) ? (
-                    <WindArrow degrees={cardinalToDegrees(slot.windDirection)} compact className="text-[#102b3a] dark:text-[#f4fbff]" />
+                    <WindArrow degrees={cardinalToDegrees(slot.windDirection)} compact className="text-foreground dark:text-foreground" />
                   ) : null}
                   {slot.windDirection !== "-" ? (
-                    <p className="weather-data text-xs leading-none text-[#102b3a] dark:text-[#f4fbff]">{slot.windDirection}</p>
+                    <p className="weather-data text-xs leading-none text-foreground dark:text-foreground">{slot.windDirection}</p>
                   ) : null}
                 </div>
               </div>
@@ -735,8 +735,8 @@ function ForecastMatrix({ slots }: { slots: ForecastMatrixSlot[] }) {
         {hasGust ? (
           <ForecastMatrixRow label="Gust" columns={columns} icon={Compass}>
             {slots.map((slot) => (
-              <div key={`${slot.key}-gust`} className={`${cellBase} bg-[#fff7ef] dark:bg-[#261b12] ${slot.isDayStart ? "border-l border-[#e8c7a4] dark:border-white/18" : "border-l border-[#f4e5d5]/60 dark:border-white/6"}`}>
-                <p className="weather-data text-xs leading-none text-[#c54824] dark:text-[#fb9270]">{slot.gust} kt</p>
+              <div key={`${slot.key}-gust`} className={`${cellBase} bg-forecast dark:bg-forecast ${slot.isDayStart ? "border-l border-border dark:border-surface/18" : "border-l border-border/60 dark:border-surface/6"}`}>
+                <p className="weather-data text-xs leading-none text-destructive dark:text-destructive">{slot.gust} kt</p>
               </div>
             ))}
           </ForecastMatrixRow>
@@ -746,14 +746,14 @@ function ForecastMatrix({ slots }: { slots: ForecastMatrixSlot[] }) {
           {slots.map((slot) => {
             const hasWaveDirection = isKnownCardinalDirection(slot.waveDirection);
             return (
-              <div key={`${slot.key}-swell`} className={`${cellBase} bg-[#edf6fa] dark:bg-[#0d293b] ${slot.isDayStart ? "border-l border-[#b8d5e5] dark:border-white/18" : "border-l border-[#d6eaf3]/70 dark:border-white/6"}`}>
+              <div key={`${slot.key}-swell`} className={`${cellBase} bg-muted dark:bg-card ${slot.isDayStart ? "border-l border-border dark:border-surface/18" : "border-l border-border/70 dark:border-surface/6"}`}>
                 {slot.swellHeight !== "-" || slot.period !== "-" || slot.waveDirection !== "-" ? (
-                  <div className="flex flex-col items-center justify-center text-[#536b73] dark:text-[#b7cbd3]">
+                  <div className="flex flex-col items-center justify-center text-muted-foreground dark:text-muted-foreground">
                     <div className="flex items-center gap-1.5">
                       {hasWaveDirection ? (
-                        <WindArrow degrees={cardinalToDegrees(slot.waveDirection)} mini className="text-[#61747c] dark:text-[#b7cbd3]" />
+                        <WindArrow degrees={cardinalToDegrees(slot.waveDirection)} mini className="text-muted-foreground dark:text-muted-foreground" />
                       ) : null}
-                      <span className="weather-data text-xs font-semibold leading-none text-[#102b3a] dark:text-[#e9f8fb]">
+                      <span className="weather-data text-xs font-semibold leading-none text-foreground dark:text-foreground">
                         {slot.waveDirection !== "-" ? slot.waveDirection : "Swell"}
                       </span>
                     </div>
@@ -764,7 +764,7 @@ function ForecastMatrix({ slots }: { slots: ForecastMatrixSlot[] }) {
                     </p>
                   </div>
                 ) : (
-                  <span className="weather-data text-xs text-[#7b8c92] dark:text-[#8fa8b1]">—</span>
+                  <span className="weather-data text-xs text-muted-foreground dark:text-muted-foreground">—</span>
                 )}
               </div>
             );
@@ -773,8 +773,8 @@ function ForecastMatrix({ slots }: { slots: ForecastMatrixSlot[] }) {
 
         <ForecastMatrixRow label="Rain" columns={columns} icon={CloudRain}>
           {slots.map((slot) => (
-            <div key={`${slot.key}-rain`} className={`${cellBase} bg-[#ecf8f5] dark:bg-[#0e2f33] ${slot.isDayStart ? "border-l border-[#bde4dd] dark:border-white/18" : "border-l border-[#d9f0ec]/70 dark:border-white/6"}`}>
-              <p className="weather-data max-w-[5.5rem] whitespace-normal text-center text-[0.7rem] leading-[1.3] text-[#0b6f63] dark:text-[#5eead4]">
+            <div key={`${slot.key}-rain`} className={`${cellBase} bg-secondary dark:bg-card ${slot.isDayStart ? "border-l border-border dark:border-surface/18" : "border-l border-border/70 dark:border-surface/6"}`}>
+              <p className="weather-data max-w-[5.5rem] whitespace-normal text-center text-[0.7rem] leading-[1.3] text-success dark:text-accent">
                 {slot.rain}
               </p>
             </div>
@@ -787,13 +787,13 @@ function ForecastMatrix({ slots }: { slots: ForecastMatrixSlot[] }) {
 
 function getDayBandClasses(slot: ForecastMatrixSlot) {
   const palette = [
-    "bg-[#edf4f5] dark:bg-[#0c2532]",
-    "bg-[#e8f2f1] dark:bg-[#0c2a30]",
-    "bg-[#eaf2f5] dark:bg-[#0d2836]",
-    "bg-[#edf3ec] dark:bg-[#122a2b]",
+    "bg-muted dark:bg-card",
+    "bg-muted dark:bg-card",
+    "bg-muted dark:bg-card",
+    "bg-muted dark:bg-card",
   ];
   const tone = palette[slot.dayTone % palette.length] ?? palette[0];
-  return `${tone} ${slot.isDayStart ? "border-l border-[#b9cace] dark:border-white/18" : "border-l border-transparent"}`;
+  return `${tone} ${slot.isDayStart ? "border-l border-border dark:border-surface/18" : "border-l border-transparent"}`;
 }
 
 function ForecastMatrixRow({
@@ -811,7 +811,7 @@ function ForecastMatrixRow({
 }) {
   return (
     <div className="grid" style={{ gridTemplateColumns: columns }}>
-      <div className={`flex min-h-[2.5rem] items-center gap-1.5 px-2.5 py-2 text-[0.62rem] font-semibold uppercase tracking-[0.08em] text-[#536b73] dark:text-[#b7cbd3] ${labelClassName ?? "bg-[#f7fbfb] dark:bg-[#0b2230]"}`}>
+      <div className={`flex min-h-[2.5rem] items-center gap-1.5 px-2.5 py-2 text-[0.62rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground dark:text-muted-foreground ${labelClassName ?? "bg-card dark:bg-card"}`}>
         {Icon ? <Icon className="size-3 shrink-0" /> : null}
         {label}
       </div>
@@ -1069,7 +1069,7 @@ function getForecastMarineSource(
 }
 
 function ForecastZoneSourceChip({ source, label }: { source: SourceLike | null; label: string }) {
-  const className = "rounded-full bg-white/65 px-2 py-0.5 text-[0.52rem] font-semibold uppercase tracking-[0.09em] text-[#61747c] ring-1 ring-[#d8dedf]/70 transition hover:text-[#0d5968] dark:bg-white/8 dark:text-[#b7cbd3] dark:ring-white/10 dark:hover:text-[#9debf9]";
+  const className = "rounded-full bg-surface/65 px-2 py-0.5 text-[0.52rem] font-semibold uppercase tracking-[0.09em] text-muted-foreground ring-1 ring-border/70 transition hover:text-primary dark:bg-surface/8 dark:text-muted-foreground dark:ring-surface/10 dark:hover:text-primary";
   return source?.sourceUrl ? (
     <a href={source.sourceUrl} target="_blank" rel="noreferrer" className={className} title={`Open source: ${getSourceDisplayName(source)}`}>
       {label}
@@ -1137,33 +1137,33 @@ function getForecastPowerClasses(tone: WindTone) {
   const classes = {
     light: {
       label: "light",
-      background: "bg-[#f7fbf5] dark:bg-[#10251f]",
-      speedText: "text-[#188268] dark:text-[#5eead4]",
-      badge: "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200/80 dark:bg-emerald-900/30 dark:text-emerald-100 dark:ring-emerald-300/20",
+      background: "bg-card dark:bg-card",
+      speedText: "text-success dark:text-accent",
+      badge: "bg-live/15 text-live ring-1 ring-live/80 dark:bg-live/20 dark:text-live dark:ring-live/20",
     },
     clean: {
       label: "clean",
-      background: "bg-[#f4fbf8] dark:bg-[#102a24]",
-      speedText: "text-[#0d9684] dark:text-[#5eead4]",
-      badge: "bg-teal-50 text-teal-800 ring-1 ring-teal-200/80 dark:bg-teal-900/30 dark:text-teal-100 dark:ring-teal-300/20",
+      background: "bg-card dark:bg-card",
+      speedText: "text-accent dark:text-accent",
+      badge: "bg-accent/15 text-accent ring-1 ring-accent/80 dark:bg-accent/20 dark:text-accent dark:ring-accent/20",
     },
     medium: {
       label: "active",
-      background: "bg-[#fff7e8] dark:bg-[#312414]",
-      speedText: "text-[#c56a16] dark:text-[#fdba74]",
-      badge: "bg-amber-50 text-amber-900 ring-1 ring-amber-200/90 dark:bg-amber-900/30 dark:text-amber-100 dark:ring-amber-300/20",
+      background: "bg-forecast/15 dark:bg-forecast/20",
+      speedText: "text-forecast dark:text-forecast",
+      badge: "bg-forecast/15 text-forecast ring-1 ring-forecast/90 dark:bg-forecast/20 dark:text-forecast dark:ring-forecast/20",
     },
     strong: {
       label: "strong",
-      background: "bg-[#fff1eb] dark:bg-[#341b14]",
-      speedText: "text-[#c54824] dark:text-[#fb9270]",
-      badge: "bg-orange-50 text-orange-900 ring-1 ring-orange-200/90 dark:bg-orange-900/30 dark:text-orange-100 dark:ring-orange-300/20",
+      background: "bg-warning/15 dark:bg-destructive/20",
+      speedText: "text-destructive dark:text-destructive",
+      badge: "bg-warning/15 text-warning ring-1 ring-warning/90 dark:bg-warning/20 dark:text-warning dark:ring-warning/20",
     },
     wild: {
       label: "wild",
-      background: "bg-[#f7eef8] dark:bg-[#281628]",
-      speedText: "text-[#9d2f7c] dark:text-[#f0abfc]",
-      badge: "bg-fuchsia-50 text-fuchsia-900 ring-1 ring-fuchsia-200/90 dark:bg-fuchsia-900/30 dark:text-fuchsia-100 dark:ring-fuchsia-300/20",
+      background: "bg-card dark:bg-card",
+      speedText: "text-danger dark:text-danger",
+      badge: "bg-danger/15 text-danger ring-1 ring-danger/90 dark:bg-danger/20 dark:text-danger dark:ring-danger/20",
     },
   } satisfies Record<WindTone, { label: string; background: string; speedText: string; badge: string }>;
   return classes[tone];
@@ -1187,7 +1187,7 @@ function LiveDataList({
   className?: string;
 }) {
   return (
-    <div className={`overflow-hidden rounded-[1.35rem] border border-[#094c60]/14 bg-white shadow-[0_14px_32px_rgba(8,74,92,0.08)] dark:border-white/12 dark:bg-[#091d2b] ${className ?? ""}`}>
+    <div className={`overflow-hidden rounded-[1.35rem] border border-primary/14 bg-surface shadow-card dark:border-surface/12 dark:bg-card ${className ?? ""}`}>
       {items.map((item) => (
         <LiveDataRow key={`${item.label}-${item.primary}`} item={item} />
       ))}
@@ -1198,16 +1198,16 @@ function LiveDataList({
 function LiveDataRow({ item }: { item: LiveDataListItem }) {
   const Icon = item.icon;
   const toneClasses = {
-    wind: "bg-[#fbfaf6] text-[#17242c]",
-    swell: "bg-[#f4f8f9] text-[#17242c]",
-    tide: "bg-[#f7f7fb] text-[#17242c]",
-    current: "bg-[#f4f8f9] text-[#17242c]",
-    rain: "bg-[#f4faf8] text-[#17242c]",
-    alert: "bg-[#fff8ef] text-[#17242c]",
+    wind: "bg-card text-foreground",
+    swell: "bg-muted text-foreground",
+    tide: "bg-muted text-foreground",
+    current: "bg-muted text-foreground",
+    rain: "bg-card text-foreground",
+    alert: "bg-warning text-foreground",
   };
 
   return (
-    <div className={`border-b border-[#094c60]/10 px-4 py-4 last:border-b-0 ${toneClasses[item.tone]}`}>
+    <div className={`border-b border-primary/10 px-4 py-4 last:border-b-0 ${toneClasses[item.tone]}`}>
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
         <div className="flex min-w-0 items-center gap-3">
           <Icon className="size-5 shrink-0 opacity-80" />
@@ -1216,10 +1216,10 @@ function LiveDataRow({ item }: { item: LiveDataListItem }) {
               {item.label}
             </p>
             <div className="mt-1 flex flex-col items-start gap-1">
-              <p className="weather-data text-3xl leading-none text-[#c54a24]">{item.primary}</p>
+              <p className="weather-data text-3xl leading-none text-destructive">{item.primary}</p>
               <p className="text-sm font-semibold opacity-80">{item.secondary}</p>
               {item.meta ? (
-                <p className="weather-data rounded-full border border-amber-700/20 bg-amber-50 px-2 py-0.5 text-xs uppercase tracking-[0.08em] text-amber-900 dark:border-orange-300/45 dark:bg-[#431c0b] dark:text-[#fed7aa]">
+                <p className="weather-data rounded-full border border-forecast/20 bg-forecast/15 px-2 py-0.5 text-xs uppercase tracking-[0.08em] text-forecast dark:border-warning/45 dark:bg-warning dark:text-warning">
                   {item.meta}
                 </p>
               ) : null}
@@ -1243,7 +1243,7 @@ function SegmentedTabs({
 }) {
   if (fullWidth) {
     return (
-      <div className="flex w-full max-w-full overflow-x-auto border-b border-[#d8dedf] dark:border-white/12">
+      <div className="flex w-full max-w-full overflow-x-auto border-b border-border dark:border-surface/12">
         {items.map((item, index) => (
           <Link
             key={item.id}
@@ -1253,13 +1253,13 @@ function SegmentedTabs({
             data-preserve-forecast-scroll
             className={`relative min-w-0 flex-1 px-2 py-3 text-center text-[0.68rem] font-semibold uppercase tracking-[0.12em] transition sm:text-xs sm:tracking-[0.16em] ${
               item.id === activeId
-                ? "text-[#102b3a] dark:text-white"
-                : "text-[#657981] hover:text-[#102b3a] dark:text-[#9fb4bc] dark:hover:text-white"
-            } ${index > 0 ? "before:absolute before:left-0 before:top-1/2 before:h-4 before:w-px before:-translate-y-1/2 before:bg-[#d8dedf] before:content-[''] dark:before:bg-white/12" : ""}`}
+                ? "text-foreground dark:text-foreground"
+                : "text-muted-foreground hover:text-foreground dark:text-muted-foreground dark:hover:text-foreground"
+            } ${index > 0 ? "before:absolute before:left-0 before:top-1/2 before:h-4 before:w-px before:-translate-y-1/2 before:bg-border before:content-[''] dark:before:bg-surface/12" : ""}`}
           >
             {item.label}
             {item.id === activeId ? (
-              <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-[#0d9684] dark:bg-[#17d3b2]" />
+              <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-accent dark:bg-accent" />
             ) : null}
           </Link>
         ))}
@@ -1268,7 +1268,7 @@ function SegmentedTabs({
   }
 
   return (
-    <div className="inline-flex w-fit max-w-full gap-0 overflow-x-auto rounded-2xl border border-[#d8dedf] bg-[#f8fcfd]/78 p-0.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] dark:border-white/12 dark:bg-[#071d2a]">
+    <div className="inline-flex w-fit max-w-full gap-0 overflow-x-auto rounded-2xl border border-border bg-card/78 p-0.5 shadow-card dark:border-surface/12 dark:bg-background">
       {items.map((item) => (
         <Link
           key={item.id}
@@ -1278,8 +1278,8 @@ function SegmentedTabs({
           data-preserve-forecast-scroll
           className={`shrink-0 rounded-[0.9rem] px-2.5 py-2 text-[0.68rem] font-semibold uppercase tracking-[0.12em] transition sm:px-4 sm:text-xs sm:tracking-[0.14em] ${
             item.id === activeId
-              ? "bg-[#102b3a] text-white shadow-[0_8px_18px_rgba(7,35,45,0.12)] dark:bg-[#17d3b2] dark:text-[#06151c]"
-              : "text-[#5f7078] hover:bg-white/80 hover:text-[#102b3a] dark:text-[#b7cbd3] dark:hover:bg-white/8 dark:hover:text-white"
+              ? "bg-foreground text-emphasis-foreground shadow-card dark:bg-accent dark:text-background"
+              : "text-muted-foreground hover:bg-surface/80 hover:text-foreground dark:text-muted-foreground dark:hover:bg-surface/8 dark:hover:text-foreground"
           }`}
         >
           {item.label}
@@ -1297,35 +1297,35 @@ type RunWindPoint = {
 
 function RunWindCard({ points }: { points: RunWindPoint[] }) {
   return (
-    <section className="ocean-card mb-4 max-w-full overflow-hidden rounded-[1.35rem] border shadow-[0_12px_28px_rgba(8,74,92,0.08)]">
+    <section className="ocean-card mb-4 max-w-full overflow-hidden rounded-[1.35rem] border shadow-card">
       <div className="px-4 py-3">
         <ObservationCardHeader icon={Navigation} label="Wind" tone="wind" />
       </div>
-      <div className="divide-y divide-[#d8dedf]/60 border-t border-[#d8dedf]/60 dark:divide-white/8 dark:border-white/8">
+      <div className="divide-y divide-border/60 border-t border-border/60 dark:divide-surface/8 dark:border-surface/8">
         {points.map((point) => {
           const tone = getRunWindClasses(getWindToneFromText(point.wind.speed));
           const hasDirection = hasUsableWindDirection(point.wind.direction);
           return (
             <div
               key={point.label}
-              className="grid min-w-0 items-center gap-3 bg-[#f8fbfb] px-4 pb-3.5 pt-4 dark:bg-[#0d2533]"
+              className="grid min-w-0 items-center gap-3 bg-card px-4 pb-3.5 pt-4 dark:bg-card"
               style={{ gridTemplateColumns: "minmax(0, 1fr) 2rem minmax(0, 1fr)" }}
             >
               <div className="min-w-0">
-                <p className="text-[0.74rem] font-semibold uppercase leading-none tracking-[0.09em] text-[#536b73] dark:text-[#b7cbd3]">{point.label}</p>
+                <p className="text-[0.74rem] font-semibold uppercase leading-none tracking-[0.09em] text-muted-foreground dark:text-muted-foreground">{point.label}</p>
                 <div className="mt-px">
                   <RunSourceAgeLink source={point.source} />
                 </div>
               </div>
               <div className="grid place-items-center">
-                {hasDirection ? <WindArrow degrees={point.wind.degrees} className="text-[#102b3a] dark:text-[#e8f4f7]" /> : <span className="size-8" aria-hidden />}
+                {hasDirection ? <WindArrow degrees={point.wind.degrees} className="text-foreground" /> : <span className="size-8" aria-hidden />}
               </div>
               <div className="min-w-0 text-left">
                   <div className="flex flex-wrap items-baseline justify-start gap-x-2 gap-y-1">
-                    <p className="weather-data whitespace-nowrap text-2xl leading-none text-[#102b3a] dark:text-[#f4fbff]">{hasDirection ? point.wind.direction : "No dir"}</p>
+                    <p className="weather-data whitespace-nowrap text-2xl leading-none text-foreground dark:text-foreground">{hasDirection ? point.wind.direction : "No dir"}</p>
                     <p className={`weather-data whitespace-nowrap text-xl leading-none tracking-[0.04em] ${tone.speedText}`}>{point.wind.speed}</p>
                   </div>
-                  {point.wind.gust !== "-" ? <p className="weather-data mt-1.5 whitespace-nowrap text-xs leading-none text-[#687980] dark:text-[#a9bdc5]">gust {point.wind.gust}</p> : null}
+                  {point.wind.gust !== "-" ? <p className="weather-data mt-1.5 whitespace-nowrap text-xs leading-none text-muted-foreground dark:text-muted-foreground">gust {point.wind.gust}</p> : null}
               </div>
             </div>
           );
@@ -1337,11 +1337,11 @@ function RunWindCard({ points }: { points: RunWindPoint[] }) {
 
 function getRunWindClasses(tone: WindTone) {
   const classes = {
-    light: { speedText: "text-[#168ba5] dark:text-[#67d8ee]" },
-    clean: { speedText: "text-[#2f8a46] dark:text-[#86e59a]" },
-    medium: { speedText: "text-[#d97516] dark:text-[#ffb25f]" },
-    strong: { speedText: "text-[#d94b24] dark:text-[#fb9270]" },
-    wild: { speedText: "text-[#a52b83] dark:text-[#f0abfc]" },
+    light: { speedText: "text-primary dark:text-accent" },
+    clean: { speedText: "text-success dark:text-success" },
+    medium: { speedText: "text-forecast dark:text-forecast" },
+    strong: { speedText: "text-destructive dark:text-destructive" },
+    wild: { speedText: "text-danger dark:text-danger" },
   } satisfies Record<WindTone, { speedText: string }>;
   return classes[tone];
 }
@@ -1349,13 +1349,13 @@ function getRunWindClasses(tone: WindTone) {
 function RunSourceAgeLink({ source }: { source: SourceLike }) {
   const ageMinutes = getSourceAgeMinutes(source);
   const label = ageMinutes !== null ? `${ageMinutes} min ago` : source.observedAt ? formatTime(source.observedAt) : "source";
-  const className = "text-[0.56rem] font-medium leading-none text-[#0d5968] underline decoration-[#0d5968]/25 underline-offset-2 transition hover:decoration-current dark:text-[#7dd3fc]";
+  const className = "text-[0.56rem] font-medium leading-none text-primary underline decoration-primary/25 underline-offset-2 transition hover:decoration-current dark:text-accent";
   return source.sourceUrl ? (
     <a href={source.sourceUrl} target="_blank" rel="noreferrer" className={className} title={`Open source: ${getSourceDisplayName(source)}`}>
       {label}
     </a>
   ) : (
-    <span className="text-[0.56rem] font-medium leading-none text-[#7a8990] dark:text-[#8fa8b1]">{label}</span>
+    <span className="text-[0.56rem] font-medium leading-none text-muted-foreground dark:text-muted-foreground">{label}</span>
   );
 }
 
@@ -1404,8 +1404,8 @@ function OffshoreWatersSection({ snapshot }: { snapshot: OceanConditionSnapshot 
   return (
     <section className="space-y-3">
       <div>
-        <p className="text-[0.66rem] font-semibold uppercase tracking-[0.14em] text-[#61747c]">Offshore Waters</p>
-        <h3 className="mt-1 text-xl font-semibold text-[#102b3a]">Open-ocean validation</h3>
+        <p className="text-[0.66rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Offshore Waters</p>
+        <h3 className="mt-1 text-xl font-semibold text-foreground">Open-ocean validation</h3>
       </div>
       <OffshoreWatersTable stations={stations} />
     </section>
@@ -1418,13 +1418,13 @@ function OffshoreWatersTable({
   stations: Array<OceanConditionSnapshot["offshoreObservations"][keyof OceanConditionSnapshot["offshoreObservations"]]>;
 }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#094c60]/12 bg-white shadow-[0_10px_24px_rgba(7,35,45,0.05)] dark:border-white/12 dark:bg-[#091d2b]">
+    <div className="overflow-hidden rounded-2xl border border-primary/12 bg-surface shadow-card dark:border-surface/12 dark:bg-card">
       <table className="w-full table-fixed border-collapse text-center">
         <thead>
-          <tr className="border-b border-[#094c60]/12 bg-[#edf5f6] dark:border-white/12 dark:bg-[#102a3a]">
-            <th className="w-[30%] px-2 py-2.5 text-[0.56rem] font-semibold uppercase tracking-[0.08em] text-[#536b73] dark:text-[#b7cbd3] sm:px-4 sm:py-3 sm:text-[0.62rem] sm:tracking-[0.12em] lg:w-[20%] lg:py-4 lg:text-xs">Area</th>
-            <th className="w-[32%] bg-[#e8f4fb] px-2 py-2.5 text-[0.56rem] font-semibold uppercase tracking-[0.08em] text-[#075985] dark:bg-[#102f46] dark:text-[#7dd3fc] sm:px-4 sm:py-3 sm:text-[0.62rem] sm:tracking-[0.12em] lg:w-[40%] lg:py-4 lg:text-xs">Swell</th>
-            <th className="w-[38%] bg-[#fff7e8] px-2 py-2.5 text-[0.56rem] font-semibold uppercase tracking-[0.08em] text-[#9a4b0c] dark:bg-[#312414] dark:text-[#fdba74] sm:px-4 sm:py-3 sm:text-[0.62rem] sm:tracking-[0.12em] lg:w-[40%] lg:py-4 lg:text-xs">Wind / gust</th>
+          <tr className="border-b border-primary/12 bg-muted dark:border-surface/12 dark:bg-surface">
+            <th className="w-[30%] px-2 py-2.5 text-[0.56rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground dark:text-muted-foreground sm:px-4 sm:py-3 sm:text-[0.62rem] sm:tracking-[0.12em] lg:w-[20%] lg:py-4 lg:text-xs">Area</th>
+            <th className="w-[32%] bg-muted px-2 py-2.5 text-[0.56rem] font-semibold uppercase tracking-[0.08em] text-primary dark:bg-surface dark:text-accent sm:px-4 sm:py-3 sm:text-[0.62rem] sm:tracking-[0.12em] lg:w-[40%] lg:py-4 lg:text-xs">Swell</th>
+            <th className="w-[38%] bg-forecast px-2 py-2.5 text-[0.56rem] font-semibold uppercase tracking-[0.08em] text-forecast dark:bg-forecast dark:text-forecast sm:px-4 sm:py-3 sm:text-[0.62rem] sm:tracking-[0.12em] lg:w-[40%] lg:py-4 lg:text-xs">Wind / gust</th>
           </tr>
         </thead>
         <tbody>
@@ -1433,23 +1433,23 @@ function OffshoreWatersTable({
             const wind = windObservationToDisplay(buoy.wind);
             const windTone = getForecastPowerClasses(getWindToneFromText(wind.speed, wind.gust));
             return (
-              <tr key={buoy.id} className="border-b border-[#094c60]/10 last:border-b-0 dark:border-white/10">
-                <th className="bg-white px-2 py-3 align-middle dark:bg-[#091d2b] sm:px-4 sm:py-3.5 lg:py-5">
-                  <p className="text-lg font-bold uppercase leading-none tracking-[0.06em] text-[#536b73] dark:text-[#9fb4bc] sm:text-xl lg:text-2xl">{getOffshoreDisplayName(buoy.id)}</p>
+              <tr key={buoy.id} className="border-b border-primary/10 last:border-b-0 dark:border-surface/10">
+                <th className="bg-surface px-2 py-3 align-middle dark:bg-card sm:px-4 sm:py-3.5 lg:py-5">
+                  <p className="text-lg font-bold uppercase leading-none tracking-[0.06em] text-muted-foreground dark:text-muted-foreground sm:text-xl lg:text-2xl">{getOffshoreDisplayName(buoy.id)}</p>
                 </th>
-                <td className="bg-[#f3f9fc] px-2 py-3 align-middle dark:bg-[#0d293b] sm:px-4 sm:py-3.5 lg:py-5">
+                <td className="bg-muted px-2 py-3 align-middle dark:bg-card sm:px-4 sm:py-3.5 lg:py-5">
                   <OffshoreObservationTimeLink source={swell?.source ?? buoy.swell.source} />
-                  <p className="weather-data text-xl leading-none text-[#075985] dark:text-[#7dd3fc] sm:text-2xl lg:text-4xl">{swell?.value ?? "—"}</p>
-                  <p className="mt-1 text-[0.62rem] font-semibold leading-tight text-[#536b73] dark:text-[#b7cbd3] sm:mt-1.5 sm:text-xs lg:mt-2 lg:text-base">{swell?.detail ?? "No swell data"}</p>
+                  <p className="weather-data text-xl leading-none text-primary dark:text-accent sm:text-2xl lg:text-4xl">{swell?.value ?? "—"}</p>
+                  <p className="mt-1 text-[0.62rem] font-semibold leading-tight text-muted-foreground dark:text-muted-foreground sm:mt-1.5 sm:text-xs lg:mt-2 lg:text-base">{swell?.detail ?? "No swell data"}</p>
                 </td>
                 <td className={`${windTone.background} px-2 py-3 align-middle sm:px-4 sm:py-3.5 lg:py-5`}>
                   <OffshoreObservationTimeLink source={buoy.wind.source} />
                   <p className={`weather-data whitespace-nowrap text-xl leading-none ${windTone.speedText} sm:text-2xl lg:text-4xl`}>
                     {wind.speed}
-                    <span className="ml-1 text-sm text-[#536b73] dark:text-[#b7cbd3] sm:text-base lg:text-xl">· {wind.direction}</span>
+                    <span className="ml-1 text-sm text-muted-foreground dark:text-muted-foreground sm:text-base lg:text-xl">· {wind.direction}</span>
                   </p>
-                  <p className="mt-1 text-[0.58rem] font-semibold uppercase leading-none tracking-[0.05em] text-[#8a5a45] dark:text-[#d6a38e] sm:mt-1.5 sm:text-xs lg:mt-2.5 lg:text-base">
-                    Gust <span className="weather-data text-[0.68rem] normal-case tracking-normal text-[#c54824] dark:text-[#fb9270] sm:text-sm lg:text-xl">{wind.gust === "-" ? "—" : wind.gust}</span>
+                  <p className="mt-1 text-[0.58rem] font-semibold uppercase leading-none tracking-[0.05em] text-warning dark:text-warning sm:mt-1.5 sm:text-xs lg:mt-2.5 lg:text-base">
+                    Gust <span className="weather-data text-[0.68rem] normal-case tracking-normal text-destructive dark:text-destructive sm:text-sm lg:text-xl">{wind.gust === "-" ? "—" : wind.gust}</span>
                   </p>
                 </td>
               </tr>
@@ -1464,7 +1464,7 @@ function OffshoreWatersTable({
 function OffshoreObservationTimeLink({ source }: { source: SourceLike }) {
   const ageMinutes = source.freshnessMinutes;
   const observedAt = ageMinutes !== undefined ? `${ageMinutes} min ago` : "—";
-  const className = "mx-auto mb-1.5 flex w-fit justify-center text-[0.48rem] font-semibold uppercase tracking-[0.06em] text-[#0d5968] underline decoration-[#0d5968]/25 underline-offset-2 transition hover:decoration-current dark:text-[#7dd3fc] sm:text-[0.54rem] lg:mb-2 lg:text-xs";
+  const className = "mx-auto mb-1.5 flex w-fit justify-center text-[0.48rem] font-semibold uppercase tracking-[0.06em] text-primary underline decoration-primary/25 underline-offset-2 transition hover:decoration-current dark:text-accent sm:text-[0.54rem] lg:mb-2 lg:text-xs";
   return source.sourceUrl ? (
     <a href={source.sourceUrl} target="_blank" rel="noreferrer" className={className} title={`Open official source: ${getSourceDisplayName(source)}`}>
       {observedAt}
@@ -1567,8 +1567,8 @@ function ChannelWindCard({
     <article className="ocean-card rounded-2xl border p-4">
       <div className="flex flex-col items-start gap-2 sm:flex-row sm:justify-between sm:gap-3">
         <div>
-          <p className="text-2xl font-semibold uppercase leading-none tracking-[0.04em] text-[#102b3a]">{getChannelShortName(name)}</p>
-          <p className="mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-[#5f7078]">
+          <p className="text-2xl font-semibold uppercase leading-none tracking-[0.04em] text-foreground">{getChannelShortName(name)}</p>
+          <p className="mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
             {detail}
           </p>
         </div>
@@ -1612,15 +1612,15 @@ function ChannelOceanMetric({
     : seas?.replace(/\bfeet?\b/gi, "ft") ?? "Forecast unavailable";
   const detail = hasBumpDetail ? bumpEnergy.meta : seas ? "NOAA combined seas forecast" : "NOAA channel forecast unavailable";
   return (
-    <div className="rounded-xl border border-[#094c60]/10 bg-white/55 px-3 py-3 dark:border-white/12 dark:bg-[#102a3a]">
-      <p className="inline-flex items-center gap-1.5 text-[0.64rem] font-semibold uppercase tracking-[0.1em] text-[#536b73] dark:text-[#b7cbd3]">
+    <div className="rounded-xl border border-primary/10 bg-surface/55 px-3 py-3 dark:border-surface/12 dark:bg-surface">
+      <p className="inline-flex items-center gap-1.5 text-[0.64rem] font-semibold uppercase tracking-[0.1em] text-muted-foreground dark:text-muted-foreground">
         <Waves className="size-3.5 shrink-0" />
         Ocean
       </p>
-      <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-blue-950 dark:text-[#e9f8fb]">
+      <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-primary dark:text-foreground">
         <span className="weather-data text-3xl leading-none">{value}</span>
       </div>
-      <p className="mt-1 text-xs font-semibold leading-4 text-[#536b73] dark:text-[#b7cbd3]">{detail}</p>
+      <p className="mt-1 text-xs font-semibold leading-4 text-muted-foreground dark:text-muted-foreground">{detail}</p>
     </div>
   );
 }
@@ -1630,12 +1630,12 @@ function ChannelCurrentMetric({ current }: { current: OceanConditionSnapshot["cu
   const direction = current.directionCardinal ?? "";
   const trend = current.trend !== "unknown" ? current.trend : "model";
   return (
-    <div className="rounded-xl border border-[#094c60]/10 bg-white/55 px-3 py-3 dark:border-white/12 dark:bg-[#102a3a]">
-      <p className="inline-flex items-center gap-1.5 text-[0.64rem] font-semibold uppercase tracking-[0.1em] text-[#536b73] dark:text-[#b7cbd3]">
+    <div className="rounded-xl border border-primary/10 bg-surface/55 px-3 py-3 dark:border-surface/12 dark:bg-surface">
+      <p className="inline-flex items-center gap-1.5 text-[0.64rem] font-semibold uppercase tracking-[0.1em] text-muted-foreground dark:text-muted-foreground">
         <Compass className="size-3.5 shrink-0" />
         Current
       </p>
-      <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[#102b3a] dark:text-[#e9f8fb]">
+      <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-foreground dark:text-foreground">
         {hasCurrent ? (
           <>
             <span className="weather-data text-3xl leading-none">{current.speedKt}</span>
@@ -1646,7 +1646,7 @@ function ChannelCurrentMetric({ current }: { current: OceanConditionSnapshot["cu
           <span className="weather-data text-xl leading-none">No model</span>
         )}
       </div>
-      <p className="mt-1 text-xs font-semibold leading-4 text-[#536b73] dark:text-[#b7cbd3]">
+      <p className="mt-1 text-xs font-semibold leading-4 text-muted-foreground dark:text-muted-foreground">
         {getChannelCurrentDetail(hasCurrent, trend)}
       </p>
     </div>
@@ -1665,13 +1665,13 @@ function ChannelQuickMetric({
   detail: string;
 }) {
   return (
-    <div className="rounded-xl border border-[#094c60]/10 bg-white/55 px-3 py-3 dark:border-white/12 dark:bg-[#102a3a]">
-      <p className="flex items-center gap-1.5 text-[0.64rem] font-semibold uppercase tracking-[0.1em] text-[#536b73] dark:text-[#b7cbd3]">
+    <div className="rounded-xl border border-primary/10 bg-surface/55 px-3 py-3 dark:border-surface/12 dark:bg-surface">
+      <p className="flex items-center gap-1.5 text-[0.64rem] font-semibold uppercase tracking-[0.1em] text-muted-foreground dark:text-muted-foreground">
         <Icon className="size-3.5 shrink-0" />
         {label}
       </p>
-      <p className="mt-2 text-base font-semibold leading-5 text-[#102b3a] dark:text-[#e9f8fb]">{value}</p>
-      <p className="mt-1 text-xs font-semibold leading-4 text-[#536b73] dark:text-[#b7cbd3]">
+      <p className="mt-2 text-base font-semibold leading-5 text-foreground dark:text-foreground">{value}</p>
+      <p className="mt-1 text-xs font-semibold leading-4 text-muted-foreground dark:text-muted-foreground">
         {detail}
       </p>
     </div>
@@ -1687,7 +1687,7 @@ function ChannelForecastTimeline({ days }: { days: MarineForecastDay[] }) {
     <section className="min-w-0 overflow-hidden">
       <div className="mb-3 flex flex-wrap items-end gap-2 px-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#61747c] dark:text-[#b7cbd3]">
+          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground dark:text-muted-foreground">
             4 day outlook
           </span>
           <ForecastZoneSourceChip source={source} label="NOAA channel forecast" />
@@ -1733,16 +1733,16 @@ function ConditionMetric({
   source?: SourceLike;
 }) {
   return (
-    <div className="rounded-xl border border-[#094c60]/10 bg-white/55 px-3 py-2">
+    <div className="rounded-xl border border-primary/10 bg-surface/55 px-3 py-2">
       <div className="flex flex-col items-start gap-2">
-        <p className="flex items-center gap-1.5 text-[0.62rem] font-semibold uppercase tracking-[0.1em] text-[#536b73]">
+        <p className="flex items-center gap-1.5 text-[0.62rem] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
           {Icon ? <Icon className="size-3.5 shrink-0" /> : null}
           {label}
         </p>
         {source ? <SourceFreshnessBadge source={source} compact /> : null}
       </div>
-      <p className="weather-data mt-1 text-lg leading-none text-[#102b3a]">{value}</p>
-      <p className="mt-1 text-xs font-semibold text-[#536b73]">{detail}</p>
+      <p className="weather-data mt-1 text-lg leading-none text-foreground">{value}</p>
+      <p className="mt-1 text-xs font-semibold text-muted-foreground">{detail}</p>
     </div>
   );
 }
@@ -1750,13 +1750,13 @@ function ConditionMetric({
 function HarborVesselActivity({ harborName, vessels = [] }: { harborName: string; vessels?: VesselActivity[] }) {
   const harborScheduleUrl = getHarborScheduleUrl(harborName);
   return (
-    <div className="mt-3 rounded-xl border border-[#094c60]/10 bg-white/65 px-3 py-3 text-[#102b3a] dark:border-white/12 dark:bg-[#102a3a] dark:text-[#e9f8fb]">
+    <div className="mt-3 rounded-xl border border-primary/10 bg-surface/65 px-3 py-3 text-foreground dark:border-surface/12 dark:bg-surface dark:text-foreground">
       <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <p className="flex items-center gap-1.5 text-[0.62rem] font-semibold uppercase tracking-[0.1em] text-[#536b73] dark:text-[#b7cbd3]">
+        <p className="flex items-center gap-1.5 text-[0.62rem] font-semibold uppercase tracking-[0.1em] text-muted-foreground dark:text-muted-foreground">
           <Ship className="size-3.5" />
           Vessel activity
         </p>
-        <span className="rounded-full border border-[#cbd9dd] px-2 py-0.5 text-[0.62rem] font-semibold uppercase tracking-[0.08em] text-[#536b73] dark:border-white/14 dark:text-[#c9d9df]">
+        <span className="rounded-full border border-border px-2 py-0.5 text-[0.62rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground dark:border-surface/14 dark:text-muted-foreground">
           {harborName}
         </span>
       </div>
@@ -1775,7 +1775,7 @@ function HarborVesselActivity({ harborName, vessels = [] }: { harborName: string
             href={harborScheduleUrl}
             target="_blank"
             rel="noreferrer"
-            className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-[#094c60]/14 bg-white/70 px-3 py-1.5 text-xs font-semibold text-[#0d5968] transition hover:bg-white dark:border-white/14 dark:bg-[#091d2b] dark:text-[#9debf9] dark:hover:bg-[#163747]"
+            className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-primary/14 bg-surface/70 px-3 py-1.5 text-xs font-semibold text-primary transition hover:bg-surface dark:border-surface/14 dark:bg-card dark:text-primary dark:hover:bg-surface"
           >
             Open live vessel schedule
             <ExternalLink className="size-3.5" />
@@ -1790,14 +1790,14 @@ function HarborMarineAlerts({ alerts }: { alerts: OceanConditionSnapshot["alerts
   const uniqueAlerts = getUniqueMarineAlerts(alerts);
   if (!uniqueAlerts.length) {
     return (
-      <div className="mt-3 rounded-xl border border-[#094c60]/10 bg-white/50 px-3 py-2 text-xs font-semibold text-[#536b73] dark:border-white/12 dark:bg-[#102a3a] dark:text-[#b7cbd3]">
+      <div className="mt-3 rounded-xl border border-primary/10 bg-surface/50 px-3 py-2 text-xs font-semibold text-muted-foreground dark:border-surface/12 dark:bg-surface dark:text-muted-foreground">
         No active marine alerts
       </div>
     );
   }
 
   return (
-    <div className="mt-3 rounded-xl border border-orange-700/25 bg-orange-50 px-3 py-3 text-[#7c2d12] dark:border-orange-300/22 dark:bg-orange-950/25 dark:text-orange-100">
+    <div className="mt-3 rounded-xl border border-warning/25 bg-warning/15 px-3 py-3 text-warning dark:border-warning/22 dark:bg-warning/20 dark:text-warning">
       <p className="flex items-center gap-1.5 text-[0.62rem] font-semibold uppercase tracking-[0.1em]">
         <AlertTriangle className="size-3.5" />
         Marine alerts
@@ -1826,7 +1826,7 @@ function ActiveMarineAlerts({
   if (!uniqueAlerts.length) return null;
 
   return (
-    <div className="rounded-2xl border border-orange-700/25 bg-orange-50 px-4 py-3 text-[#7c2d12] dark:border-orange-300/22 dark:bg-orange-950/25 dark:text-orange-100">
+    <div className="rounded-2xl border border-warning/25 bg-warning/15 px-4 py-3 text-warning dark:border-warning/22 dark:bg-warning/20 dark:text-warning">
       <p className="flex items-center gap-1.5 text-[0.64rem] font-semibold uppercase tracking-[0.1em]">
         <AlertTriangle className="size-3.5" />
         Marine advisory
@@ -1965,8 +1965,8 @@ function HarborWindCard({
     <article className="ocean-card rounded-2xl border p-4">
       <div className="flex flex-col items-start gap-2 sm:flex-row sm:justify-between sm:gap-3">
         <div>
-          <p className="text-lg font-semibold leading-tight text-[#102b3a]">{harbor.name}</p>
-          <p className="mt-1 text-xs font-semibold uppercase tracking-[0.1em] text-[#5f7078]">{harbor.side} side</p>
+          <p className="text-lg font-semibold leading-tight text-foreground">{harbor.name}</p>
+          <p className="mt-1 text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">{harbor.side} side</p>
         </div>
         <SourceFreshnessBadge source={harbor.observation.source} compact />
       </div>
@@ -2066,10 +2066,10 @@ function LiveWindCard({ wind, source, forecast = false }: { wind: WindDisplay; s
   const tone = getWindToneFromText(wind.speed, wind.gust);
   const classes = getWindToneClasses(tone);
   return (
-    <div className="ocean-card rounded-[1.5rem] border p-5 shadow-[0_16px_38px_rgba(8,74,92,0.08)]">
+    <div className="ocean-card rounded-[1.5rem] border p-5 shadow-card">
       <ObservationCardHeader icon={Navigation} label="Wind" tone="wind" source={source} />
       {forecast ? (
-        <p className="mt-3 w-fit rounded-full bg-amber-50 px-2 py-0.5 text-[0.56rem] font-semibold uppercase tracking-[0.1em] text-amber-800 ring-1 ring-amber-200/80 dark:bg-amber-900/30 dark:text-amber-100 dark:ring-amber-300/20">
+        <p className="mt-3 w-fit rounded-full bg-forecast/15 px-2 py-0.5 text-[0.56rem] font-semibold uppercase tracking-[0.1em] text-forecast ring-1 ring-forecast/80 dark:bg-forecast/20 dark:text-forecast dark:ring-forecast/20">
           Forecast
         </p>
       ) : null}
@@ -2108,20 +2108,20 @@ function LiveSeaInlineCard({
 
   if (waimeaSignal) {
     return (
-      <section className="ocean-card rounded-[1.5rem] border border-blue-800/18 bg-[#dbeafe] p-5 shadow-[0_12px_28px_rgba(8,74,92,0.08)] dark:border-[#a9c9ca]/18 dark:bg-[#0b2632]">
+      <section className="ocean-card rounded-[1.5rem] border border-primary/18 bg-ocean p-5 shadow-card dark:border-border/18 dark:bg-ocean">
         <ObservationCardHeader icon={SurfWaveIcon} label="Ocean" tone="swell" source={waimeaSignal.source} />
-        <p className="mt-3 w-fit rounded-full bg-sky-50 px-2 py-0.5 text-[0.56rem] font-semibold uppercase tracking-[0.1em] text-sky-800 ring-1 ring-sky-200/80 dark:bg-sky-900/30 dark:text-sky-100 dark:ring-sky-300/20">
+        <p className="mt-3 w-fit rounded-full bg-accent/15 px-2 py-0.5 text-[0.56rem] font-semibold uppercase tracking-[0.1em] text-accent ring-1 ring-accent/80 dark:bg-accent/20 dark:text-accent dark:ring-accent/20">
           {getPauwelaProxyNote()}
         </p>
-        <div className="mt-5 rounded-2xl border border-blue-900/12 bg-white/55 p-4 dark:border-[#a9c9ca]/14 dark:bg-[#123440]">
-          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.13em] text-blue-900/50 dark:text-[#9fb7c0]">
+        <div className="mt-5 rounded-2xl border border-primary/12 bg-surface/55 p-4 dark:border-border/14 dark:bg-surface">
+          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.13em] text-primary/50 dark:text-muted-foreground">
             Waimea Bay · Oʻahu
           </p>
-          <p className="weather-data mt-2 text-4xl leading-none text-blue-950 dark:text-[#d9f0ff]">
+          <p className="weather-data mt-2 text-4xl leading-none text-primary dark:text-foreground">
             {waimeaSignal.height}
           </p>
           <SeaEnergyMeta meta={`${waimeaSignal.period} · ${waimeaSignal.direction}`} />
-          <p className="mt-3 text-xs leading-5 text-blue-900/60 dark:text-[#a8c1ca]">
+          <p className="mt-3 text-xs leading-5 text-primary/60 dark:text-muted-foreground">
             Possible Maui arrival in about {waimeaSignal.arrivalHours}h · trend signal, not Maui wave height
           </p>
         </div>
@@ -2141,49 +2141,49 @@ function LiveSeaInlineCard({
   if (!hasBumpEnergy && !hasGroundswell && !hasForecastSeas) return null;
 
   return (
-    <section className="ocean-card rounded-[1.5rem] border border-blue-800/18 bg-[#dbeafe] p-5 shadow-[0_12px_28px_rgba(8,74,92,0.08)] dark:border-[#a9c9ca]/18 dark:bg-[#0b2632]">
+    <section className="ocean-card rounded-[1.5rem] border border-primary/18 bg-ocean p-5 shadow-card dark:border-border/18 dark:bg-ocean">
       <ObservationCardHeader icon={SurfWaveIcon} label="Ocean" tone="swell" source={source} />
       {useForecastFallback ? (
-        <p className="mt-3 w-fit rounded-full bg-amber-50 px-2 py-0.5 text-[0.56rem] font-semibold uppercase tracking-[0.1em] text-amber-800 ring-1 ring-amber-200/80 dark:bg-amber-900/30 dark:text-amber-100 dark:ring-amber-300/20">
+        <p className="mt-3 w-fit rounded-full bg-forecast/15 px-2 py-0.5 text-[0.56rem] font-semibold uppercase tracking-[0.1em] text-forecast ring-1 ring-forecast/80 dark:bg-forecast/20 dark:text-forecast dark:ring-forecast/20">
           {getForecastFallbackNote(getSourceDisplayName(shoreOcean.swell.source))}
         </p>
       ) : null}
       <div className={`mt-5 grid gap-3 ${hasBumpEnergy && hasGroundswell ? "sm:grid-cols-2" : ""}`}>
         {hasBumpEnergy ? (
-        <div className="relative overflow-hidden rounded-2xl border border-blue-900/15 bg-white/70 p-4 dark:border-[#a9c9ca]/14 dark:bg-[#123440]">
-          <span className="absolute inset-y-5 left-0 w-px rounded-full bg-[#5eead4]/30" aria-hidden />
-          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.13em] text-blue-900/50 dark:text-[#9fb7c0]">
+        <div className="relative overflow-hidden rounded-2xl border border-primary/15 bg-surface/70 p-4 dark:border-border/14 dark:bg-surface">
+          <span className="absolute inset-y-5 left-0 w-px rounded-full bg-accent/30" aria-hidden />
+          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.13em] text-primary/50 dark:text-muted-foreground">
             Wind Swell
           </p>
-          <p className="weather-data mt-2 text-4xl leading-none text-blue-950 dark:text-[#d9f0ff]">
+          <p className="weather-data mt-2 text-4xl leading-none text-primary dark:text-foreground">
             {bumpEnergy?.height}
           </p>
           <SeaEnergyMeta meta={bumpDetail} />
         </div>
         ) : null}
         {hasGroundswell ? (
-        <div className="relative overflow-hidden rounded-2xl border border-blue-900/12 bg-white/55 p-4 dark:border-[#a9c9ca]/14 dark:bg-[#123440]">
-          <span className="absolute inset-y-5 left-0 w-px rounded-full bg-[#9db7ff]/30" aria-hidden />
-          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.13em] text-blue-900/50 dark:text-[#9fb7c0]">
+        <div className="relative overflow-hidden rounded-2xl border border-primary/12 bg-surface/55 p-4 dark:border-border/14 dark:bg-surface">
+          <span className="absolute inset-y-5 left-0 w-px rounded-full bg-accent/30" aria-hidden />
+          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.13em] text-primary/50 dark:text-muted-foreground">
             Groundswell
           </p>
-          <p className="weather-data mt-2 text-4xl leading-none text-blue-950 dark:text-[#d9f0ff]">
+          <p className="weather-data mt-2 text-4xl leading-none text-primary dark:text-foreground">
             {groundswell.height}
           </p>
           <SeaEnergyMeta meta={groundswell.meta} />
         </div>
         ) : null}
         {hasForecastSeas && !hasBumpEnergy && !hasGroundswell ? (
-          <div className="relative overflow-hidden rounded-2xl border border-blue-900/12 bg-white/55 p-4 dark:border-[#a9c9ca]/14 dark:bg-[#123440]">
-            <span className="absolute inset-y-5 left-0 w-px rounded-full bg-[#9fc6c3]/35" aria-hidden />
-            <p className="text-[0.68rem] font-semibold uppercase tracking-[0.13em] text-blue-900/50 dark:text-[#9fb7c0]">
+          <div className="relative overflow-hidden rounded-2xl border border-primary/12 bg-surface/55 p-4 dark:border-border/14 dark:bg-surface">
+            <span className="absolute inset-y-5 left-0 w-px rounded-full bg-selected/35" aria-hidden />
+            <p className="text-[0.68rem] font-semibold uppercase tracking-[0.13em] text-primary/50 dark:text-muted-foreground">
               Forecast seas
             </p>
-            <p className="weather-data mt-2 text-3xl leading-tight text-blue-950 dark:text-[#d9f0ff]">
+            <p className="weather-data mt-2 text-3xl leading-tight text-primary dark:text-foreground">
               {forecastToday.seas}
             </p>
             {forecastToday.summary ? (
-              <p className="mt-2 text-sm leading-5 text-blue-900/65 dark:text-[#aec4cb]">
+              <p className="mt-2 text-sm leading-5 text-primary/65 dark:text-muted-foreground">
                 {forecastToday.summary}
               </p>
             ) : null}
@@ -2232,14 +2232,14 @@ function CurrentCard({ current }: { current: OceanConditionSnapshot["current"] }
   const label = getCurrentCardLabel(current.source);
   const currentValue = getCurrentDisplayParts(current);
   return (
-    <section className="ocean-card rounded-[1.5rem] border border-blue-800/18 bg-[#dbeafe] p-6 dark:border-[#a9c9ca]/18 dark:bg-[#0b2632]">
+    <section className="ocean-card rounded-[1.5rem] border border-primary/18 bg-ocean p-6 dark:border-border/18 dark:bg-ocean">
       <ObservationCardHeader icon={Compass} label={label} tone="tide" source={current.source} useDisclosure />
-      <div className="mt-6 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-blue-950">
+      <div className="mt-6 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-primary">
         <span className="weather-data text-4xl leading-none">{currentValue.speed}</span>
         {currentValue.unit ? <span className="weather-data text-2xl leading-none">{currentValue.unit}</span> : null}
         {currentValue.direction ? <span className="weather-data text-3xl leading-none">{currentValue.direction}</span> : null}
       </div>
-      <p className="mt-3 text-sm capitalize leading-6 text-blue-900/75">
+      <p className="mt-3 text-sm capitalize leading-6 text-primary/75">
         {current.trend === "unknown" ? getCurrentSourceLabel(current.source) : `${current.trend} · ${getCurrentSourceLabel(current.source)}`}
       </p>
     </section>
@@ -2255,7 +2255,7 @@ function SeaEnergyMeta({ meta }: { meta: string | undefined }) {
       {parts.map((part) => (
         <span
           key={part}
-          className="weather-data rounded-full border border-blue-200/20 bg-white/8 px-2 py-1 text-sm leading-none text-[#9fc6d6] dark:border-white/8 dark:bg-white/5 dark:text-[#a8c7d5]"
+          className="weather-data rounded-full border border-primary/20 bg-surface/8 px-2 py-1 text-sm leading-none text-primary dark:border-surface/8 dark:bg-surface/5 dark:text-muted-foreground"
         >
           {part}
         </span>
@@ -2267,22 +2267,22 @@ function SeaEnergyMeta({ meta }: { meta: string | undefined }) {
 function TideCard({ tide }: { tide: OceanConditionSnapshot["tide"] }) {
   const tideEvents = getOrderedTideEvents(tide);
   return (
-    <section className="ocean-card rounded-[1.5rem] border border-indigo-800/18 bg-[#e0e7ff] p-5 dark:border-[#a9c9ca]/18 dark:bg-[#0b2632]">
+    <section className="ocean-card rounded-[1.5rem] border border-primary/18 bg-tide p-5 dark:border-border/18 dark:bg-tide">
       <ObservationCardHeader icon={Waves} label="Tide" tone="tide" source={tide.source} />
       <div className="mt-4 flex items-center gap-2">
         <div>
           <TideTrendIcon trend={tide.trend} />
         </div>
-        <p className="weather-data text-lg capitalize leading-none text-indigo-950">
+        <p className="weather-data text-lg capitalize leading-none text-primary">
           {formatTideTrend(tide.trend)}
         </p>
       </div>
-      <dl className="mt-3 divide-y divide-indigo-900/10 rounded-2xl border border-indigo-800/12 bg-white/45 dark:divide-[#a9c9ca]/12 dark:border-[#a9c9ca]/14 dark:bg-[#123440]">
+      <dl className="mt-3 divide-y divide-primary/10 rounded-2xl border border-primary/12 bg-surface/45 dark:divide-border/12 dark:border-border/14 dark:bg-surface">
         <div className="px-4 py-3">
-          <dt className="text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-indigo-900/55">
+          <dt className="text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-primary/55">
             Current
           </dt>
-          <dd className="weather-data mt-1 text-4xl leading-none text-indigo-950">
+          <dd className="weather-data mt-1 text-4xl leading-none text-primary">
             {formatTideHeight(tide)}
           </dd>
         </div>
@@ -2317,21 +2317,21 @@ function TideEventRow({
 }) {
   return (
     <div className="flex items-baseline justify-between gap-4 px-4 py-3">
-      <dt className="text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-indigo-900/55">
+      <dt className="text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-primary/55">
         {label}
       </dt>
       <dd className="text-right">
         {event ? (
           <>
-            <span className="weather-data block text-base leading-none tracking-[0.01em] text-indigo-950">
+            <span className="weather-data block text-base leading-none tracking-[0.01em] text-primary">
               {formatTime(event.time)}
             </span>
-            <span className="weather-data mt-1 block text-sm leading-none text-indigo-900/70">
+            <span className="weather-data mt-1 block text-sm leading-none text-primary/70">
               {formatFeet(event.heightFt)}
             </span>
           </>
         ) : (
-          <span className="weather-data text-sm text-indigo-950">not available</span>
+          <span className="weather-data text-sm text-primary">not available</span>
         )}
       </dd>
     </div>
@@ -2379,18 +2379,18 @@ function SourceFreshnessBadge({
           : "Model";
   const label = `${station} · ${statusLabel}`;
   const className = inactive
-    ? `inline-flex w-fit max-w-full items-center gap-1 justify-self-start rounded-full border border-red-500/45 bg-red-50 ${compact ? "px-1.5 py-0.5 text-[0.52rem]" : "px-2 py-0.5 text-[0.58rem]"} font-semibold uppercase tracking-[0.07em] text-red-800 shadow-[0_0_0_1px_rgba(220,38,38,0.06)] dark:border-red-300/45 dark:bg-red-950/35 dark:text-red-100`
-    : `inline-flex w-fit max-w-full items-center gap-1 justify-self-start rounded-full border border-[#cbd9dd]/60 bg-white/42 ${compact ? "px-1.5 py-0.5 text-[0.52rem]" : "px-2 py-0.5 text-[0.58rem]"} font-medium uppercase tracking-[0.07em] text-[#5f7078] dark:border-white/10 dark:bg-[#102a3a]/54 dark:text-[#a9c0c8]`;
+    ? `inline-flex w-fit max-w-full items-center gap-1 justify-self-start rounded-full border border-danger/45 bg-danger/15 ${compact ? "px-1.5 py-0.5 text-[0.52rem]" : "px-2 py-0.5 text-[0.58rem]"} font-semibold uppercase tracking-[0.07em] text-danger shadow-card dark:border-danger/45 dark:bg-danger/20 dark:text-danger`
+    : `inline-flex w-fit max-w-full items-center gap-1 justify-self-start rounded-full border border-border/60 bg-surface/42 ${compact ? "px-1.5 py-0.5 text-[0.52rem]" : "px-2 py-0.5 text-[0.58rem]"} font-medium uppercase tracking-[0.07em] text-muted-foreground dark:border-surface/10 dark:bg-surface/54 dark:text-muted-foreground`;
   const content = (
     <>
-      <span className={`${compact ? "size-1" : "size-1.5"} rounded-full ${inactive ? "bg-red-600 dark:bg-red-300" : isForecastSource ? "bg-amber-500" : source.status === "live" ? "live-pulse bg-emerald-500 dark:bg-emerald-400" : source.status === "mock" || source.status === "stale" ? "bg-amber-500" : "bg-red-500 dark:bg-red-400"}`} />
+      <span className={`${compact ? "size-1" : "size-1.5"} rounded-full ${inactive ? "bg-danger dark:bg-danger" : isForecastSource ? "bg-forecast" : source.status === "live" ? "live-pulse bg-live dark:bg-live" : source.status === "mock" || source.status === "stale" ? "bg-forecast" : "bg-danger dark:bg-danger"}`} />
       <span className="min-w-0 truncate">
         {label}
       </span>
     </>
   );
   return source.sourceUrl ? (
-    <a className={`${className} transition hover:border-[#0d5968]/35 hover:text-[#0d5968]`} href={source.sourceUrl} target="_blank" rel="noreferrer" title={`Open official source: ${station}`}>
+    <a className={`${className} transition hover:border-primary/35 hover:text-primary`} href={source.sourceUrl} target="_blank" rel="noreferrer" title={`Open official source: ${station}`}>
       {content}
     </a>
   ) : (
@@ -2421,12 +2421,12 @@ function CategoryPill({
   tone: "wind" | "gust" | "swell" | "tide" | "rain" | "alert";
 }) {
   const classes = {
-    wind: "border-[#8fb9c4]/35 bg-[#173949] text-[#d3edf4] dark:border-[#8fb9c4]/35 dark:bg-[#173949] dark:text-[#d3edf4]",
-    gust: "border-amber-800/25 bg-[#fde68a] text-[#78350f] dark:border-orange-300/45 dark:bg-[#431c0b] dark:text-[#fed7aa]",
-    swell: "border-[#8fb9c4]/35 bg-[#173949] text-[#d3edf4] dark:border-[#8fb9c4]/35 dark:bg-[#173949] dark:text-[#d3edf4]",
-    tide: "border-[#8fb9c4]/35 bg-[#173949] text-[#d3edf4] dark:border-[#8fb9c4]/35 dark:bg-[#173949] dark:text-[#d3edf4]",
-    rain: "border-teal-800/20 bg-[#bfeee5] text-[#0a463f]",
-    alert: "border-orange-800/25 bg-[#fed7aa] text-[#7c2d12]",
+    wind: "border-border/35 bg-chip text-chip-foreground",
+    gust: "border-forecast/25 bg-forecast/20 text-forecast",
+    swell: "border-border/35 bg-chip text-chip-foreground",
+    tide: "border-border/35 bg-chip text-chip-foreground",
+    rain: "border-accent/20 bg-accent/20 text-success",
+    alert: "border-warning/25 bg-warning/20 text-warning",
   };
   return (
     <span
@@ -2453,7 +2453,7 @@ function ObservationCardHeader({
   return (
     <div className="flex flex-col items-start gap-2 sm:flex-row sm:justify-between sm:gap-3">
       <div className="flex items-center gap-2">
-        <Icon className={`text-[#8fd8e8] dark:text-[#8fd8e8] ${label === "Ocean" ? "h-7 w-8" : "size-6"}`} />
+        <Icon className={`text-accent dark:text-accent ${label === "Ocean" ? "h-7 w-8" : "size-6"}`} />
         <CategoryPill label={label} tone={tone} />
         {useDisclosure && source ? <RunSourceDisclosure source={source} /> : null}
       </div>
@@ -2511,7 +2511,7 @@ function WindArrow({
   medium = false,
   compact = false,
   mini = false,
-  className = "text-[#0d5968]",
+  className = "text-primary",
 }: {
   degrees: number;
   large?: boolean;
@@ -2547,9 +2547,9 @@ function WindArrow({
 function TideTrendIcon({ trend }: { trend: OceanConditionSnapshot["tide"]["trend"] }) {
   const rotation = trend === "rising" ? 0 : trend === "falling" ? 180 : 90;
   return (
-    <span className="grid size-8 shrink-0 place-items-center rounded-full border border-indigo-900/15 bg-white/70 dark:border-white/12 dark:bg-[#102a3a]">
+    <span className="grid size-8 shrink-0 place-items-center rounded-full border border-primary/15 bg-surface/70 dark:border-surface/12 dark:bg-surface">
       <ArrowUp
-        className="size-5 text-[#17242c] dark:text-[#e9f8fb]"
+        className="size-5 text-foreground dark:text-foreground"
         strokeWidth={2.8}
         style={{ transform: `rotate(${rotation}deg)` }}
         aria-hidden
@@ -2794,44 +2794,44 @@ function getWindToneFromText(speed: string, gust?: string): WindTone {
 function getWindToneClasses(tone: WindTone) {
   const classes = {
     light: {
-      card: "border-[#d8dedf] bg-[#fbfaf6] text-[#17242c]",
-      text: "text-[#17242c]",
-      speedText: "text-[#c54a24]",
-      muted: "text-[#68777d]",
+      card: "border-border bg-card text-foreground",
+      text: "text-foreground",
+      speedText: "text-destructive",
+      muted: "text-muted-foreground",
       badge:
-        "inline-flex items-center gap-2 rounded-full border border-[#d6a28e] bg-[#fff3ea] px-3 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-[#9a3412] dark:border-[#fb923c]/55 dark:bg-[#431c0b] dark:text-[#fed7aa]",
+        "inline-flex items-center gap-2 rounded-full border border-warning/40 bg-warning/15 px-3 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-warning dark:border-warning/55 dark:bg-warning/20 dark:text-warning",
     },
     clean: {
-      card: "border-[#d8dedf] bg-[#fbfaf6] text-[#17242c]",
-      text: "text-[#17242c]",
-      speedText: "text-[#c54a24]",
-      muted: "text-[#68777d]",
+      card: "border-border bg-card text-foreground",
+      text: "text-foreground",
+      speedText: "text-destructive",
+      muted: "text-muted-foreground",
       badge:
-        "inline-flex items-center gap-2 rounded-full border border-[#d6a28e] bg-[#fff3ea] px-3 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-[#9a3412] dark:border-[#fb923c]/55 dark:bg-[#431c0b] dark:text-[#fed7aa]",
+        "inline-flex items-center gap-2 rounded-full border border-warning/40 bg-warning/15 px-3 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-warning dark:border-warning/55 dark:bg-warning/20 dark:text-warning",
     },
     medium: {
-      card: "border-[#d8dedf] bg-[#fbfaf6] text-[#17242c]",
-      text: "text-[#17242c]",
-      speedText: "text-[#c54a24]",
-      muted: "text-[#68777d]",
+      card: "border-border bg-card text-foreground",
+      text: "text-foreground",
+      speedText: "text-destructive",
+      muted: "text-muted-foreground",
       badge:
-        "inline-flex items-center gap-2 rounded-full border border-[#d6a28e] bg-[#fff3ea] px-3 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-[#9a3412] dark:border-[#fb923c]/55 dark:bg-[#431c0b] dark:text-[#fed7aa]",
+        "inline-flex items-center gap-2 rounded-full border border-warning/40 bg-warning/15 px-3 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-warning dark:border-warning/55 dark:bg-warning/20 dark:text-warning",
     },
     strong: {
-      card: "border-[#d8dedf] bg-[#fbfaf6] text-[#17242c]",
-      text: "text-[#17242c]",
-      speedText: "text-[#c54a24]",
-      muted: "text-[#68777d]",
+      card: "border-border bg-card text-foreground",
+      text: "text-foreground",
+      speedText: "text-destructive",
+      muted: "text-muted-foreground",
       badge:
-        "inline-flex items-center gap-2 rounded-full border border-[#d6a28e] bg-[#fff3ea] px-3 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-[#9a3412] dark:border-[#fb923c]/55 dark:bg-[#431c0b] dark:text-[#fed7aa]",
+        "inline-flex items-center gap-2 rounded-full border border-warning/40 bg-warning/15 px-3 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-warning dark:border-warning/55 dark:bg-warning/20 dark:text-warning",
     },
     wild: {
-      card: "border-[#d8dedf] bg-[#fbfaf6] text-[#17242c]",
-      text: "text-[#17242c]",
-      speedText: "text-[#b9381d]",
-      muted: "text-[#68777d]",
+      card: "border-border bg-card text-foreground",
+      text: "text-foreground",
+      speedText: "text-destructive",
+      muted: "text-muted-foreground",
       badge:
-        "inline-flex items-center gap-2 rounded-full border border-[#d6947f] bg-[#fff0eb] px-3 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-[#8f2d18] dark:border-[#fb7185]/60 dark:bg-[#4b1714] dark:text-[#fecdd3]",
+        "inline-flex items-center gap-2 rounded-full border border-danger/40 bg-danger/15 px-3 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-destructive dark:border-danger/60 dark:bg-danger/20 dark:text-danger",
     },
   };
   return classes[tone];
@@ -3124,8 +3124,8 @@ function ShoreChip({
       prefetch={false}
       className={
         active
-          ? "shrink-0 whitespace-nowrap rounded-xl border border-[#17242c] bg-[#17242c] px-3 pb-2.5 pt-3 text-[0.68rem] font-semibold uppercase leading-none tracking-[0.12em] text-white shadow-[0_10px_22px_rgba(7,35,45,0.14)] dark:border-[#9fc6c3] dark:bg-[#9fc6c3] dark:text-[#102b33]"
-          : "shrink-0 whitespace-nowrap rounded-xl border border-[#d8dedf] bg-[#fbfaf6] px-3 pb-2.5 pt-3 text-[0.68rem] font-semibold uppercase leading-none tracking-[0.12em] text-[#526a73] transition hover:border-[#17242c]/35 hover:text-[#102b3a] dark:border-white/12 dark:bg-[#102a3a] dark:text-[#c9d9df] dark:hover:border-white/35 dark:hover:text-white"
+          ? "shrink-0 whitespace-nowrap rounded-xl border border-foreground bg-foreground px-3 pb-2.5 pt-3 text-[0.68rem] font-semibold uppercase leading-none tracking-[0.12em] text-emphasis-foreground shadow-card dark:border-selected dark:bg-selected dark:text-selected-foreground"
+          : "shrink-0 whitespace-nowrap rounded-xl border border-border bg-card px-3 pb-2.5 pt-3 text-[0.68rem] font-semibold uppercase leading-none tracking-[0.12em] text-muted-foreground transition hover:border-foreground/35 hover:text-foreground dark:border-surface/12 dark:bg-surface dark:text-muted-foreground dark:hover:border-surface/35 dark:hover:text-foreground"
       }
     >
       {config.shortLabel}

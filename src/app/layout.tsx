@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { BRAND_COLORS } from "@/lib/brand-colors";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#173844",
+  themeColor: BRAND_COLORS.theme,
   colorScheme: "dark light",
 };
 
@@ -28,7 +29,7 @@ export default function RootLayout({
       <head>
         <style
           dangerouslySetInnerHTML={{
-            __html: "html,body{background-color:#173844}html.light,html.light body{background-color:#f7fcfd}",
+            __html: `html,body{background-color:${BRAND_COLORS.theme}}html.light,html.light body{background-color:${BRAND_COLORS.backgroundLight}}`,
           }}
         />
         <script
@@ -46,7 +47,7 @@ try {
           }}
         />
       </head>
-      <body className="min-h-full flex flex-col bg-[#f7fcfd] dark:bg-[#173844]">{children}</body>
+      <body className="min-h-full flex flex-col bg-background dark:bg-background">{children}</body>
     </html>
   );
 }

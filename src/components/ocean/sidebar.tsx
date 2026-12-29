@@ -13,19 +13,19 @@ const navItems = [
 
 export function Sidebar({ active }: { active: string }) {
   return (
-    <aside className="hidden w-64 shrink-0 border-r border-[rgba(9,76,96,0.12)] bg-[#f6fbfc] p-4 lg:block">
+    <aside className="hidden w-64 shrink-0 border-r border-primary/12 bg-sidebar p-4 lg:block">
       <Link
         href="/home?shore=north"
-        className="flex items-center gap-3 rounded-2xl bg-[#f7fafa] p-3 ring-1 ring-[#e4e8ea]"
+        className="flex items-center gap-3 rounded-2xl bg-background p-3 ring-1 ring-border"
       >
-        <span className="grid size-11 place-items-center rounded-full bg-white text-[#0d5968] ring-1 ring-[#d8e4e7]">
+        <span className="grid size-11 place-items-center rounded-full bg-surface text-primary ring-1 ring-border">
           <Ship className="size-5" />
         </span>
         <span>
-          <span className="block text-base font-semibold tracking-[0.01em] text-[#102b3a]">
+          <span className="block text-base font-semibold tracking-[0.01em] text-foreground">
             Ocean State
           </span>
-          <span className="mt-0.5 flex items-center gap-1 text-[0.66rem] font-semibold uppercase tracking-[0.14em] text-[#0d5968]">
+          <span className="mt-0.5 flex items-center gap-1 text-[0.66rem] font-semibold uppercase tracking-[0.14em] text-primary">
             <MapPin className="size-3" />
             Maui
           </span>
@@ -40,22 +40,22 @@ export function Sidebar({ active }: { active: string }) {
             className={cn(
               "flex items-center gap-3 rounded-2xl px-3 py-3 transition",
               active === item.href
-                ? "border border-[#092f3e] bg-[#092f3e] text-white shadow-[0_12px_24px_rgba(7,35,45,0.16)]"
-                : "border border-transparent text-[#526a73] hover:border-[#cddadd] hover:bg-white hover:text-[#102b3a]",
+                ? "border border-emphasis bg-emphasis text-emphasis-foreground shadow-card"
+                : "border border-transparent text-muted-foreground hover:border-border hover:bg-surface hover:text-foreground",
             )}
           >
             <item.icon className="size-5" />
             <span>
               <span className="flex items-center gap-2 text-sm font-semibold">
                 {item.href === "/home" ? (
-                  <span className="live-pulse size-2 rounded-full bg-emerald-500 dark:bg-emerald-400" />
+                  <span className="live-pulse size-2 rounded-full bg-live dark:bg-live" />
                 ) : null}
                 {item.label}
               </span>
               <span
                 className={cn(
                   "block text-xs font-medium",
-                  active === item.href ? "text-white/78" : "text-[#7c8f96]",
+                  active === item.href ? "text-emphasis-foreground/78" : "text-muted-foreground",
                 )}
               >
                 {item.description}

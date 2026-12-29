@@ -61,11 +61,11 @@ export function EnableNotificationsButton() {
         onClick={() => void activate()}
         disabled={pending}
         aria-label={pending ? NOTIFICATION_COPY.pending : NOTIFICATION_COPY.enable}
-        className="text-[#0d5968] underline-offset-4 transition-transform duration-150 hover:underline active:scale-[0.97] disabled:opacity-60 dark:text-[#9debf9]"
+        className="text-primary underline-offset-4 transition-transform duration-150 hover:underline active:scale-[0.97] disabled:opacity-60 dark:text-primary"
       >
         {pending ? NOTIFICATION_COPY.pending : NOTIFICATION_COPY.enable}
       </button>
-      {status ? <span className="font-medium text-[#5f7078] dark:text-[#b7cbd3]" role="status">{status}</span> : null}
+      {status ? <span className="font-medium text-muted-foreground dark:text-muted-foreground" role="status">{status}</span> : null}
     </span>
   );
 }

@@ -53,42 +53,42 @@ export function InstallAppLink() {
       <button
         type="button"
         onClick={handleInstall}
-        className="inline-flex items-center gap-1.5 text-[#0d5968] underline-offset-4 hover:underline dark:text-[#9debf9]"
+        className="inline-flex items-center gap-1.5 text-primary underline-offset-4 hover:underline dark:text-primary"
       >
         <Download className="size-3.5" />
         Add to Home Screen
       </button>
       {showGuide ? (
         <div
-          className="fixed inset-0 z-50 grid place-items-end bg-[#06131d]/55 p-3 sm:place-items-center"
+          className="fixed inset-0 z-50 grid place-items-end bg-background/55 p-3 sm:place-items-center"
           onClick={() => setShowGuide(false)}
         >
           <section
             aria-modal="true"
             aria-label="Add Ocean State to your Home Screen"
             role="dialog"
-            className="w-full max-w-sm rounded-2xl border border-[#094c60]/14 bg-[#fbfaf6] p-4 text-[#102b3a] shadow-[0_20px_50px_rgba(7,35,45,0.18)] dark:border-white/14 dark:bg-[#102a3a] dark:text-[#e9f8fb]"
+            className="w-full max-w-sm rounded-2xl border border-primary/14 bg-card p-4 text-foreground shadow-card dark:border-surface/14 dark:bg-surface dark:text-foreground"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2">
-                <Smartphone className="size-5 text-[#0d5968] dark:text-[#9debf9]" />
+                <Smartphone className="size-5 text-primary dark:text-primary" />
                 <h2 className="text-base font-semibold">Install Ocean State</h2>
               </div>
               <button
                 type="button"
                 aria-label="Close"
                 onClick={() => setShowGuide(false)}
-                className="rounded-full p-1 text-[#536b73] hover:bg-[#edf8f7] dark:text-[#b7cbd3] dark:hover:bg-white/10"
+                className="rounded-full p-1 text-muted-foreground hover:bg-secondary dark:text-muted-foreground dark:hover:bg-surface/10"
               >
                 <X className="size-4" />
               </button>
             </div>
-            <p className="mt-3 text-sm font-semibold leading-6 text-[#536b73] dark:text-[#b7cbd3]">
+            <p className="mt-3 text-sm font-semibold leading-6 text-muted-foreground dark:text-muted-foreground">
               On iPhone, open this page in Safari, tap Share, then choose Add to Home Screen.
             </p>
-            <p className="mt-3 flex items-center gap-2 rounded-xl border border-[#094c60]/10 bg-white/70 px-3 py-2 text-sm font-semibold dark:border-white/12 dark:bg-[#071d2a]">
-              <Share2 className="size-4 text-[#0d5968] dark:text-[#9debf9]" />
+            <p className="mt-3 flex items-center gap-2 rounded-xl border border-primary/10 bg-surface/70 px-3 py-2 text-sm font-semibold dark:border-surface/12 dark:bg-background">
+              <Share2 className="size-4 text-primary dark:text-primary" />
               Share → Add to Home Screen
             </p>
           </section>

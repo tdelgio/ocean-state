@@ -6,19 +6,19 @@ import type { BuoyObservation, HarborWindObservation, MarineForecast, MarineWarn
 export function DataStatus({ available, updatedAt, source }: { available: boolean; updatedAt: string; source: string }) {
   return (
     <div className="flex flex-wrap gap-2 text-xs font-bold uppercase tracking-wide">
-      <span className={available ? "text-[#0d5f73]" : "text-amber-800"}>{available ? "Data available" : "Data missing"}</span>
-      <span className="text-[#667987]">Last updated {formatShortDateTime(updatedAt)}</span>
-      <span className="text-[#667987]">Source: {source}</span>
+      <span className={available ? "text-primary" : "text-forecast"}>{available ? "Data available" : "Data missing"}</span>
+      <span className="text-muted-foreground">Last updated {formatShortDateTime(updatedAt)}</span>
+      <span className="text-muted-foreground">Source: {source}</span>
     </div>
   );
 }
 
 export function MarineDataBlock({ title, label, forecast }: { title: string; label?: string; forecast: MarineForecast }) {
   return (
-    <section className="border-t border-[#d8cdbd] py-7">
+    <section className="border-t border-border py-7">
       <div className="mb-5">
-        {label ? <p className="text-xs font-black uppercase tracking-[0.2em] text-[#0d5f73]">{label}</p> : null}
-        <h2 className="mt-1 text-2xl font-black tracking-tight text-[#08243a]">{title}</h2>
+        {label ? <p className="text-xs font-black uppercase tracking-[0.2em] text-primary">{label}</p> : null}
+        <h2 className="mt-1 text-2xl font-black tracking-tight text-foreground">{title}</h2>
         <div className="mt-3">
           <DataStatus available updatedAt={forecast.issuedAt} source={forecast.source} />
         </div>
@@ -62,9 +62,9 @@ export function ObservationBlock({ title, observation }: { title: string; observ
   );
 
   return (
-    <section className="border-t border-[#d8cdbd] py-7">
+    <section className="border-t border-border py-7">
       <div className="mb-5">
-        <h2 className="text-2xl font-black tracking-tight text-[#08243a]">{title}</h2>
+        <h2 className="text-2xl font-black tracking-tight text-foreground">{title}</h2>
         <div className="mt-3">
           <DataStatus available={observation.status !== "data missing"} updatedAt={observation.observedAt} source={observation.source} />
         </div>
@@ -76,10 +76,10 @@ export function ObservationBlock({ title, observation }: { title: string; observ
 
 export function SurfDataBlock({ surf }: { surf: SurfForecast }) {
   return (
-    <section className="border-t border-[#d8cdbd] py-7">
+    <section className="border-t border-border py-7">
       <div className="mb-5">
-        <p className="text-xs font-black uppercase tracking-[0.2em] text-[#0d5f73]">{surf.shore} shore</p>
-        <h2 className="mt-1 text-2xl font-black tracking-tight text-[#08243a]">{surf.area}</h2>
+        <p className="text-xs font-black uppercase tracking-[0.2em] text-primary">{surf.shore} shore</p>
+        <h2 className="mt-1 text-2xl font-black tracking-tight text-foreground">{surf.area}</h2>
         <div className="mt-3">
           <DataStatus available updatedAt={surf.issuedAt} source={surf.source} />
         </div>
@@ -109,18 +109,18 @@ export function ThreeDayMarineBlock({
   forecasts: MarineForecast[];
 }) {
   return (
-    <section className="border-t border-[#d8cdbd] py-7">
+    <section className="border-t border-border py-7">
       <div className="mb-5">
-        {label ? <p className="text-xs font-black uppercase tracking-[0.2em] text-[#0d5f73]">{label}</p> : null}
-        <h2 className="mt-1 text-2xl font-black tracking-tight text-[#08243a]">{title}</h2>
-        <p className="mt-2 text-sm font-semibold text-[#667987]">3-day forecast. Source and update time shown per day.</p>
+        {label ? <p className="text-xs font-black uppercase tracking-[0.2em] text-primary">{label}</p> : null}
+        <h2 className="mt-1 text-2xl font-black tracking-tight text-foreground">{title}</h2>
+        <p className="mt-2 text-sm font-semibold text-muted-foreground">3-day forecast. Source and update time shown per day.</p>
       </div>
       <div className="space-y-3">
         {forecasts.map((forecast) => (
-          <div key={`${forecast.zoneId}-${forecast.period}`} className="rounded-2xl bg-[#fffaf0] p-4 ring-1 ring-[#d8cdbd]">
+          <div key={`${forecast.zoneId}-${forecast.period}`} className="rounded-2xl bg-card p-4 ring-1 ring-border">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <span className="inline-flex rounded-full bg-[#0d5f73] px-3 py-1 text-xs font-black uppercase tracking-wide text-white">
+                <span className="inline-flex rounded-full bg-primary px-3 py-1 text-xs font-black uppercase tracking-wide text-emphasis-foreground">
                   {forecast.period}
                 </span>
               </div>
@@ -141,22 +141,22 @@ export function ThreeDayMarineBlock({
 
 export function DownwindSimpleBlock({ forecasts }: { forecasts: MarineForecast[] }) {
   return (
-    <section className="border-t border-[#d8cdbd] py-7">
+    <section className="border-t border-border py-7">
       <div className="mb-5">
-        <p className="text-xs font-black uppercase tracking-[0.2em] text-[#0d5f73]">Downwind</p>
-        <h2 className="mt-1 text-2xl font-black tracking-tight text-[#08243a]">North Shore / Maliko Harbor</h2>
-        <p className="mt-2 text-sm font-semibold text-[#667987]">
+        <p className="text-xs font-black uppercase tracking-[0.2em] text-primary">Downwind</p>
+        <h2 className="mt-1 text-2xl font-black tracking-tight text-foreground">North Shore / Maliko Harbor</h2>
+        <p className="mt-2 text-sm font-semibold text-muted-foreground">
           Simple read based on wind strength, gusts, seas, swell period, rain, and clouds.
         </p>
       </div>
       <div className="space-y-3">
         {forecasts.map((forecast) => (
-          <div key={`${forecast.zoneId}-${forecast.period}`} className="rounded-2xl bg-[#fffaf0] p-4 ring-1 ring-[#d8cdbd]">
+          <div key={`${forecast.zoneId}-${forecast.period}`} className="rounded-2xl bg-card p-4 ring-1 ring-border">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="inline-flex rounded-full bg-[#0d5f73] px-3 py-1 text-xs font-black uppercase tracking-wide text-white">
+              <span className="inline-flex rounded-full bg-primary px-3 py-1 text-xs font-black uppercase tracking-wide text-emphasis-foreground">
                 {forecast.period}
               </span>
-              <span className="text-lg font-black text-[#08243a]">{downwindCondition(forecast)}</span>
+              <span className="text-lg font-black text-foreground">{downwindCondition(forecast)}</span>
             </div>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <ReadableLine label="Wind" value={`${forecast.windDirection} ${forecast.windSpeedKt} kt${forecast.gustKt ? `, gust ${forecast.gustKt}` : ""}`} />
@@ -164,7 +164,7 @@ export function DownwindSimpleBlock({ forecasts }: { forecasts: MarineForecast[]
               <ReadableLine label="Rain" value={`${forecast.rainChancePercent}% · ${forecast.clouds} clouds`} />
               <ReadableLine label="Surf" value={`${forecast.swellFt ?? "-"} ft · ${forecast.swellDirection ?? "direction missing"}`} />
             </div>
-            <p className="mt-4 text-xs font-bold uppercase tracking-wide text-[#667987]">
+            <p className="mt-4 text-xs font-bold uppercase tracking-wide text-muted-foreground">
               Source: {forecast.source} · {formatShortDateTime(forecast.issuedAt)}
             </p>
           </div>
@@ -177,8 +177,8 @@ export function DownwindSimpleBlock({ forecasts }: { forecasts: MarineForecast[]
 export function DownwindSiteTabs() {
   return (
     <div className="mb-5 flex gap-2">
-      <span className="rounded-full bg-[#0d5f73] px-4 py-2 text-xs font-black uppercase tracking-wide text-white">North Shore</span>
-      <span className="rounded-full bg-[#fffaf0] px-4 py-2 text-xs font-black uppercase tracking-wide text-[#0d5f73] ring-1 ring-[#d8cdbd]">
+      <span className="rounded-full bg-primary px-4 py-2 text-xs font-black uppercase tracking-wide text-emphasis-foreground">North Shore</span>
+      <span className="rounded-full bg-card px-4 py-2 text-xs font-black uppercase tracking-wide text-primary ring-1 ring-border">
         South Side / Kihei
       </span>
     </div>
@@ -191,12 +191,12 @@ export function OffshoreAverageBlock({ buoys }: { buoys: BuoyObservation[] }) {
   const periodValues = buoys.map((buoy) => buoy.dominantPeriodSec).filter((value): value is number => value !== undefined);
 
   return (
-    <section className="border-t border-[#d8cdbd] py-7">
+    <section className="border-t border-border py-7">
       <SectionTitle kicker="Offshore waters" title="Offshore buoy average" />
-      <p className="mt-2 text-sm font-semibold text-[#667987]">
+      <p className="mt-2 text-sm font-semibold text-muted-foreground">
         Averaged from available offshore buoys. Used as broad open-ocean context, not a harbor reading.
       </p>
-      <div className="mt-5 grid gap-px overflow-hidden rounded-2xl bg-[#d8cdbd] sm:grid-cols-4">
+      <div className="mt-5 grid gap-px overflow-hidden rounded-2xl bg-border sm:grid-cols-4">
         <Cell label="Stations" value={buoys.map((buoy) => buoy.stationId).join(" / ")} />
         <Cell label="Avg wind" value={windValues.length ? `${average(windValues).toFixed(1)} kt` : "Missing"} />
         <Cell label="Avg swell" value={waveValues.length ? `${average(waveValues).toFixed(1)} ft` : "Missing"} />
@@ -208,18 +208,18 @@ export function OffshoreAverageBlock({ buoys }: { buoys: BuoyObservation[] }) {
 
 export function HarborWindTable({ harbors }: { harbors: HarborWindObservation[] }) {
   return (
-    <section className="border-t border-[#d8cdbd] py-7">
+    <section className="border-t border-border py-7">
       <SectionTitle kicker="Harbors" title="Wind at Maui launch harbors" />
-      <div className="mt-5 divide-y divide-[#d8cdbd]">
+      <div className="mt-5 divide-y divide-border">
         {harbors.map((harbor) => (
           <div key={harbor.id} className="grid gap-3 py-4 sm:grid-cols-[1fr_0.8fr_0.8fr_1fr]">
             <div>
-              <p className="font-black text-[#08243a]">{harbor.name}</p>
-              <p className="mt-1 text-xs font-bold uppercase tracking-wide text-[#667987]">{harbor.status}</p>
+              <p className="font-black text-foreground">{harbor.name}</p>
+              <p className="mt-1 text-xs font-bold uppercase tracking-wide text-muted-foreground">{harbor.status}</p>
             </div>
-            <p className="text-lg font-black text-[#08243a]">{harbor.windDirection} {harbor.windSpeedKt ?? "-"} kt</p>
-            <p className="text-lg font-black text-[#08243a]">Gust {harbor.gustKt ?? "-"} kt</p>
-            <p className="text-sm font-semibold text-[#667987]">Rain {harbor.rainChancePercent ?? "-"}% · {harbor.clouds ?? "clouds missing"}</p>
+            <p className="text-lg font-black text-foreground">{harbor.windDirection} {harbor.windSpeedKt ?? "-"} kt</p>
+            <p className="text-lg font-black text-foreground">Gust {harbor.gustKt ?? "-"} kt</p>
+            <p className="text-sm font-semibold text-muted-foreground">Rain {harbor.rainChancePercent ?? "-"}% · {harbor.clouds ?? "clouds missing"}</p>
           </div>
         ))}
       </div>
@@ -234,15 +234,15 @@ export function SurfExtendedBlock({ surf }: { surf: SurfForecast }) {
       : "No larger swell signal in this mock data.";
 
   return (
-    <section className="border-t border-[#d8cdbd] py-7">
+    <section className="border-t border-border py-7">
       <div className="mb-5">
-        <p className="text-xs font-black uppercase tracking-[0.2em] text-[#0d5f73]">{surf.shore} shore</p>
-        <h2 className="mt-1 text-2xl font-black tracking-tight text-[#08243a]">{surf.area}</h2>
+        <p className="text-xs font-black uppercase tracking-[0.2em] text-primary">{surf.shore} shore</p>
+        <h2 className="mt-1 text-2xl font-black tracking-tight text-foreground">{surf.area}</h2>
         <div className="mt-3">
           <DataStatus available updatedAt={surf.issuedAt} source={surf.source} />
         </div>
       </div>
-      <div className="grid gap-px overflow-hidden rounded-2xl bg-[#d8cdbd] sm:grid-cols-3">
+      <div className="grid gap-px overflow-hidden rounded-2xl bg-border sm:grid-cols-3">
         <Cell label="Today" value={surf.today} />
         <Cell label="Tomorrow" value={surf.tomorrow ?? "Missing"} />
         <Cell label="Day 3" value={surf.day3 ?? "Missing"} />
@@ -250,22 +250,22 @@ export function SurfExtendedBlock({ surf }: { surf: SurfForecast }) {
         <Cell label="Period" value={surf.swellPeriod ?? "Missing"} />
         <Cell label="Wind" value={surf.wind} />
       </div>
-      <p className="mt-4 text-base font-semibold leading-7 text-[#4f6270]">{incoming} {surf.notes}</p>
+      <p className="mt-4 text-base font-semibold leading-7 text-muted-foreground">{incoming} {surf.notes}</p>
     </section>
   );
 }
 
 export function TideCard({ tides }: { tides: TideEvent[] }) {
   return (
-    <section className="border-t border-[#d8cdbd] py-7">
+    <section className="border-t border-border py-7">
       <SectionTitle kicker="Tides" title="Kahului Harbor / 1615680" />
-      <div className="mt-5 grid gap-px overflow-hidden rounded-2xl bg-[#d8cdbd] sm:grid-cols-3">
+      <div className="mt-5 grid gap-px overflow-hidden rounded-2xl bg-border sm:grid-cols-3">
         {tides.map((tide) => (
-          <div key={`${tide.type}-${tide.time}`} className="bg-[#fffaf0] p-4">
-            <p className="text-xs font-black uppercase tracking-wide text-[#667987]">{tide.type}</p>
-            <p className="mt-2 text-2xl font-black text-[#08243a]">{tide.heightFt.toFixed(1)} ft</p>
-            <p className="mt-1 text-sm font-semibold text-[#667987]">{formatShortDateTime(tide.time)}</p>
-            <p className="mt-1 text-xs font-bold uppercase tracking-wide text-[#667987]">Source: {tide.source}</p>
+          <div key={`${tide.type}-${tide.time}`} className="bg-card p-4">
+            <p className="text-xs font-black uppercase tracking-wide text-muted-foreground">{tide.type}</p>
+            <p className="mt-2 text-2xl font-black text-foreground">{tide.heightFt.toFixed(1)} ft</p>
+            <p className="mt-1 text-sm font-semibold text-muted-foreground">{formatShortDateTime(tide.time)}</p>
+            <p className="mt-1 text-xs font-bold uppercase tracking-wide text-muted-foreground">Source: {tide.source}</p>
           </div>
         ))}
       </div>
@@ -275,22 +275,22 @@ export function TideCard({ tides }: { tides: TideEvent[] }) {
 
 export function WarningList({ warnings }: { warnings: MarineWarning[] }) {
   return (
-    <section className="border-t border-[#d8cdbd] py-7">
+    <section className="border-t border-border py-7">
       <SectionTitle kicker="Warnings" title={warnings.length ? "Active marine warnings" : "No active marine warnings"} />
       <div className="mt-5 space-y-3">
         {warnings.length ? (
           warnings.map((warning) => (
-            <div key={warning.id} className="rounded-2xl bg-[#fff3d6] p-4 ring-1 ring-[#e7c879]">
-              <div className="flex items-center gap-2 font-black text-[#6b4a00]">
+            <div key={warning.id} className="rounded-2xl bg-forecast p-4 ring-1 ring-forecast">
+              <div className="flex items-center gap-2 font-black text-forecast">
                 <AlertTriangle className="size-4" />
                 {warning.title}
               </div>
-              <p className="mt-2 text-sm font-semibold text-[#6b4a00]">{warning.summary}</p>
-              <p className="mt-2 text-xs font-bold uppercase tracking-wide text-[#6b4a00]">Source: {warning.source}</p>
+              <p className="mt-2 text-sm font-semibold text-forecast">{warning.summary}</p>
+              <p className="mt-2 text-xs font-bold uppercase tracking-wide text-forecast">Source: {warning.source}</p>
             </div>
           ))
         ) : (
-          <p className="text-sm font-semibold text-[#667987]">Data available. No mock warnings active.</p>
+          <p className="text-sm font-semibold text-muted-foreground">Data available. No mock warnings active.</p>
         )}
       </div>
     </section>
@@ -299,14 +299,14 @@ export function WarningList({ warnings }: { warnings: MarineWarning[] }) {
 
 export function SourceList({ sources }: { sources: SourceTimestamp[] }) {
   return (
-    <section className="border-t border-[#d8cdbd] py-7">
+    <section className="border-t border-border py-7">
       <SectionTitle kicker="Sources" title="Data status" />
-      <div className="mt-5 divide-y divide-[#d8cdbd]">
+      <div className="mt-5 divide-y divide-border">
         {sources.map((source) => (
           <div key={source.source} className="grid gap-2 py-3 sm:grid-cols-[1fr_0.4fr_0.8fr]">
-            <p className="font-black text-[#08243a]">{source.source}</p>
-            <p className="text-sm font-bold uppercase text-[#0d5f73]">{source.status}</p>
-            <p className="text-sm font-semibold text-[#667987]">{formatShortDateTime(source.updatedAt)}</p>
+            <p className="font-black text-foreground">{source.source}</p>
+            <p className="text-sm font-bold uppercase text-primary">{source.status}</p>
+            <p className="text-sm font-semibold text-muted-foreground">{formatShortDateTime(source.updatedAt)}</p>
           </div>
         ))}
       </div>
@@ -316,11 +316,11 @@ export function SourceList({ sources }: { sources: SourceTimestamp[] }) {
 
 function ExplicitGrid({ items }: { items: Array<[string, string]> }) {
   return (
-    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-[#d8cdbd] sm:grid-cols-3">
+    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-border sm:grid-cols-3">
       {items.map(([label, value]) => (
-        <div key={label} className="bg-[#fffaf0] p-4">
-          <p className="text-xs font-black uppercase tracking-wide text-[#667987]">{label}</p>
-          <p className="mt-2 text-xl font-black leading-tight text-[#08243a]">{value}</p>
+        <div key={label} className="bg-card p-4">
+          <p className="text-xs font-black uppercase tracking-wide text-muted-foreground">{label}</p>
+          <p className="mt-2 text-xl font-black leading-tight text-foreground">{value}</p>
         </div>
       ))}
     </div>
@@ -329,9 +329,9 @@ function ExplicitGrid({ items }: { items: Array<[string, string]> }) {
 
 function Cell({ label, value }: { label: string; value: string }) {
   return (
-    <div className="bg-[#fffaf0] p-4">
-      <p className="text-xs font-black uppercase tracking-wide text-[#667987]">{label}</p>
-      <p className="mt-2 text-lg font-black leading-tight text-[#08243a]">{value}</p>
+    <div className="bg-card p-4">
+      <p className="text-xs font-black uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="mt-2 text-lg font-black leading-tight text-foreground">{value}</p>
     </div>
   );
 }
@@ -339,8 +339,8 @@ function Cell({ label, value }: { label: string; value: string }) {
 function ReadableLine({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-xs font-black uppercase tracking-wide text-[#667987]">{label}</p>
-      <p className="mt-1 text-lg font-black leading-tight text-[#08243a]">{value}</p>
+      <p className="text-xs font-black uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="mt-1 text-lg font-black leading-tight text-foreground">{value}</p>
     </div>
   );
 }

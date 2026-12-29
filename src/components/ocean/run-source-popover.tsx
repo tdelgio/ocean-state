@@ -95,7 +95,7 @@ export function RunSourcePopover({
       <button
         ref={buttonRef}
         type="button"
-        className="grid size-6 shrink-0 place-items-center rounded-full text-[#7c9098] transition hover:bg-[#e8f0f1] hover:text-[#0d5968] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0d5968] dark:text-[#8fa8b1] dark:hover:bg-[#102a3a] dark:hover:text-[#9debf9]"
+        className="grid size-6 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:text-muted-foreground dark:hover:bg-surface dark:hover:text-primary"
         aria-expanded={isOpen}
         aria-label={`Show source for ${sourceName}`}
         title={`Source: ${sourceName}`}
@@ -109,15 +109,15 @@ export function RunSourcePopover({
               ref={popoverRef}
               role="dialog"
               aria-label={`Source details for ${sourceName}`}
-              className="fixed z-[100] w-52 rounded-lg border border-[#cbd9dd] bg-white p-2.5 text-left text-[0.68rem] font-semibold leading-4 text-[#526a73] shadow-[0_16px_36px_rgba(7,35,45,0.2)] dark:border-white/14 dark:bg-[#102a3a] dark:text-[#c9d9df]"
+              className="fixed z-[100] w-52 rounded-lg border border-border bg-surface p-2.5 text-left text-[0.68rem] font-semibold leading-4 text-muted-foreground shadow-card dark:border-surface/14 dark:bg-surface dark:text-muted-foreground"
               style={{ ...position, maxWidth: `calc(100vw - ${VIEWPORT_GUTTER * 2}px)` }}
             >
-              <p className="text-[#102b3a] dark:text-white">{sourceName}</p>
+              <p className="text-foreground dark:text-foreground">{sourceName}</p>
               <p className="mt-1">{updated}</p>
               <p className="mt-0.5">{sourceType}</p>
               {sourceUrl ? (
                 <a
-                  className="mt-1.5 inline-flex items-center gap-1 text-[#0d5968] hover:underline dark:text-[#9debf9]"
+                  className="mt-1.5 inline-flex items-center gap-1 text-primary hover:underline dark:text-primary"
                   href={sourceUrl}
                   target="_blank"
                   rel="noreferrer"
