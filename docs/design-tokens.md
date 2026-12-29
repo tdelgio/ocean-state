@@ -29,10 +29,16 @@ A flat palette is a token edit: set `--glow` close to the background and the she
 | `chip` / `chip-foreground` | Category pills |
 | `live` | Live observation state |
 | `forecast` | Forecast state |
-| `warning` | Advisories and caution |
-| `danger` | Errors and severe wind |
-| `success` | Healthy / clean conditions |
-| `destructive` | Strong wind and destructive actions |
+| `warning` | Caution |
+| `alert` / `alert-foreground` / `alert-wash` | Marine advisories |
+| `danger` | Errors and unavailable status |
+| `success` | Healthy status |
+| `destructive` | Destructive actions |
+| `wind-light` … `wind-wild` | Five-step wind speed scale |
+| `wind-*-wash` | Forecast cell wash for each wind step |
+| `rain` / `rain-wash` | Rain row color |
+| `swell-wash` / `gust-wash` | Swell and gust row washes |
+| `day-band-1` … `day-band-4` | Alternating forecast day columns |
 | `shadow` | Elevation color used by card shadows |
 
 Existing shadcn names (`background`, `foreground`, `primary`, `muted`, `border`, `accent`, `destructive`) were reused.

@@ -296,17 +296,17 @@ function ForecastAlertBanner({ alerts }: { alerts: OceanConditionSnapshot["alert
   const source = uniqueAlerts[0]?.source;
 
   return (
-    <div className="relative mt-3 rounded-[1.1rem] border border-warning/18 bg-gradient-to-br from-warning/15 via-card to-surface/82 px-3.5 py-3 pr-11 text-warning shadow-card dark:border-warning/20 dark:from-warning/28 dark:via-card dark:to-surface/70 dark:text-warning">
+    <div className="relative mt-3 rounded-[1.1rem] border border-alert/18 bg-gradient-to-br from-alert-wash via-alert-wash to-surface/82 px-3.5 py-3 pr-11 text-alert-foreground shadow-card dark:border-alert/20 dark:from-alert-wash dark:via-alert-wash dark:to-surface/70 dark:text-alert-foreground">
       {source ? <WeatherRiskSource source={source} /> : null}
       <div className="flex items-start gap-3">
-        <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-warning/15 text-warning ring-1 ring-warning/80 dark:bg-warning/20 dark:text-warning dark:ring-warning/20">
+        <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-alert-wash text-alert-foreground ring-1 ring-alert/30">
           <AlertTriangle className="size-4" />
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-[0.62rem] font-semibold uppercase tracking-[0.13em]">Weather alerts</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {uniqueAlerts.map((alert) => (
-              <span key={alert.id} className="rounded-full bg-surface/72 px-2.5 py-1 text-xs font-semibold leading-none ring-1 ring-warning/12 dark:bg-surface/8 dark:ring-warning/16">
+              <span key={alert.id} className="rounded-full bg-surface/72 px-2.5 py-1 text-xs font-semibold leading-none ring-1 ring-alert/12 dark:bg-surface/8 dark:ring-alert/16">
                 {getFriendlyAlertLabel(alert)}
               </span>
             ))}
@@ -319,7 +319,7 @@ function ForecastAlertBanner({ alerts }: { alerts: OceanConditionSnapshot["alert
 
 function WeatherRiskSource({ source }: { source: SourceLike }) {
   const label = `Open official source: ${getSourceDisplayName(source)}`;
-  const className = "absolute right-3 top-3 grid size-7 place-items-center rounded-full text-warning/70 transition hover:bg-surface/70 hover:text-warning dark:text-warning dark:hover:bg-surface/10 dark:hover:text-warning";
+  const className = "absolute right-3 top-3 grid size-7 place-items-center rounded-full text-alert-foreground/70 transition hover:bg-surface/70 hover:text-alert-foreground dark:text-alert-foreground dark:hover:bg-surface/10 dark:hover:text-alert-foreground";
   return source.sourceUrl ? (
     <a
       href={source.sourceUrl}
@@ -735,8 +735,8 @@ function ForecastMatrix({ slots }: { slots: ForecastMatrixSlot[] }) {
         {hasGust ? (
           <ForecastMatrixRow label="Gust" columns={columns} icon={Compass}>
             {slots.map((slot) => (
-              <div key={`${slot.key}-gust`} className={`${cellBase} bg-forecast dark:bg-forecast ${slot.isDayStart ? "border-l border-border dark:border-surface/18" : "border-l border-border/60 dark:border-surface/6"}`}>
-                <p className="weather-data text-xs leading-none text-destructive dark:text-destructive">{slot.gust} kt</p>
+              <div key={`${slot.key}-gust`} className={`${cellBase} bg-gust-wash ${slot.isDayStart ? "border-l border-border dark:border-surface/18" : "border-l border-border/60 dark:border-surface/6"}`}>
+                <p className="weather-data text-xs leading-none text-wind-strong">{slot.gust} kt</p>
               </div>
             ))}
           </ForecastMatrixRow>
@@ -746,7 +746,7 @@ function ForecastMatrix({ slots }: { slots: ForecastMatrixSlot[] }) {
           {slots.map((slot) => {
             const hasWaveDirection = isKnownCardinalDirection(slot.waveDirection);
             return (
-              <div key={`${slot.key}-swell`} className={`${cellBase} bg-muted dark:bg-card ${slot.isDayStart ? "border-l border-border dark:border-surface/18" : "border-l border-border/70 dark:border-surface/6"}`}>
+              <div key={`${slot.key}-swell`} className={`${cellBase} bg-swell-wash ${slot.isDayStart ? "border-l border-border dark:border-surface/18" : "border-l border-border/70 dark:border-surface/6"}`}>
                 {slot.swellHeight !== "-" || slot.period !== "-" || slot.waveDirection !== "-" ? (
                   <div className="flex flex-col items-center justify-center text-muted-foreground dark:text-muted-foreground">
                     <div className="flex items-center gap-1.5">
@@ -773,8 +773,8 @@ function ForecastMatrix({ slots }: { slots: ForecastMatrixSlot[] }) {
 
         <ForecastMatrixRow label="Rain" columns={columns} icon={CloudRain}>
           {slots.map((slot) => (
-            <div key={`${slot.key}-rain`} className={`${cellBase} bg-secondary dark:bg-card ${slot.isDayStart ? "border-l border-border dark:border-surface/18" : "border-l border-border/70 dark:border-surface/6"}`}>
-              <p className="weather-data max-w-[5.5rem] whitespace-normal text-center text-[0.7rem] leading-[1.3] text-success dark:text-accent">
+            <div key={`${slot.key}-rain`} className={`${cellBase} bg-rain-wash ${slot.isDayStart ? "border-l border-border dark:border-surface/18" : "border-l border-border/70 dark:border-surface/6"}`}>
+              <p className="weather-data max-w-[5.5rem] whitespace-normal text-center text-[0.7rem] leading-[1.3] text-rain">
                 {slot.rain}
               </p>
             </div>
@@ -787,10 +787,10 @@ function ForecastMatrix({ slots }: { slots: ForecastMatrixSlot[] }) {
 
 function getDayBandClasses(slot: ForecastMatrixSlot) {
   const palette = [
-    "bg-muted dark:bg-card",
-    "bg-muted dark:bg-card",
-    "bg-muted dark:bg-card",
-    "bg-muted dark:bg-card",
+    "bg-day-band-1",
+    "bg-day-band-2",
+    "bg-day-band-3",
+    "bg-day-band-4",
   ];
   const tone = palette[slot.dayTone % palette.length] ?? palette[0];
   return `${tone} ${slot.isDayStart ? "border-l border-border dark:border-surface/18" : "border-l border-transparent"}`;
@@ -1137,33 +1137,33 @@ function getForecastPowerClasses(tone: WindTone) {
   const classes = {
     light: {
       label: "light",
-      background: "bg-card dark:bg-card",
-      speedText: "text-success dark:text-accent",
-      badge: "bg-live/15 text-live ring-1 ring-live/80 dark:bg-live/20 dark:text-live dark:ring-live/20",
+      background: "bg-wind-light-wash",
+      speedText: "text-wind-clean dark:text-accent",
+      badge: "bg-wind-light-wash text-wind-clean ring-1 ring-wind-clean/30",
     },
     clean: {
       label: "clean",
-      background: "bg-card dark:bg-card",
-      speedText: "text-accent dark:text-accent",
-      badge: "bg-accent/15 text-accent ring-1 ring-accent/80 dark:bg-accent/20 dark:text-accent dark:ring-accent/20",
+      background: "bg-wind-clean-wash",
+      speedText: "text-accent",
+      badge: "bg-wind-clean-wash text-accent ring-1 ring-accent/30",
     },
     medium: {
       label: "active",
-      background: "bg-forecast/15 dark:bg-forecast/20",
-      speedText: "text-forecast dark:text-forecast",
-      badge: "bg-forecast/15 text-forecast ring-1 ring-forecast/90 dark:bg-forecast/20 dark:text-forecast dark:ring-forecast/20",
+      background: "bg-wind-medium-wash",
+      speedText: "text-wind-medium",
+      badge: "bg-wind-medium-wash text-wind-medium ring-1 ring-wind-medium/30",
     },
     strong: {
       label: "strong",
-      background: "bg-warning/15 dark:bg-destructive/20",
-      speedText: "text-destructive dark:text-destructive",
-      badge: "bg-warning/15 text-warning ring-1 ring-warning/90 dark:bg-warning/20 dark:text-warning dark:ring-warning/20",
+      background: "bg-wind-strong-wash",
+      speedText: "text-wind-strong",
+      badge: "bg-wind-strong-wash text-wind-strong ring-1 ring-wind-strong/30",
     },
     wild: {
       label: "wild",
-      background: "bg-card dark:bg-card",
-      speedText: "text-danger dark:text-danger",
-      badge: "bg-danger/15 text-danger ring-1 ring-danger/90 dark:bg-danger/20 dark:text-danger dark:ring-danger/20",
+      background: "bg-wind-wild-wash",
+      speedText: "text-wind-wild",
+      badge: "bg-wind-wild-wash text-wind-wild ring-1 ring-wind-wild/30",
     },
   } satisfies Record<WindTone, { label: string; background: string; speedText: string; badge: string }>;
   return classes[tone];
@@ -1203,7 +1203,7 @@ function LiveDataRow({ item }: { item: LiveDataListItem }) {
     tide: "bg-muted text-foreground",
     current: "bg-muted text-foreground",
     rain: "bg-card text-foreground",
-    alert: "bg-warning text-foreground",
+    alert: "bg-alert-wash text-foreground",
   };
 
   return (
@@ -1219,7 +1219,7 @@ function LiveDataRow({ item }: { item: LiveDataListItem }) {
               <p className="weather-data text-3xl leading-none text-destructive">{item.primary}</p>
               <p className="text-sm font-semibold opacity-80">{item.secondary}</p>
               {item.meta ? (
-                <p className="weather-data rounded-full border border-forecast/20 bg-forecast/15 px-2 py-0.5 text-xs uppercase tracking-[0.08em] text-forecast dark:border-warning/45 dark:bg-warning dark:text-warning">
+                <p className="weather-data rounded-full border border-forecast/20 bg-forecast/15 px-2 py-0.5 text-xs uppercase tracking-[0.08em] text-forecast dark:border-alert/45 dark:bg-alert-wash dark:text-alert-foreground">
                   {item.meta}
                 </p>
               ) : null}
@@ -1337,11 +1337,11 @@ function RunWindCard({ points }: { points: RunWindPoint[] }) {
 
 function getRunWindClasses(tone: WindTone) {
   const classes = {
-    light: { speedText: "text-primary dark:text-accent" },
-    clean: { speedText: "text-success dark:text-success" },
-    medium: { speedText: "text-forecast dark:text-forecast" },
-    strong: { speedText: "text-destructive dark:text-destructive" },
-    wild: { speedText: "text-danger dark:text-danger" },
+    light: { speedText: "text-wind-light" },
+    clean: { speedText: "text-wind-clean" },
+    medium: { speedText: "text-wind-medium" },
+    strong: { speedText: "text-wind-strong" },
+    wild: { speedText: "text-wind-wild" },
   } satisfies Record<WindTone, { speedText: string }>;
   return classes[tone];
 }
@@ -1797,7 +1797,7 @@ function HarborMarineAlerts({ alerts }: { alerts: OceanConditionSnapshot["alerts
   }
 
   return (
-    <div className="mt-3 rounded-xl border border-warning/25 bg-warning/15 px-3 py-3 text-warning dark:border-warning/22 dark:bg-warning/20 dark:text-warning">
+    <div className="mt-3 rounded-xl border border-alert/25 bg-alert-wash px-3 py-3 text-alert-foreground dark:border-alert/22 dark:bg-alert-wash dark:text-alert-foreground">
       <p className="flex items-center gap-1.5 text-[0.62rem] font-semibold uppercase tracking-[0.1em]">
         <AlertTriangle className="size-3.5" />
         Marine alerts
@@ -1826,7 +1826,7 @@ function ActiveMarineAlerts({
   if (!uniqueAlerts.length) return null;
 
   return (
-    <div className="rounded-2xl border border-warning/25 bg-warning/15 px-4 py-3 text-warning dark:border-warning/22 dark:bg-warning/20 dark:text-warning">
+    <div className="rounded-2xl border border-alert/25 bg-alert-wash px-4 py-3 text-alert-foreground dark:border-alert/22 dark:bg-alert-wash dark:text-alert-foreground">
       <p className="flex items-center gap-1.5 text-[0.64rem] font-semibold uppercase tracking-[0.1em]">
         <AlertTriangle className="size-3.5" />
         Marine advisory
@@ -2422,11 +2422,11 @@ function CategoryPill({
 }) {
   const classes = {
     wind: "border-border/35 bg-chip text-chip-foreground",
-    gust: "border-forecast/25 bg-forecast/20 text-forecast",
+    gust: "border-forecast/25 bg-forecast/25 text-forecast",
     swell: "border-border/35 bg-chip text-chip-foreground",
     tide: "border-border/35 bg-chip text-chip-foreground",
-    rain: "border-accent/20 bg-accent/20 text-success",
-    alert: "border-warning/25 bg-warning/20 text-warning",
+    rain: "border-rain/20 bg-rain-wash text-rain",
+    alert: "border-alert/25 bg-alert-wash text-alert-foreground",
   };
   return (
     <span
@@ -2796,7 +2796,7 @@ function getWindToneClasses(tone: WindTone) {
     light: {
       card: "border-border bg-card text-foreground",
       text: "text-foreground",
-      speedText: "text-destructive",
+      speedText: "text-wind-strong",
       muted: "text-muted-foreground",
       badge:
         "inline-flex items-center gap-2 rounded-full border border-warning/40 bg-warning/15 px-3 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-warning dark:border-warning/55 dark:bg-warning/20 dark:text-warning",
@@ -2804,7 +2804,7 @@ function getWindToneClasses(tone: WindTone) {
     clean: {
       card: "border-border bg-card text-foreground",
       text: "text-foreground",
-      speedText: "text-destructive",
+      speedText: "text-wind-strong",
       muted: "text-muted-foreground",
       badge:
         "inline-flex items-center gap-2 rounded-full border border-warning/40 bg-warning/15 px-3 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-warning dark:border-warning/55 dark:bg-warning/20 dark:text-warning",
@@ -2812,7 +2812,7 @@ function getWindToneClasses(tone: WindTone) {
     medium: {
       card: "border-border bg-card text-foreground",
       text: "text-foreground",
-      speedText: "text-destructive",
+      speedText: "text-wind-strong",
       muted: "text-muted-foreground",
       badge:
         "inline-flex items-center gap-2 rounded-full border border-warning/40 bg-warning/15 px-3 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-warning dark:border-warning/55 dark:bg-warning/20 dark:text-warning",
@@ -2820,7 +2820,7 @@ function getWindToneClasses(tone: WindTone) {
     strong: {
       card: "border-border bg-card text-foreground",
       text: "text-foreground",
-      speedText: "text-destructive",
+      speedText: "text-wind-strong",
       muted: "text-muted-foreground",
       badge:
         "inline-flex items-center gap-2 rounded-full border border-warning/40 bg-warning/15 px-3 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-warning dark:border-warning/55 dark:bg-warning/20 dark:text-warning",
@@ -2828,10 +2828,10 @@ function getWindToneClasses(tone: WindTone) {
     wild: {
       card: "border-border bg-card text-foreground",
       text: "text-foreground",
-      speedText: "text-destructive",
+      speedText: "text-wind-wild",
       muted: "text-muted-foreground",
       badge:
-        "inline-flex items-center gap-2 rounded-full border border-danger/40 bg-danger/15 px-3 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-destructive dark:border-danger/60 dark:bg-danger/20 dark:text-danger",
+        "inline-flex items-center gap-2 rounded-full border border-wind-wild/40 bg-wind-wild-wash px-3 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-wind-wild",
     },
   };
   return classes[tone];
