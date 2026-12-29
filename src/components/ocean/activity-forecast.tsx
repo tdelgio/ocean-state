@@ -715,7 +715,7 @@ function ForecastMatrix({ slots }: { slots: ForecastMatrixSlot[] }) {
             const power = getForecastPowerClasses(slot.tone);
             const isWindMetric = slot.windSpeed !== "-" && /[0-9]/.test(slot.windSpeed);
             return (
-              <div key={`${slot.key}-wind`} className={`${cellBase} ${power.background} ${slot.isDayStart ? "border-l border-border dark:border-surface/18" : "border-l border-border/50 dark:border-surface/6"}`}>
+              <div key={`${slot.key}-wind`} className={`${cellBase} ${slot.isDayStart ? "border-l border-border dark:border-surface/18" : "border-l border-border/50 dark:border-surface/6"}`}>
                 <p className={`weather-data max-w-[5.2rem] whitespace-normal text-center text-xs leading-tight ${power.speedText}`}>
                   {isWindMetric ? `${slot.windSpeed} kt` : slot.windSpeed}
                 </p>
@@ -735,7 +735,7 @@ function ForecastMatrix({ slots }: { slots: ForecastMatrixSlot[] }) {
         {hasGust ? (
           <ForecastMatrixRow label="Gust" columns={columns} icon={Compass}>
             {slots.map((slot) => (
-              <div key={`${slot.key}-gust`} className={`${cellBase} bg-gust-wash ${slot.isDayStart ? "border-l border-border dark:border-surface/18" : "border-l border-border/60 dark:border-surface/6"}`}>
+              <div key={`${slot.key}-gust`} className={`${cellBase} ${slot.isDayStart ? "border-l border-border dark:border-surface/18" : "border-l border-border/60 dark:border-surface/6"}`}>
                 <p className="weather-data text-xs leading-none text-wind-strong">{slot.gust} kt</p>
               </div>
             ))}
@@ -746,7 +746,7 @@ function ForecastMatrix({ slots }: { slots: ForecastMatrixSlot[] }) {
           {slots.map((slot) => {
             const hasWaveDirection = isKnownCardinalDirection(slot.waveDirection);
             return (
-              <div key={`${slot.key}-swell`} className={`${cellBase} bg-swell-wash ${slot.isDayStart ? "border-l border-border dark:border-surface/18" : "border-l border-border/70 dark:border-surface/6"}`}>
+              <div key={`${slot.key}-swell`} className={`${cellBase} ${slot.isDayStart ? "border-l border-border dark:border-surface/18" : "border-l border-border/70 dark:border-surface/6"}`}>
                 {slot.swellHeight !== "-" || slot.period !== "-" || slot.waveDirection !== "-" ? (
                   <div className="flex flex-col items-center justify-center text-muted-foreground dark:text-muted-foreground">
                     <div className="flex items-center gap-1.5">
@@ -773,7 +773,7 @@ function ForecastMatrix({ slots }: { slots: ForecastMatrixSlot[] }) {
 
         <ForecastMatrixRow label="Rain" columns={columns} icon={CloudRain}>
           {slots.map((slot) => (
-            <div key={`${slot.key}-rain`} className={`${cellBase} bg-rain-wash ${slot.isDayStart ? "border-l border-border dark:border-surface/18" : "border-l border-border/70 dark:border-surface/6"}`}>
+            <div key={`${slot.key}-rain`} className={`${cellBase} ${slot.isDayStart ? "border-l border-border dark:border-surface/18" : "border-l border-border/70 dark:border-surface/6"}`}>
               <p className="weather-data max-w-[5.5rem] whitespace-normal text-center text-[0.7rem] leading-[1.3] text-rain">
                 {slot.rain}
               </p>
@@ -1421,10 +1421,10 @@ function OffshoreWatersTable({
     <div className="overflow-hidden rounded-2xl border border-primary/12 bg-surface shadow-card dark:border-surface/12 dark:bg-card">
       <table className="w-full table-fixed border-collapse text-center">
         <thead>
-          <tr className="border-b border-primary/12 bg-muted dark:border-surface/12 dark:bg-surface">
+          <tr className="border-b border-border dark:border-surface/12">
             <th className="w-[30%] px-2 py-2.5 text-[0.56rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground dark:text-muted-foreground sm:px-4 sm:py-3 sm:text-[0.62rem] sm:tracking-[0.12em] lg:w-[20%] lg:py-4 lg:text-xs">Area</th>
-            <th className="w-[32%] bg-muted px-2 py-2.5 text-[0.56rem] font-semibold uppercase tracking-[0.08em] text-primary dark:bg-surface dark:text-accent sm:px-4 sm:py-3 sm:text-[0.62rem] sm:tracking-[0.12em] lg:w-[40%] lg:py-4 lg:text-xs">Swell</th>
-            <th className="w-[38%] bg-wind-medium-wash px-2 py-2.5 text-[0.56rem] font-semibold uppercase tracking-[0.08em] text-wind-medium dark:bg-wind-medium-wash dark:text-wind-medium sm:px-4 sm:py-3 sm:text-[0.62rem] sm:tracking-[0.12em] lg:w-[40%] lg:py-4 lg:text-xs">Wind / gust</th>
+            <th className="w-[32%] px-2 py-2.5 text-[0.56rem] font-semibold uppercase tracking-[0.08em] text-primary dark:text-accent sm:px-4 sm:py-3 sm:text-[0.62rem] sm:tracking-[0.12em] lg:w-[40%] lg:py-4 lg:text-xs">Swell</th>
+            <th className="w-[38%] px-2 py-2.5 text-[0.56rem] font-semibold uppercase tracking-[0.08em] text-wind-medium dark:text-wind-medium sm:px-4 sm:py-3 sm:text-[0.62rem] sm:tracking-[0.12em] lg:w-[40%] lg:py-4 lg:text-xs">Wind / gust</th>
           </tr>
         </thead>
         <tbody>
@@ -1434,15 +1434,15 @@ function OffshoreWatersTable({
             const windTone = getForecastPowerClasses(getWindToneFromText(wind.speed, wind.gust));
             return (
               <tr key={buoy.id} className="border-b border-primary/10 last:border-b-0 dark:border-surface/10">
-                <th className="bg-surface px-2 py-3 align-middle dark:bg-card sm:px-4 sm:py-3.5 lg:py-5">
+                <th className="px-2 py-3 align-middle sm:px-4 sm:py-3.5 lg:py-5">
                   <p className="text-lg font-bold uppercase leading-none tracking-[0.06em] text-muted-foreground dark:text-muted-foreground sm:text-xl lg:text-2xl">{getOffshoreDisplayName(buoy.id)}</p>
                 </th>
-                <td className="bg-muted px-2 py-3 align-middle dark:bg-card sm:px-4 sm:py-3.5 lg:py-5">
+                <td className="px-2 py-3 align-middle sm:px-4 sm:py-3.5 lg:py-5">
                   <OffshoreObservationTimeLink source={swell?.source ?? buoy.swell.source} />
                   <p className="weather-data text-xl leading-none text-primary dark:text-accent sm:text-2xl lg:text-4xl">{swell?.value ?? "—"}</p>
                   <p className="mt-1 text-[0.62rem] font-semibold leading-tight text-muted-foreground dark:text-muted-foreground sm:mt-1.5 sm:text-xs lg:mt-2 lg:text-base">{swell?.detail ?? "No swell data"}</p>
                 </td>
-                <td className={`${windTone.background} px-2 py-3 align-middle sm:px-4 sm:py-3.5 lg:py-5`}>
+                <td className="px-2 py-3 align-middle sm:px-4 sm:py-3.5 lg:py-5">
                   <OffshoreObservationTimeLink source={buoy.wind.source} />
                   <p className={`weather-data whitespace-nowrap text-xl leading-none ${windTone.speedText} sm:text-2xl lg:text-4xl`}>
                     {wind.speed}
