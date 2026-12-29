@@ -2,6 +2,8 @@
 
 import { useState, useSyncExternalStore } from "react";
 
+import { NOTIFICATION_COPY } from "@/lib/push/notification-copy";
+
 const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
 
 function subscribe() {
@@ -31,7 +33,7 @@ export function EnableNotificationsButton() {
     try {
       const permission = await Notification.requestPermission();
       if (permission !== "granted") {
-        setStatus("Permiso denegado");
+        setStatus(NOTIFICATION_COPY.denied);
         return;
       }
       const registration = await navigator.serviceWorker.register("/sw.js");
@@ -44,9 +46,9 @@ export function EnableNotificationsButton() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify(subscription),
       });
-      setStatus(response.ok ? "Listo" : "No se pudo activar");
+      setStatus(response.ok ? NOTIFICATION_COPY.enabled : NOTIFICATION_COPY.failed);
     } catch {
-      setStatus("No se pudo activar");
+      setStatus(NOTIFICATION_COPY.failed);
     } finally {
       setPending(false);
     }
@@ -58,11 +60,12 @@ export function EnableNotificationsButton() {
         type="button"
         onClick={() => void activate()}
         disabled={pending}
+        aria-label={pending ? NOTIFICATION_COPY.pending : NOTIFICATION_COPY.enable}
         className="text-[#0d5968] underline-offset-4 transition-transform duration-150 hover:underline active:scale-[0.97] disabled:opacity-60 dark:text-[#9debf9]"
       >
-        Activar notificaciones
+        {pending ? NOTIFICATION_COPY.pending : NOTIFICATION_COPY.enable}
       </button>
-      {status ? <span className="font-medium text-[#5f7078] dark:text-[#b7cbd3]">{status}</span> : null}
+      {status ? <span className="font-medium text-[#5f7078] dark:text-[#b7cbd3]" role="status">{status}</span> : null}
     </span>
   );
 }
