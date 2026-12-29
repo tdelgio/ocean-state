@@ -679,8 +679,8 @@ function ForecastOutlook({ periods, zoneLabel }: { periods: MarineForecastDay[];
             const bar = slot.windKt !== null && maxWind > 0 ? Math.max(18, Math.round((slot.windKt / maxWind) * 100)) : 0;
             return (
               <div key={`${slot.key}-wind`} className="flex flex-col items-center px-1 pb-3 pt-2">
-                <div className="flex h-11 w-7 items-end justify-center">
-                  {bar > 0 ? <span className="w-full rounded-t-md bg-gradient-to-b from-primary/65 to-primary/10" style={{ height: `${bar}%` }} /> : null}
+                <div className="flex h-11 w-4 items-end justify-center">
+                  {bar > 0 ? <span className="w-full rounded-t-[2px] bg-gradient-to-b from-primary/65 to-primary/10" style={{ height: `${bar}%` }} /> : null}
                 </div>
                 <p className="weather-data mt-2 text-center text-[0.95rem] leading-tight text-foreground">
                   {slot.windSpeed}
@@ -699,25 +699,27 @@ function ForecastOutlook({ periods, zoneLabel }: { periods: MarineForecastDay[];
           })}
 
           <div className="relative col-span-full" style={{ gridColumn: "1 / -1" }}>
-            <div className="pointer-events-none absolute inset-0">
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 top-[3.15rem]">
               <SwellSilhouette heights={slots.map((slot) => slot.groundSwell?.heightFt ?? null)} />
             </div>
             <div className="forecast-outlook relative grid" style={{ ["--outlook-cols" as string]: String(slots.length) }}>
               <OutlookRowLabel label="Swell" />
               {slots.map((slot) => (
-                <div key={`${slot.key}-swell`} className="relative z-10 flex min-w-0 flex-col items-center px-1 pb-3 pt-2">
+                <div key={`${slot.key}-swell`} className="relative z-10 flex min-w-0 flex-col items-center px-1.5 pb-3 pt-2">
                   {slot.groundSwell ? (
                     <>
-                      <p className="weather-data text-[1.7rem] leading-none text-primary">
+                      <p className="weather-data text-[1.7rem] leading-none text-foreground">
                         {slot.groundSwell.heightFt}
                         <span className="ml-0.5 text-sm">ft</span>
                       </p>
-                      <div className="mt-8 flex items-center gap-1 text-xs text-muted-foreground">
-                        {isKnownCardinalDirection(slot.groundSwell.direction) ? (
-                          <SwellArrow degrees={cardinalToDegrees(slot.groundSwell.direction)} size={13} thin className="text-muted-foreground" />
-                        ) : null}
-                        <span>{slot.groundSwell.direction}</span>
-                        <span aria-hidden>·</span>
+                      <div className="mt-4 flex flex-col items-center gap-0.5 text-xs text-muted-foreground md:mt-3 md:flex-row md:gap-1">
+                        <span className="inline-flex items-center gap-1">
+                          {isKnownCardinalDirection(slot.groundSwell.direction) ? (
+                            <SwellArrow degrees={cardinalToDegrees(slot.groundSwell.direction)} size={13} thin className="text-muted-foreground" />
+                          ) : null}
+                          <span>{slot.groundSwell.direction}</span>
+                        </span>
+                        <span className="hidden md:inline" aria-hidden>·</span>
                         <span>{slot.groundSwell.period}</span>
                       </div>
                       {slot.groundSwell.trend ? <p className="mt-1 text-[0.68rem] font-semibold text-foreground">{slot.groundSwell.trend}</p> : <span className="mt-1 h-[1.05rem]" />}
@@ -762,7 +764,7 @@ function SwellSilhouette({ heights }: { heights: Array<number | null> }) {
   const max = Math.max(...usable.map((item) => item.height), 1);
   const points = heights.map((value, index) => {
     const x = ((index + 0.5) / heights.length) * width;
-    const y = value === null ? height : 18 + (1 - value / max) * 52;
+    const y = value === null ? height : 16 + (1 - value / max) * 42;
     return { x, y };
   });
   const line = points.map((point, index) => {
@@ -1694,7 +1696,9 @@ function OffshoreWatersTable({
                   <OffshoreObservationTimeLink source={rowSource} />
                 </th>
                 <td className="px-1 py-3 align-middle">
-                  <p className="text-[0.62rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{swell?.label ?? "Waves"}</p>
+                  {swell?.label === "Total seas" ? (
+                    <p className="text-[0.62rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground">Total seas</p>
+                  ) : null}
                   <p className={`weather-data text-[1.85rem] leading-none ${getWaveHeightClass(swell?.value)}`}>{swell?.value ?? "—"}</p>
                   {swellDisplay?.direction ? (
                     <div className="mt-1.5 flex items-center justify-center gap-1 text-sm leading-5 text-foreground">
@@ -1713,13 +1717,6 @@ function OffshoreWatersTable({
                       "No period data"
                     )}
                   </p>
-                  {buoy.groundswell.heightFt !== null && buoy.bumpEnergy.heightFt !== null ? (
-                    <p className="mt-1 text-[0.68rem] leading-4 text-muted-foreground">
-                      Wind swell {formatSeaEnergy(buoy.bumpEnergy).height}
-                      {buoy.bumpEnergy.directionCardinal ? ` · ${buoy.bumpEnergy.directionCardinal}` : ""}
-                      {buoy.bumpEnergy.periodSec !== null ? ` · ${buoy.bumpEnergy.periodSec}s` : ""}
-                    </p>
-                  ) : null}
                 </td>
                 <td className="px-1 py-3 align-middle">
                   <p className={`weather-data text-[1.85rem] leading-none ${windTone.speedText}`}>{wind.speed}</p>
@@ -2139,12 +2136,9 @@ function ConditionBoard({
 
   return (
     <article>
-      <header className="flex items-baseline justify-between gap-3 px-1">
-        <h2 className="text-[1.15rem] font-semibold leading-6 text-foreground">{title}</h2>
-        <p className="text-[0.68rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{side}</p>
-      </header>
+      <h2 className="sr-only">{title}, {side}</h2>
 
-      <div className="mt-3 space-y-3 md:hidden">
+      <div className="space-y-3 md:hidden">
         <div className="ocean-panel rounded-[1.35rem] border p-4">
           <ConditionCardHead label="Wind" source={windSource} />
           <div className="mt-3 flex items-center gap-2">
@@ -2236,7 +2230,10 @@ function ConditionSummaryRow({ item }: { item: ConditionSummaryItem }) {
   return (
     <div>
       <div className="flex items-start justify-between gap-2">
-        <p className="text-sm font-semibold text-muted-foreground">{item.label}</p>
+        <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
+          <ConditionLabelIcon label={item.label} />
+          {item.label}
+        </p>
         <QuietSourceMarker source={item.source} />
       </div>
       <div className="mt-1 flex flex-wrap items-center gap-2">
@@ -2256,10 +2253,21 @@ function ConditionSummaryRow({ item }: { item: ConditionSummaryItem }) {
 function ConditionCardHead({ label, source }: { label: string; source?: SourceLike }) {
   return (
     <div className="flex items-start justify-between gap-2">
-      <p className="text-sm font-semibold text-muted-foreground">{label}</p>
+      <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
+        <ConditionLabelIcon label={label} />
+        {label}
+      </p>
       <QuietSourceMarker source={source} />
     </div>
   );
+}
+
+function ConditionLabelIcon({ label }: { label: string }) {
+  const className = "size-3.5 shrink-0";
+  if (label === "Wind") return <Navigation className={className} aria-hidden />;
+  if (label === "Rain") return <CloudRain className={className} aria-hidden />;
+  if (label === "Current") return <Compass className={className} aria-hidden />;
+  return <Waves className={className} aria-hidden />;
 }
 
 function QuietSourceMarker({ source }: { source?: SourceLike }) {

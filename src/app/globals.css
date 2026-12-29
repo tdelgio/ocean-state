@@ -678,7 +678,7 @@
 }
 
 .forecast-outlook {
-  grid-template-columns: 3.1rem repeat(var(--outlook-cols), 5.05rem);
+  grid-template-columns: 3.1rem repeat(var(--outlook-cols), 5.35rem);
 }
 
 @media (min-width: 768px) {
