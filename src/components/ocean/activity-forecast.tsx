@@ -464,7 +464,7 @@ function ShoresMode({
     shoreOcean.bumpEnergy.heightFt !== null
       ? {
           icon: Waves,
-          label: "Wind Bumps",
+          label: "Wind swell",
           tone: "swell",
           primary: bumpEnergy.height,
           secondary: `${bumpEnergy.period} · ${bumpEnergy.direction} · short-period wind swell`,
@@ -649,6 +649,7 @@ type ForecastMatrixSlot = {
   swellHeight: string;
   period: string;
   waveDirection: string;
+  waves: Array<{ height: string; period: string; direction: string }>;
   rain: string;
   tone: WindTone;
 };
@@ -713,31 +714,40 @@ function ForecastMatrix({ slots }: { slots: ForecastMatrixSlot[] }) {
 
         <ForecastMatrixRow label="Swell" columns={columns} icon={Waves}>
           {slots.map((slot) => {
-            const hasWaveDirection = isKnownCardinalDirection(slot.waveDirection);
-            const meta = [
-              slot.waveDirection !== "-" ? slot.waveDirection : "",
-              slot.period !== "-" ? slot.period : "",
-            ].filter(Boolean).join(" · ");
+            const waves = slot.waves.length ? slot.waves : slot.swellHeight !== "-" || slot.period !== "-" || slot.waveDirection !== "-"
+              ? [{ height: slot.swellHeight, period: slot.period, direction: slot.waveDirection }]
+              : [];
             return (
               <div key={`${slot.key}-swell`} className={`${cellBase} ${slot.isDayStart ? "border-l border-border dark:border-surface/18" : "border-l border-border/70 dark:border-surface/6"}`}>
-                {slot.swellHeight !== "-" || slot.period !== "-" || slot.waveDirection !== "-" ? (
-                  <div className="flex flex-col items-center justify-center">
-                    {slot.swellHeight !== "-" ? (
-                      <p className={`weather-data text-xl leading-none ${getWaveHeightClass(slot.swellHeight)}`}>
-                        {slot.swellHeight}
-                        <span className="text-sm"> ft</span>
-                      </p>
-                    ) : null}
-                    {meta || hasWaveDirection ? (
-                      <div className="mt-1 flex items-center justify-center gap-1 text-muted-foreground dark:text-muted-foreground">
-                        {hasWaveDirection ? (
-                          <SwellArrow degrees={cardinalToDegrees(slot.waveDirection)} size={13} thin className="text-muted-foreground dark:text-muted-foreground" />
-                        ) : null}
-                        {meta ? (
-                          <span className="weather-data text-[0.68rem] leading-none">{meta}</span>
-                        ) : null}
-                      </div>
-                    ) : null}
+                {waves.length ? (
+                  <div className="flex flex-col items-center justify-center gap-2">
+                    {waves.map((wave, index) => {
+                      const hasWaveDirection = isKnownCardinalDirection(wave.direction);
+                      const meta = [
+                        wave.direction !== "-" ? wave.direction : "",
+                        wave.period !== "-" ? wave.period : "",
+                      ].filter(Boolean).join(" · ");
+                      return (
+                        <div key={`${slot.key}-wave-${index}`} className="flex flex-col items-center justify-center">
+                          {wave.height !== "-" ? (
+                            <p className={`weather-data text-xl leading-none ${getWaveHeightClass(wave.height)}`}>
+                              {wave.height}
+                              <span className="text-sm"> ft</span>
+                            </p>
+                          ) : null}
+                          {meta || hasWaveDirection ? (
+                            <div className="mt-1 flex items-center justify-center gap-1 text-muted-foreground dark:text-muted-foreground">
+                              {hasWaveDirection ? (
+                                <SwellArrow degrees={cardinalToDegrees(wave.direction)} size={13} thin className="text-muted-foreground dark:text-muted-foreground" />
+                              ) : null}
+                              {meta ? (
+                                <span className="weather-data text-[0.68rem] leading-none">{meta}</span>
+                              ) : null}
+                            </div>
+                          ) : null}
+                        </div>
+                      );
+                    })}
                   </div>
                 ) : (
                   <span className="weather-data text-xs text-muted-foreground dark:text-muted-foreground">—</span>
@@ -830,7 +840,8 @@ function buildForecastMatrixSlots(
 
   return days.slice(0, 4).map((day, index) => {
     const wind = parseWind(day.wind);
-    const energy = getForecastEnergyForRows(day.groundswell, null, day.bumpEnergy);
+    const waves = forecastWaveCells(day.waveComponents, day.groundswell, day.bumpEnergy);
+    const energy = waves[0] ?? null;
     return {
       key: day.day,
       day: index === 0 ? `TODAY ${getForecastDateLabel(day.day, index)}` : getForecastCardLabel(day.day, index),
@@ -843,6 +854,7 @@ function buildForecastMatrixSlots(
       swellHeight: energy?.height ?? "-",
       period: energy?.period ?? "-",
       waveDirection: energy?.direction ?? "-",
+      waves,
       rain: day.rain,
       tone: getWindToneFromText(wind.speed, wind.gust),
     };
@@ -883,11 +895,12 @@ function buildMarineForecastPeriodSlots(
 
     const windSpeed = formatMarineWindSpeed(period.wind, period.summary);
     const windDirection = period.wind.directionCardinal ?? "-";
-    const energy = getForecastEnergyForRows(
+    const waves = forecastWaveCells(
+      period.waveComponents,
       formatMarineForecastEnergy(period.groundswell),
-      null,
       formatMarineForecastEnergy(period.bumpEnergy),
     );
+    const energy = waves[0] ?? null;
     return {
       key: `${period.dayLabel}-${index}`,
       day: formatMatrixDayLabel(date),
@@ -900,6 +913,7 @@ function buildMarineForecastPeriodSlots(
       swellHeight: energy?.height ?? "-",
       period: energy?.period ?? "-",
       waveDirection: energy?.direction ?? "-",
+      waves,
       rain: formatMarineRainCell(period.rainSummary),
       tone: getWindToneFromText(
         `${windSpeed} kt`,
@@ -958,6 +972,24 @@ function getForecastEnergyForRows(
   };
 }
 
+function forecastWaveCells(
+  components: MarineForecastDay["waveComponents"],
+  groundswell: ReturnType<typeof formatMarineForecastEnergy>,
+  windSwell: ReturnType<typeof formatMarineForecastEnergy>,
+) {
+  if (components?.length) {
+    return components.map((component) => ({
+      height: `${component.heightFt}`,
+      period: `${component.periodSec}s`,
+      direction: component.directionCardinal ?? "-",
+    }));
+  }
+  return [groundswell, windSwell].flatMap((energy) => {
+    const cell = getForecastEnergyForRows(energy, null, energy);
+    return cell ? [cell] : [];
+  });
+}
+
 function buildForecastDaypartSlots(
   windows: ForecastWindow[],
   days: ReturnType<typeof buildFiveDayForecast>,
@@ -978,7 +1010,8 @@ function buildForecastDaypartSlots(
     const dayKey = formatHawaiiDateKey(date);
     const dayWindows = grouped.get(dayKey) ?? [];
     const sorted = [...dayWindows].sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime());
-    const energy = getMatrixSlotEnergy(day, days, null, dayIndex);
+    const waves = forecastWaveCells(day.waveComponents, day.groundswell, day.bumpEnergy);
+    const energy = waves[0] ?? null;
     const parsedWind = parseWind(day.wind);
     const fallbackWindSpeed = stripKt(parsedWind.speed);
     const fallbackGust = parsedWind.gust === "-" ? "-" : stripKt(parsedWind.gust);
@@ -1011,6 +1044,7 @@ function buildForecastDaypartSlots(
           swellHeight: energy?.height ?? "-",
           period: energy?.period ?? "-",
           waveDirection: energy?.direction ?? "-",
+          waves,
           rain: formatLocalRainCell(candidate.shortForecast),
           tone: getWindToneFromText(`${windSpeed} kt`, gust !== "-" ? `${gust} kt` : undefined),
         }];
@@ -1029,6 +1063,7 @@ function buildForecastDaypartSlots(
       swellHeight: energy?.height ?? "-",
       period: energy?.period ?? "-",
       waveDirection: energy?.direction ?? "-",
+      waves,
       rain: day.rain,
       tone: getWindToneFromText(parsedWind.speed, parsedWind.gust),
     })).map((slot, index) => ({ ...slot, isDayStart: index === 0 }));
@@ -1061,25 +1096,6 @@ function ForecastZoneSourceChip({ source, label }: { source: SourceLike | null; 
   ) : (
     <span className={className}>{label}</span>
   );
-}
-
-function getMatrixSlotEnergy(
-  day: ReturnType<typeof buildFiveDayForecast>[number] | undefined,
-  days: ReturnType<typeof buildFiveDayForecast>,
-  observedGroundswell: ReturnType<typeof formatSeaEnergy> | null,
-  fallbackIndex: number,
-) {
-  if (day) {
-    const energy = getForecastEnergyForRows(day.groundswell, observedGroundswell, day.bumpEnergy);
-    if (energy) return energy;
-  }
-  const fallbackDay = days
-    .slice(Math.max(0, fallbackIndex - 1))
-    .find((candidate) => candidate.groundswell.height !== "No data" || candidate.bumpEnergy.height !== "No data")
-    ?? days.find((candidate) => candidate.groundswell.height !== "No data" || candidate.bumpEnergy.height !== "No data");
-  return fallbackDay
-    ? getForecastEnergyForRows(fallbackDay.groundswell, observedGroundswell, fallbackDay.bumpEnergy)
-    : null;
 }
 
 function formatMatrixDayLabel(date: Date) {
@@ -1369,7 +1385,7 @@ function ChannelWindsSection({
         wind={wind}
         source={forecast.wind.source}
         seas={forecast.seas}
-        bumpEnergy={forecast.bumpEnergy}
+        waveComponents={forecast.waveComponents ?? []}
         rainSummary={forecast.rainSummary}
         current={current}
       />
@@ -1412,7 +1428,7 @@ function OffshoreWatersTable({
         <thead>
           <tr className="border-b border-border">
             <th className="px-1 pb-2.5 text-[0.68rem] font-semibold uppercase tracking-[0.07em] text-muted-foreground">Area</th>
-            <th className="px-1 pb-2.5 text-[0.68rem] font-semibold uppercase tracking-[0.07em] text-primary">Swell</th>
+            <th className="px-1 pb-2.5 text-[0.68rem] font-semibold uppercase tracking-[0.07em] text-primary">Waves</th>
             <th className="px-1 pb-2.5 text-[0.68rem] font-semibold uppercase tracking-[0.07em] text-muted-foreground">Wind</th>
           </tr>
         </thead>
@@ -1431,6 +1447,7 @@ function OffshoreWatersTable({
                   <OffshoreObservationTimeLink source={rowSource} />
                 </th>
                 <td className="px-1 py-3 align-middle">
+                  <p className="text-[0.62rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{swell?.label ?? "Waves"}</p>
                   <p className={`weather-data text-[1.85rem] leading-none ${getWaveHeightClass(swell?.value)}`}>{swell?.value ?? "—"}</p>
                   {swellDisplay?.direction ? (
                     <div className="mt-1.5 flex items-center justify-center gap-1 text-sm leading-5 text-foreground">
@@ -1449,6 +1466,13 @@ function OffshoreWatersTable({
                       "No period data"
                     )}
                   </p>
+                  {buoy.groundswell.heightFt !== null && buoy.bumpEnergy.heightFt !== null ? (
+                    <p className="mt-1 text-[0.68rem] leading-4 text-muted-foreground">
+                      Wind swell {formatSeaEnergy(buoy.bumpEnergy).height}
+                      {buoy.bumpEnergy.directionCardinal ? ` · ${buoy.bumpEnergy.directionCardinal}` : ""}
+                      {buoy.bumpEnergy.periodSec !== null ? ` · ${buoy.bumpEnergy.periodSec}s` : ""}
+                    </p>
+                  ) : null}
                 </td>
                 <td className="px-1 py-3 align-middle">
                   <p className={`weather-data text-[1.85rem] leading-none ${windTone.speedText}`}>{wind.speed}</p>
@@ -1566,11 +1590,6 @@ function getTodayMarineForecast(days: MarineForecastDay[]) {
   }) ?? days[0] ?? null;
 }
 
-function isInactiveSource(source: SourceLike) {
-  const ageMinutes = getSourceAgeMinutes(source);
-  return source.status !== "live" || (ageMinutes !== null && ageMinutes > 60 * 24 * 3);
-}
-
 function getOffshoreDisplayName(id: OceanConditionSnapshot["offshoreObservations"][keyof OceanConditionSnapshot["offshoreObservations"]]["id"]) {
   const names = {
     "open-ocean-nw": "NW",
@@ -1588,7 +1607,7 @@ function ChannelWindCard({
   wind,
   source,
   seas,
-  bumpEnergy,
+  waveComponents,
   rainSummary,
   current,
 }: {
@@ -1597,13 +1616,12 @@ function ChannelWindCard({
   wind: WindDisplay;
   source: SourceLike;
   seas: string | null;
-  bumpEnergy: MarineForecastDay["bumpEnergy"];
+  waveComponents: Array<MarineForecastDay["bumpEnergy"] & { heightFt: number; periodSec: number }>;
   rainSummary: string | null;
   current: OceanConditionSnapshot["current"];
 }) {
   const tone = getWindToneFromText(wind.speed, wind.gust);
   const classes = getWindToneClasses(tone);
-  const formattedBumpEnergy = formatMarineForecastEnergy(bumpEnergy);
   return (
     <article className="ocean-card rounded-2xl border p-4">
       <div className="flex flex-col items-start gap-2 sm:flex-row sm:justify-between sm:gap-3">
@@ -1632,7 +1650,7 @@ function ChannelWindCard({
         </div>
       </div>
       <div className="mt-3 grid gap-2 sm:grid-cols-3">
-        <ChannelOceanMetric seas={seas} bumpEnergy={formattedBumpEnergy} />
+        <ChannelOceanMetric seas={seas} components={waveComponents} />
         <ChannelCurrentMetric current={current} />
         <ChannelQuickMetric icon={CloudRain} label="Showers" value={formatChannelRainValue(rainSummary)} detail="NOAA channel forecast" />
       </div>
@@ -1642,26 +1660,38 @@ function ChannelWindCard({
 
 function ChannelOceanMetric({
   seas,
-  bumpEnergy,
+  components,
 }: {
   seas: string | null;
-  bumpEnergy: ReturnType<typeof formatMarineForecastEnergy>;
+  components: Array<MarineForecastDay["bumpEnergy"] & { heightFt: number; periodSec: number }>;
 }) {
-  const hasBumpDetail = bumpEnergy.height !== "No data";
-  const value = hasBumpDetail
-    ? bumpEnergy.height
-    : seas?.replace(/\bfeet?\b/gi, "ft") ?? "Forecast unavailable";
-  const detail = hasBumpDetail ? bumpEnergy.meta : seas ? "NOAA combined seas forecast" : "NOAA channel forecast unavailable";
+  const seasLabel = seas?.replace(/\bfeet?\b/gi, "ft") ?? null;
   return (
     <div className="ocean-panel border px-3 py-3">
       <p className="inline-flex items-center gap-1.5 text-[0.64rem] font-semibold uppercase tracking-[0.1em] text-muted-foreground dark:text-muted-foreground">
         <Waves className="size-3.5 shrink-0" />
         Ocean
       </p>
-      <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-primary dark:text-foreground">
-        <span className={`weather-data text-3xl leading-none ${getWaveHeightClass(value)}`}>{value}</span>
-      </div>
-      <p className="mt-1 text-xs font-semibold leading-4 text-muted-foreground dark:text-muted-foreground">{detail}</p>
+      {seasLabel ? (
+        <div className="mt-2">
+          <p className="text-[0.62rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground">Total seas</p>
+          <p className={`weather-data text-2xl leading-none ${getWaveHeightClass(seasLabel)}`}>{seasLabel}</p>
+        </div>
+      ) : null}
+      {components.map((component, index) => (
+        <div key={`${component.directionCardinal ?? "wave"}-${component.periodSec}-${index}`} className="mt-2">
+          <p className="text-[0.62rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+            {component.periodSec >= 10 ? "Ground swell" : "Wind swell"}
+          </p>
+          <p className={`weather-data text-2xl leading-none ${getWaveHeightClass(`${component.heightFt} ft`)}`}>{component.heightFt} ft</p>
+          <p className="mt-1 text-xs font-semibold leading-4 text-muted-foreground">
+            {component.periodSec}s{component.directionCardinal ? ` · ${component.directionCardinal}` : ""}
+          </p>
+        </div>
+      ))}
+      {!seasLabel && !components.length ? (
+        <p className="mt-2 text-sm font-semibold text-muted-foreground">Forecast unavailable</p>
+      ) : null}
     </div>
   );
 }
@@ -1761,25 +1791,28 @@ function formatChannelRainSummary(summary: string | null) {
 }
 
 function HarborWaveMetric({
-  value,
-  detail,
+  waves,
   source,
 }: {
-  value: string;
-  detail: string;
+  waves: Array<{ label: string; value: string; detail: string }>;
   source?: SourceLike;
 }) {
   return (
     <div className="ocean-panel border px-3 py-3">
       <p className="inline-flex items-center gap-1.5 text-[0.64rem] font-semibold uppercase tracking-[0.1em] text-muted-foreground dark:text-muted-foreground">
         <Waves className="size-3.5 shrink-0" />
-        Entry swell
+        Waves
       </p>
       {source ? <div className="mt-2"><SourceFreshnessBadge source={source} compact /></div> : null}
-      <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-        <span className={`weather-data text-3xl leading-none ${getWaveHeightClass(value)}`}>{value}</span>
-      </div>
-      <p className="mt-1 text-xs font-semibold leading-4 text-muted-foreground dark:text-muted-foreground">{detail}</p>
+      {waves.length ? waves.map((wave) => (
+        <div key={`${wave.label}-${wave.value}-${wave.detail}`} className="mt-2">
+          <p className="text-[0.62rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{wave.label}</p>
+          <p className={`weather-data text-2xl leading-none ${getWaveHeightClass(wave.value)}`}>{wave.value}</p>
+          <p className="mt-1 text-xs font-semibold leading-4 text-muted-foreground dark:text-muted-foreground">{wave.detail}</p>
+        </div>
+      )) : (
+        <p className="mt-2 text-sm font-semibold text-muted-foreground">No published wave data right now</p>
+      )}
     </div>
   );
 }
@@ -1864,7 +1897,7 @@ function HarborWindCard({
   const harborShore = getHarborShore(harbor);
   const tide = snapshot.shoreTides[harborShore];
   const forecastWindows = snapshot.shoreForecastWindows[harborShore];
-  const entrySwell = getHarborEntrySwell(snapshot, harborShore);
+  const harborWaves = getHarborWaves(snapshot, harborShore);
   return (
     <article className="ocean-card rounded-2xl border p-4">
       <div className="flex flex-col items-start gap-2 sm:flex-row sm:justify-between sm:gap-3">
@@ -1887,7 +1920,7 @@ function HarborWindCard({
         </div>
       </div>
       <div className="mt-3 grid gap-2 sm:grid-cols-3">
-        <HarborWaveMetric value={entrySwell.value} detail={entrySwell.detail} source={entrySwell.source} />
+        <HarborWaveMetric waves={harborWaves.waves} source={harborWaves.source} />
         <ChannelQuickMetric icon={Waves} label="Tide" value={formatTideTrend(tide.trend)} detail={formatNextTide(tide)} />
         <ChannelQuickMetric icon={CloudRain} label="Rain / Visibility" value={formatRain(forecastWindows)} detail={getRainImpact(forecastWindows)} />
       </div>
@@ -1896,31 +1929,60 @@ function HarborWindCard({
   );
 }
 
-function getHarborEntrySwell(snapshot: OceanConditionSnapshot, shore: Shore) {
+function getHarborWaves(snapshot: OceanConditionSnapshot, shore: Shore) {
   const shoreOcean = getShoreOcean(snapshot, shore);
-  if (!isInactiveSource(shoreOcean.swell.source) && shoreOcean.bumpEnergy.heightFt !== null) {
-    const bumpEnergy = formatSeaEnergy(shoreOcean.bumpEnergy);
+  const liveWaves = [
+    shoreOcean.groundswell.heightFt !== null && !isObservationSourceInactive(shoreOcean.groundswell.source)
+      ? {
+          label: "Ground swell",
+          value: formatSeaEnergy(shoreOcean.groundswell).height,
+          detail: `${formatSeaEnergy(shoreOcean.groundswell).period} · ${formatSeaEnergy(shoreOcean.groundswell).direction}`,
+        }
+      : null,
+    shoreOcean.bumpEnergy.heightFt !== null && !isObservationSourceInactive(shoreOcean.bumpEnergy.source)
+      ? {
+          label: "Wind swell",
+          value: formatSeaEnergy(shoreOcean.bumpEnergy).height,
+          detail: `${formatSeaEnergy(shoreOcean.bumpEnergy).period} · ${formatSeaEnergy(shoreOcean.bumpEnergy).direction}`,
+        }
+      : null,
+  ].filter((wave): wave is { label: string; value: string; detail: string } => wave !== null);
+
+  if (liveWaves.length) {
     return {
-      value: bumpEnergy.height,
-      detail: `${bumpEnergy.period} · ${bumpEnergy.direction}`,
-      source: shoreOcean.bumpEnergy.source,
+      waves: liveWaves,
+      source: shoreOcean.groundswell.heightFt !== null ? shoreOcean.groundswell.source : shoreOcean.bumpEnergy.source,
     };
   }
+
+  if (!isObservationSourceInactive(shoreOcean.swell.source) && shoreOcean.swell.heightFt !== null) {
+    return {
+      waves: [{
+        label: "Total seas",
+        value: formatFeet(shoreOcean.swell.heightFt),
+        detail: `${shoreOcean.swell.dominantPeriodSec !== null ? `${shoreOcean.swell.dominantPeriodSec}s` : "period unavailable"} · ${formatSwellDirection(shoreOcean.swell.directionCardinal, shoreOcean.swell.directionDeg)}`,
+      }],
+      source: shoreOcean.swell.source,
+    };
+  }
+
   const zone = getShoreConfig(shore).zone;
   const forecastToday = getTodayMarineForecast(snapshot.marineForecastDays[zone]);
-  if (forecastToday?.bumpEnergy.heightFt !== null && forecastToday?.bumpEnergy.heightFt !== undefined) {
-    const forecastEnergy = formatMarineForecastEnergy(forecastToday.bumpEnergy);
+  const forecastWaves = (forecastToday?.waveComponents ?? []).map((component) => ({
+    label: component.periodSec >= 10 ? "Ground swell" : "Wind swell",
+    value: `${component.heightFt} ft`,
+    detail: `${component.periodSec}s · ${component.directionCardinal ?? "direction unavailable"} · forecast`,
+  }));
+  if (forecastWaves.length) {
+    return { waves: forecastWaves, source: forecastToday?.source };
+  }
+  if (forecastToday?.seas) {
     return {
-      value: forecastEnergy.height,
-      detail: `${forecastEnergy.meta} · forecast`,
+      waves: [{ label: "Forecast seas", value: forecastToday.seas.replace(/\bfeet?\b/gi, "ft"), detail: "NOAA combined seas forecast" }],
       source: forecastToday.source,
     };
   }
-  return {
-    value: "Entry swell unavailable",
-    detail: "No reliable wave data right now",
-    source: undefined,
-  };
+  return { waves: [], source: undefined };
 }
 
 function getHarborShore(harbor: HarborWindObservation): Shore {
@@ -2965,6 +3027,7 @@ function getMarineForecastEnergy(day: string, marineForecastDays: MarineForecast
   return {
     bumpEnergy: formatMarineForecastEnergy(marineDay?.bumpEnergy),
     groundswell: formatMarineForecastEnergy(marineDay?.groundswell),
+    waveComponents: marineDay?.waveComponents ?? [],
   };
 }
 

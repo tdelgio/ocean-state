@@ -216,6 +216,7 @@ export interface ChannelForecastObservation {
   wind: WindObservation;
   seas: string | null;
   bumpEnergy: MarineForecastEnergy;
+  waveComponents?: Array<MarineForecastEnergy & { heightFt: number; periodSec: number }>;
   rainSummary: string | null;
   forecastDays: MarineForecastDay[];
 }

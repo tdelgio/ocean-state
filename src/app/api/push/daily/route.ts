@@ -7,7 +7,7 @@ import { bearerMatches } from "@/lib/push/auth";
 import { sendToSubscriptions } from "@/lib/push/notify";
 import {
   buildShoreForecastNote,
-  swellForShore,
+  reachableWaveComponents,
   summarizeDaytimeWind,
   type ShoreForecastInput,
   type ShoreId,
@@ -68,12 +68,13 @@ async function gatherShoreForecasts(): Promise<ShoreForecastInput[]> {
   return SHORE_ORDER.map((shore) => {
     const wind = summarizeDaytimeWind(windByShore.get(shore) ?? []);
     const components = shore === "north" || shore === "east" ? waves.PHZ117 : waves.PHZ118;
-    const swell = swellForShore(components, shore);
+    const reachableWaves = reachableWaveComponents(components, shore);
     return {
       shore,
       surfRangeFt: surf[shore],
-      swellCardinal: swell?.directionCardinal ?? null,
-      swellPeriodS: swell?.periodSec ?? null,
+      swellCardinal: reachableWaves[0]?.directionCardinal ?? null,
+      swellPeriodS: reachableWaves[0]?.periodSec ?? null,
+      waves: reachableWaves,
       windCardinal: wind.windCardinal,
       windMinKt: wind.windMinKt,
       windMaxKt: wind.windMaxKt,

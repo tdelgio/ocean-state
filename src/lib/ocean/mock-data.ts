@@ -283,6 +283,7 @@ function createMockChannelForecast(channelId: ChannelForecastObservation["channe
     wind: { ...mockWindObservation, speedKt: null, gustKt: null, directionDeg: null, directionCardinal: null },
     seas: null,
     bumpEnergy: { heightFt: null, periodSec: null, directionCardinal: null },
+    waveComponents: [],
     rainSummary: null,
     forecastDays: [],
   };

@@ -136,20 +136,41 @@ describe("shore forecast formatting", () => {
     expect(note.title).toBe("Maui Forecast");
     expect(note.body).toBe(
       [
-        "North: 5-7 ft NNW · 12s  |  Wind E 20-21 kt",
-        "South: 1-3 ft  |  Wind NE 7-10 kt",
-        "West: 1-3 ft W  |  Wind ENE 14-17 kt",
-        "East: 7-10 ft E · 10s  |  Wind E 12 kt",
+        "North: Surf 5-7 ft  |  Wind E 20-21 kt",
+        "South: Surf 1-3 ft  |  Wind NE 7-10 kt",
+        "West: Surf 1-3 ft  |  Wind ENE 14-17 kt",
+        "East: Surf 7-10 ft  |  Wind E 12 kt",
       ].join("\n"),
     );
     expect(note.body).not.toMatch(/Maliko/i);
+  });
+
+  it("lists every published wave component that can reach the shore", () => {
+    const note = buildShoreForecastNote([
+      {
+        shore: "north",
+        surfRangeFt: "8-10",
+        swellCardinal: "NNW",
+        swellPeriodS: 14,
+        waves: [
+          { directionCardinal: "NNW", heightFt: 8, periodSec: 14 },
+          { directionCardinal: "ESE", heightFt: 6, periodSec: 6 },
+        ],
+        windCardinal: "E",
+        windMinKt: 18,
+        windMaxKt: 22,
+      },
+    ]);
+    expect(note.body.split("\n")[0]).toBe(
+      "North: Surf 8-10 ft · Ground swell 8 ft NNW · 14s · Wind swell 6 ft ESE · 6s  |  Wind E 18-22 kt",
+    );
   });
 
   it("omits the wind clause when a shore has no wind", () => {
     const note = buildShoreForecastNote([
       { shore: "west", surfRangeFt: "1-3", swellCardinal: null, swellPeriodS: null, windCardinal: null, windMinKt: null, windMaxKt: null },
     ]);
-    expect(note.body.split("\n").find((line) => line.startsWith("West"))).toBe("West: 1-3 ft");
+    expect(note.body.split("\n").find((line) => line.startsWith("West"))).toBe("West: Surf 1-3 ft");
   });
 
   it("does not send when every shore is empty", () => {

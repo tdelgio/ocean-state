@@ -262,6 +262,7 @@ export type ShoreForecastInput = {
   surfRangeFt: string | null;
   swellCardinal: string | null;
   swellPeriodS: number | null;
+  waves?: WaveComponent[];
   windCardinal: string | null;
   windMinKt: number | null;
   windMaxKt: number | null;
@@ -314,14 +315,25 @@ function directionDistance(bearingDeg: number, facingDeg: number) {
   return Math.min(delta, 360 - delta);
 }
 
-export function swellForShore(components: WaveComponent[], shore: ShoreId): { directionCardinal: string; periodSec: number | null } | null {
+export function reachableWaveComponents(components: WaveComponent[], shore: ShoreId): WaveComponent[] {
   const facing = SHORE_FACING_DEG[shore];
-  const reachable = components.flatMap((wave) => {
+  return components.flatMap((wave) => {
     if (!wave.directionCardinal) return [];
     const bearing = CARDINAL_DEG[wave.directionCardinal];
     if (bearing === undefined) return [];
     const distance = directionDistance(bearing, facing);
     if (distance > WRAP_LIMIT_DEG) return [];
+    return [wave];
+  });
+}
+
+export function swellForShore(components: WaveComponent[], shore: ShoreId): { directionCardinal: string; periodSec: number | null } | null {
+  const facing = SHORE_FACING_DEG[shore];
+  const reachable = reachableWaveComponents(components, shore).flatMap((wave) => {
+    if (!wave.directionCardinal) return [];
+    const bearing = CARDINAL_DEG[wave.directionCardinal];
+    if (bearing === undefined) return [];
+    const distance = directionDistance(bearing, facing);
     return [{
       directionCardinal: wave.directionCardinal,
       heightFt: wave.heightFt,
@@ -400,9 +412,18 @@ function formatShoreLine(shore: ShoreForecastInput) {
 }
 
 function formatSurf(shore: ShoreForecastInput) {
-  if (!shore.surfRangeFt) return null;
-  const height = shore.swellCardinal ? `${shore.surfRangeFt} ft ${shore.swellCardinal}` : `${shore.surfRangeFt} ft`;
-  return shore.swellPeriodS !== null ? `${height} · ${shore.swellPeriodS}s` : height;
+  const parts: string[] = [];
+  if (shore.surfRangeFt) parts.push(`Surf ${shore.surfRangeFt} ft`);
+  for (const wave of shore.waves ?? []) {
+    if (!wave.directionCardinal) continue;
+    const label = wave.periodSec >= 10 ? "Ground swell" : "Wind swell";
+    parts.push(`${label} ${wave.heightFt} ft ${wave.directionCardinal} · ${wave.periodSec}s`);
+  }
+  if (!parts.length && shore.swellCardinal) {
+    const height = `${shore.swellCardinal}`;
+    return shore.swellPeriodS !== null ? `${height} · ${shore.swellPeriodS}s` : height;
+  }
+  return parts.length ? parts.join(" · ") : null;
 }
 
 function shoreHasData(shore: ShoreForecastInput) {

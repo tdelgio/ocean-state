@@ -174,7 +174,8 @@ function parseChannelForecast(
     observedAt: issuedAt ?? undefined,
   };
   const wind = parseForecastWind(body, source);
-  const bumpEnergy = strongestEnergy(parseWaveComponents(body).filter((wave) => wave.periodSec >= 1 && wave.periodSec <= 9));
+  const waveComponents = parseWaveComponents(body);
+  const bumpEnergy = strongestEnergy(waveComponents.filter((wave) => wave.periodSec >= 1 && wave.periodSec <= 9));
 
   return {
     channelId,
@@ -182,6 +183,7 @@ function parseChannelForecast(
     wind,
     seas: parseSeasSummary(body),
     bumpEnergy,
+    waveComponents,
     rainSummary: parseRainSummary(body),
     forecastDays: parseZone(text, config.zoneId, source),
   };
@@ -349,6 +351,7 @@ function createUnavailableChannelForecast(
     wind: { speedKt: null, gustKt: null, directionDeg: null, directionCardinal: null, source },
     seas: null,
     bumpEnergy: { heightFt: null, periodSec: null, directionCardinal: null },
+    waveComponents: [],
     rainSummary: null,
     forecastDays: [],
   };
