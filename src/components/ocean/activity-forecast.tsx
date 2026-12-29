@@ -1433,38 +1433,64 @@ function OffshoreWatersTable({
   stations: Array<OceanConditionSnapshot["offshoreObservations"][keyof OceanConditionSnapshot["offshoreObservations"]]>;
 }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-primary/12 bg-surface shadow-card dark:border-surface/12 dark:bg-card">
+    <div className="overflow-hidden rounded-[1.5rem] bg-card px-3 pb-1.5 pt-4 shadow-card dark:bg-card">
       <table className="w-full table-fixed border-collapse text-center">
+        <colgroup>
+          <col className="w-1/3" />
+          <col className="w-1/3" />
+          <col className="w-1/3" />
+        </colgroup>
         <thead>
-          <tr className="border-b border-border dark:border-surface/12">
-            <th className="w-[30%] px-2 py-2.5 text-[0.56rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground dark:text-muted-foreground sm:px-4 sm:py-3 sm:text-[0.62rem] sm:tracking-[0.12em] lg:w-[20%] lg:py-4 lg:text-xs">Area</th>
-            <th className="w-[32%] px-2 py-2.5 text-[0.56rem] font-semibold uppercase tracking-[0.08em] text-primary dark:text-accent sm:px-4 sm:py-3 sm:text-[0.62rem] sm:tracking-[0.12em] lg:w-[40%] lg:py-4 lg:text-xs">Swell</th>
-            <th className="w-[38%] px-2 py-2.5 text-[0.56rem] font-semibold uppercase tracking-[0.08em] text-wind-medium dark:text-wind-medium sm:px-4 sm:py-3 sm:text-[0.62rem] sm:tracking-[0.12em] lg:w-[40%] lg:py-4 lg:text-xs">Wind / gust</th>
+          <tr className="border-b border-border">
+            <th className="px-1 pb-2.5 text-[0.68rem] font-semibold uppercase tracking-[0.07em] text-muted-foreground">Area</th>
+            <th className="px-1 pb-2.5 text-[0.68rem] font-semibold uppercase tracking-[0.07em] text-primary">Swell</th>
+            <th className="px-1 pb-2.5 text-[0.68rem] font-semibold uppercase tracking-[0.07em] text-muted-foreground">Wind</th>
           </tr>
         </thead>
         <tbody>
           {stations.map((buoy) => {
             const swell = getOffshoreSwellMetric(buoy, null, false);
+            const swellDisplay = getOffshoreSwellDisplay(buoy, swell);
             const wind = windObservationToDisplay(buoy.wind);
             const windTone = getForecastPowerClasses(getWindToneFromText(wind.speed, wind.gust));
+            const windDegrees = buoy.wind.directionDeg ?? (wind.direction !== "-" ? cardinalToDegrees(wind.direction) : null);
+            const rowSource = getOlderOffshoreSource(swell?.source ?? buoy.swell.source, buoy.wind.source);
             return (
-              <tr key={buoy.id} className="border-b border-primary/10 last:border-b-0 dark:border-surface/10">
-                <th className="px-2 py-3 align-middle sm:px-4 sm:py-3.5 lg:py-5">
-                  <p className="text-lg font-bold uppercase leading-none tracking-[0.06em] text-muted-foreground dark:text-muted-foreground sm:text-xl lg:text-2xl">{getOffshoreDisplayName(buoy.id)}</p>
+              <tr key={buoy.id} className="border-b border-border/70 last:border-b-0">
+                <th className="px-1 py-3 align-middle font-normal">
+                  <span className="weather-data block text-[1.45rem] leading-none text-foreground">{getOffshoreDisplayName(buoy.id)}</span>
+                  <OffshoreObservationTimeLink source={rowSource} />
                 </th>
-                <td className="px-2 py-3 align-middle sm:px-4 sm:py-3.5 lg:py-5">
-                  <OffshoreObservationTimeLink source={swell?.source ?? buoy.swell.source} />
-                  <p className="weather-data text-xl leading-none text-primary dark:text-accent sm:text-2xl lg:text-4xl">{swell?.value ?? "—"}</p>
-                  <p className="mt-1 text-[0.62rem] font-semibold leading-tight text-muted-foreground dark:text-muted-foreground sm:mt-1.5 sm:text-xs lg:mt-2 lg:text-base">{swell?.detail ?? "No swell data"}</p>
-                </td>
-                <td className="px-2 py-3 align-middle sm:px-4 sm:py-3.5 lg:py-5">
-                  <OffshoreObservationTimeLink source={buoy.wind.source} />
-                  <p className={`weather-data whitespace-nowrap text-xl leading-none ${windTone.speedText} sm:text-2xl lg:text-4xl`}>
-                    {wind.speed}
-                    <span className="ml-1 text-sm text-muted-foreground dark:text-muted-foreground sm:text-base lg:text-xl">· {wind.direction}</span>
+                <td className="px-1 py-3 align-middle">
+                  <p className="weather-data text-[1.85rem] leading-none text-primary">{swell?.value ?? "—"}</p>
+                  {swellDisplay?.direction ? (
+                    <div className="mt-1.5 flex items-center justify-center gap-1 text-sm leading-5 text-foreground">
+                      {swellDisplay.degrees !== null ? (
+                        <WindArrow degrees={swellDisplay.degrees} mini className="text-foreground" />
+                      ) : null}
+                      <span className="weather-data">{swellDisplay.direction}</span>
+                    </div>
+                  ) : null}
+                  <p className="mt-0.5 text-sm leading-5 text-muted-foreground">
+                    {swellDisplay?.period !== null && swellDisplay?.period !== undefined ? (
+                      <>
+                        <span className="weather-data text-foreground">{swellDisplay.period}s</span> period
+                      </>
+                    ) : (
+                      "No period data"
+                    )}
                   </p>
-                  <p className="mt-1 text-[0.58rem] font-semibold uppercase leading-none tracking-[0.05em] text-warning dark:text-warning sm:mt-1.5 sm:text-xs lg:mt-2.5 lg:text-base">
-                    Gust <span className="weather-data text-[0.68rem] normal-case tracking-normal text-wind-strong dark:text-wind-strong sm:text-sm lg:text-xl">{wind.gust === "-" ? "—" : wind.gust}</span>
+                </td>
+                <td className="px-1 py-3 align-middle">
+                  <p className={`weather-data text-[1.85rem] leading-none ${windTone.speedText}`}>{wind.speed}</p>
+                  {wind.direction !== "-" ? (
+                    <div className="mt-1.5 flex items-center justify-center gap-1 text-sm leading-5 text-foreground">
+                      {windDegrees !== null ? <WindArrow degrees={windDegrees} mini className="text-foreground" /> : null}
+                      <span className="weather-data">{wind.direction}</span>
+                    </div>
+                  ) : null}
+                  <p className="mt-0.5 text-sm leading-5 text-muted-foreground">
+                    Gust {wind.gust === "-" ? "—" : wind.gust}
                   </p>
                 </td>
               </tr>
@@ -1476,16 +1502,47 @@ function OffshoreWatersTable({
   );
 }
 
+function getOlderOffshoreSource(swellSource: SourceLike, windSource: SourceLike) {
+  const swellAge = swellSource.freshnessMinutes;
+  const windAge = windSource.freshnessMinutes;
+  if (swellAge === undefined) return windSource;
+  if (windAge === undefined) return swellSource;
+  return swellAge >= windAge ? swellSource : windSource;
+}
+
+function getOffshoreSwellDisplay(
+  buoy: OceanConditionSnapshot["offshoreObservations"][keyof OceanConditionSnapshot["offshoreObservations"]],
+  swell: ReturnType<typeof getOffshoreSwellMetric>,
+) {
+  if (!swell) return null;
+  if (buoy.swell.heightFt !== null) {
+    const mixed = buoy.swell.mixedDirectionCardinals?.join(" / ");
+    return {
+      direction: mixed ? `Mixed ${mixed}` : buoy.swell.directionCardinal,
+      degrees: mixed ? null : buoy.swell.directionDeg,
+      period: buoy.swell.dominantPeriodSec,
+    };
+  }
+  if (buoy.groundswell.heightFt !== null) {
+    return {
+      direction: buoy.groundswell.directionCardinal,
+      degrees: buoy.groundswell.directionDeg,
+      period: buoy.groundswell.periodSec,
+    };
+  }
+  return null;
+}
+
 function OffshoreObservationTimeLink({ source }: { source: SourceLike }) {
   const ageMinutes = source.freshnessMinutes;
   const observedAt = ageMinutes !== undefined ? `${ageMinutes} min ago` : "—";
-  const className = "mx-auto mb-1.5 flex w-fit justify-center text-[0.48rem] font-semibold uppercase tracking-[0.06em] text-primary underline decoration-primary/25 underline-offset-2 transition hover:decoration-current dark:text-accent sm:text-[0.54rem] lg:mb-2 lg:text-xs";
+  const className = "mt-1 block text-[0.66rem] leading-none text-muted-foreground";
   return source.sourceUrl ? (
     <a href={source.sourceUrl} target="_blank" rel="noreferrer" className={className} title={`Open official source: ${getSourceDisplayName(source)}`}>
       {observedAt}
     </a>
   ) : (
-    <span className={`${className} no-underline`}>{observedAt}</span>
+    <span className={className}>{observedAt}</span>
   );
 }
 
