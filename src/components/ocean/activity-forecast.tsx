@@ -1711,7 +1711,7 @@ function OffshoreWatersTable({
                   <p className="mt-0.5 text-sm leading-5 text-muted-foreground">
                     {swellDisplay?.period !== null && swellDisplay?.period !== undefined ? (
                       <>
-                        <span className="weather-data text-foreground">{swellDisplay.period}s</span> period
+                        <span className="weather-data text-foreground">{swellDisplay.period}s</span>
                       </>
                     ) : (
                       "No period data"
