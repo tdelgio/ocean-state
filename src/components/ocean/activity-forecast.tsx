@@ -1322,8 +1322,8 @@ function RunWindCard({ points }: { points: RunWindPoint[] }) {
               </div>
               <div className="min-w-0 text-left">
                   <div className="flex flex-wrap items-baseline justify-start gap-x-2 gap-y-1">
-                    <p className="weather-data whitespace-nowrap text-4xl leading-none text-[#102b3a] dark:text-[#f4fbff]">{hasDirection ? point.wind.direction : "No dir"}</p>
-                    <p className={`weather-data whitespace-nowrap text-2xl leading-none tracking-[0.04em] ${tone.speedText}`}>{point.wind.speed}</p>
+                    <p className="weather-data whitespace-nowrap text-2xl leading-none text-[#102b3a] dark:text-[#f4fbff]">{hasDirection ? point.wind.direction : "No dir"}</p>
+                    <p className={`weather-data whitespace-nowrap text-xl leading-none tracking-[0.04em] ${tone.speedText}`}>{point.wind.speed}</p>
                   </div>
                   {point.wind.gust !== "-" ? <p className="weather-data mt-1.5 whitespace-nowrap text-xs leading-none text-[#687980] dark:text-[#a9bdc5]">gust {point.wind.gust}</p> : null}
               </div>
