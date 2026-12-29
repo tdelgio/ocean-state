@@ -122,7 +122,7 @@ export function ActivityForecastPage({
   const activeShoreOcean = getShoreOcean(snapshot, selectedShore);
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-6">
+    <div className={`mx-auto w-full space-y-6 ${mode === "harbors" || mode === "channels" ? "max-w-5xl" : "max-w-2xl"}`}>
       {mode === "shores" ? (
         <div className="flex w-full max-w-full items-center justify-evenly gap-1.5 overflow-x-auto py-2">
           {shores.map((shore) => (
@@ -1397,6 +1397,7 @@ function ChannelWindsSection({
         source={forecast.wind.source}
         seas={forecast.seas}
         waveComponents={forecast.waveComponents ?? []}
+        waveSource={forecast.wind.source}
         rainSummary={forecast.rainSummary}
         current={current}
       />
@@ -1619,6 +1620,7 @@ function ChannelWindCard({
   source,
   seas,
   waveComponents,
+  waveSource,
   rainSummary,
   current,
 }: {
@@ -1628,135 +1630,46 @@ function ChannelWindCard({
   source: SourceLike;
   seas: string | null;
   waveComponents: Array<MarineForecastDay["bumpEnergy"] & { heightFt: number; periodSec: number }>;
+  waveSource: SourceLike;
   rainSummary: string | null;
   current: OceanConditionSnapshot["current"];
 }) {
-  const tone = getWindToneFromText(wind.speed, wind.gust);
-  const classes = getWindToneClasses(tone);
-  return (
-    <article className="ocean-card rounded-2xl border p-4">
-      <div className="flex flex-col items-start gap-2 sm:flex-row sm:justify-between sm:gap-3">
-        <div>
-          <p className="text-2xl font-semibold uppercase leading-none tracking-[0.04em] text-foreground">{getChannelShortName(name)}</p>
-          <p className="mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-            {detail}
-          </p>
-        </div>
-      </div>
-      <div className={`ocean-panel mt-4 border p-4 ${classes.card}`}>
-        <div className="mb-3 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <SourceFreshnessBadge source={source} compact />
-        </div>
-        <div className="flex items-center gap-4">
-        <WindArrow degrees={wind.degrees} large className={classes.text} />
-        <div>
-          <p className={`weather-data text-5xl leading-none ${classes.text}`}>
-            {wind.direction}
-          </p>
-          <p className={`weather-data mt-2 text-2xl ${classes.speedText}`}>
-            {wind.speed}
-          </p>
-          {wind.gust !== "-" ? <p className={`mt-2 ${classes.badge} weather-data`}>gust {wind.gust}</p> : null}
-        </div>
-        </div>
-      </div>
-      <div className="mt-3 grid gap-2 sm:grid-cols-3">
-        <ChannelOceanMetric seas={seas} components={waveComponents} />
-        <ChannelCurrentMetric current={current} />
-        <ChannelQuickMetric icon={CloudRain} label="Showers" value={formatChannelRainValue(rainSummary)} detail="NOAA channel forecast" />
-      </div>
-    </article>
-  );
-}
-
-function ChannelOceanMetric({
-  seas,
-  components,
-}: {
-  seas: string | null;
-  components: Array<MarineForecastDay["bumpEnergy"] & { heightFt: number; periodSec: number }>;
-}) {
   const seasLabel = seas?.replace(/\bfeet?\b/gi, "ft") ?? null;
-  return (
-    <div className="ocean-panel border px-3 py-3">
-      <p className="inline-flex items-center gap-1.5 text-[0.64rem] font-semibold uppercase tracking-[0.1em] text-muted-foreground dark:text-muted-foreground">
-        <Waves className="size-3.5 shrink-0" />
-        Ocean
-      </p>
-      {seasLabel ? (
-        <div className="mt-2">
-          <p className="text-[0.62rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground">Total seas</p>
-          <p className={`weather-data text-2xl leading-none ${getWaveHeightClass(seasLabel)}`}>{seasLabel}</p>
-        </div>
-      ) : null}
-      {components.map((component, index) => (
-        <div key={`${component.directionCardinal ?? "wave"}-${component.periodSec}-${index}`} className="mt-2">
-          <p className="text-[0.62rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-            {forecastComponentLabel(component.periodSec)}
-          </p>
-          <p className={`weather-data text-2xl leading-none ${getWaveHeightClass(`${component.heightFt} ft`)}`}>{component.heightFt} ft</p>
-          <p className="mt-1 text-xs font-semibold leading-4 text-muted-foreground">
-            {component.periodSec}s{component.directionCardinal ? ` · ${component.directionCardinal}` : ""}
-          </p>
-        </div>
-      ))}
-      {!seasLabel && !components.length ? (
-        <p className="mt-2 text-sm font-semibold text-muted-foreground">Forecast unavailable</p>
-      ) : null}
-    </div>
-  );
-}
+  const waves: ConditionWave[] = [
+    ...(seasLabel ? [{ label: "Total seas", height: seasLabel, direction: null, degrees: null, period: null, source: waveSource }] : []),
+    ...waveComponents.map((component) => ({
+      label: forecastComponentLabel(component.periodSec),
+      height: `${component.heightFt} ft`,
+      direction: component.directionCardinal,
+      degrees: swellArrowDegrees(component.directionCardinal),
+      period: `${component.periodSec}s`,
+      source: waveSource,
+    })),
+  ];
+  const rainText = rainSummary?.trim() || null;
 
-function ChannelCurrentMetric({ current }: { current: OceanConditionSnapshot["current"] }) {
-  const hasCurrent = current.speedKt !== null;
-  const direction = current.directionCardinal ?? "";
-  const trend = current.trend !== "unknown" ? current.trend : "model";
   return (
-    <div className="ocean-panel border px-3 py-3">
-      <p className="inline-flex items-center gap-1.5 text-[0.64rem] font-semibold uppercase tracking-[0.1em] text-muted-foreground dark:text-muted-foreground">
-        <Compass className="size-3.5 shrink-0" />
-        Current
-      </p>
-      <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-foreground dark:text-foreground">
-        {hasCurrent ? (
-          <>
-            <span className="weather-data text-3xl leading-none">{current.speedKt}</span>
-            <span className="weather-data text-lg leading-none">kt</span>
-            {direction ? <span className="weather-data text-2xl leading-none">{direction}</span> : null}
-          </>
-        ) : (
-          <span className="weather-data text-xl leading-none">No model</span>
-        )}
-      </div>
-      <p className="mt-1 text-xs font-semibold leading-4 text-muted-foreground dark:text-muted-foreground">
-        {getChannelCurrentDetail(hasCurrent, trend)}
-      </p>
-    </div>
-  );
-}
-
-function ChannelQuickMetric({
-  icon: Icon,
-  label,
-  value,
-  detail,
-}: {
-  icon: ElementType;
-  label: string;
-  value: string;
-  detail: string;
-}) {
-  return (
-    <div className="ocean-panel border px-3 py-3">
-      <p className="flex items-center gap-1.5 text-[0.64rem] font-semibold uppercase tracking-[0.1em] text-muted-foreground dark:text-muted-foreground">
-        <Icon className="size-3.5 shrink-0" />
-        {label}
-      </p>
-      <p className="mt-2 text-base font-semibold leading-5 text-foreground dark:text-foreground">{value}</p>
-      <p className="mt-1 text-xs font-semibold leading-4 text-muted-foreground dark:text-muted-foreground">
-        {detail}
-      </p>
-    </div>
+    <ConditionBoard
+      title={getChannelShortName(name)}
+      side={detail}
+      wind={wind}
+      windSource={source}
+      waves={waves}
+      summary={[
+        {
+          label: "Current",
+          value: current.speedKt !== null ? `${current.speedKt} kt${current.directionCardinal ? ` · ${current.directionCardinal}` : ""}` : "No model",
+          detail: current.speedKt !== null ? getChannelCurrentDetail(true, current.trend !== "unknown" ? current.trend : "model") : "No published current",
+          source: current.source,
+        },
+        {
+          label: "Rain",
+          value: rainText ?? "Rain not available",
+          detail: rainText ? null : "No published rain detail",
+          source: waveSource,
+        },
+      ]}
+    />
   );
 }
 
@@ -1777,54 +1690,6 @@ function ChannelForecastTimeline({ days }: { days: MarineForecastDay[] }) {
       </div>
       <ForecastMatrix slots={slots} />
     </section>
-  );
-}
-
-function formatChannelRainValue(summary: string | null) {
-  if (!summary) return "No rain detail";
-  return formatChannelRainSummary(summary).primary;
-}
-
-function formatChannelRainSummary(summary: string | null) {
-  const fallback = "No rain detail";
-  const text = (summary ?? fallback).trim();
-  const split = text.match(/^(.*?\bshowers?)\s+(.*)$/i);
-  if (split?.[1] && split[2]) {
-    return {
-      primary: split[1],
-      secondary: split[2],
-    };
-  }
-  return {
-    primary: text,
-    secondary: "",
-  };
-}
-
-function HarborWaveMetric({
-  waves,
-  source,
-}: {
-  waves: Array<{ label: string; value: string; detail: string }>;
-  source?: SourceLike;
-}) {
-  return (
-    <div className="ocean-panel border px-3 py-3">
-      <p className="inline-flex items-center gap-1.5 text-[0.64rem] font-semibold uppercase tracking-[0.1em] text-muted-foreground dark:text-muted-foreground">
-        <Waves className="size-3.5 shrink-0" />
-        Waves
-      </p>
-      {source ? <div className="mt-2"><SourceFreshnessBadge source={source} compact /></div> : null}
-      {waves.length ? waves.map((wave) => (
-        <div key={`${wave.label}-${wave.value}-${wave.detail}`} className="mt-2">
-          <p className="text-[0.62rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{wave.label}</p>
-          <p className={`weather-data text-2xl leading-none ${getWaveHeightClass(wave.value)}`}>{wave.value}</p>
-          <p className="mt-1 text-xs font-semibold leading-4 text-muted-foreground dark:text-muted-foreground">{wave.detail}</p>
-        </div>
-      )) : (
-        <p className="mt-2 text-sm font-semibold text-muted-foreground">No published wave data right now</p>
-      )}
-    </div>
   );
 }
 
@@ -1902,98 +1767,297 @@ function HarborWindCard({
   snapshot: OceanConditionSnapshot;
 }) {
   const wind = windObservationToDisplay(harbor.observation);
-  const tone = getWindToneFromText(wind.speed, wind.gust);
-  const classes = getWindToneClasses(tone);
   const vessels = getHarborVesselSchedule();
   const harborShore = getHarborShore(harbor);
   const tide = snapshot.shoreTides[harborShore];
   const forecastWindows = snapshot.shoreForecastWindows[harborShore];
   const harborWaves = getHarborWaves(snapshot, harborShore);
+  const rainChance = forecastWindows[0]?.precipitationChancePercent;
+  const rainDetail = forecastWindows[0]?.shortForecast?.trim() || null;
+  const tideTrend = formatTideTrend(tide.trend);
+  const nextTide = getNextTideEvent(tide);
+
   return (
-    <article className="ocean-card rounded-2xl border p-4">
-      <div className="flex flex-col items-start gap-2 sm:flex-row sm:justify-between sm:gap-3">
-        <div>
-          <p className="text-2xl font-semibold uppercase leading-none tracking-[0.04em] text-foreground">{harbor.name}</p>
-          <p className="mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">{harbor.side} side</p>
-        </div>
-      </div>
-      <div className={`ocean-panel mt-4 border p-4 ${classes.card}`}>
-        <div className="mb-3 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <SourceFreshnessBadge source={harbor.observation.source} compact />
-        </div>
-        <div className="flex items-center gap-4">
-          <WindArrow degrees={wind.degrees} large className={classes.text} />
-          <div>
-            <p className={`weather-data text-5xl leading-none ${classes.text}`}>{wind.direction}</p>
-            <p className={`weather-data mt-2 text-2xl ${classes.speedText}`}>{wind.speed}</p>
-            {wind.gust !== "-" ? <p className={`mt-2 ${classes.badge} weather-data`}>gust {wind.gust}</p> : null}
-          </div>
-        </div>
-      </div>
-      <div className="mt-3 grid gap-2 sm:grid-cols-3">
-        <HarborWaveMetric waves={harborWaves.waves} source={harborWaves.source} />
-        <ChannelQuickMetric icon={Waves} label="Tide" value={formatTideTrend(tide.trend)} detail={formatNextTide(tide)} />
-        <ChannelQuickMetric icon={CloudRain} label="Rain / Visibility" value={formatRain(forecastWindows)} detail={getRainImpact(forecastWindows)} />
-      </div>
+    <div className="space-y-3">
+      <ConditionBoard
+        title={harbor.name}
+        side={`${harbor.side} side`}
+        wind={wind}
+        windSource={harbor.observation.source}
+        waves={harborWaves}
+        summary={[
+          {
+            label: "Tide",
+            value: tideTrend === "Unknown" ? "Tide unavailable" : `${tideTrend.charAt(0).toUpperCase()}${tideTrend.slice(1)} tide`,
+            detail: nextTide ? `Next ${nextTide.type} ${formatTime(nextTide.time)}` : "Next tide unavailable",
+            source: tide.source,
+          },
+          {
+            label: "Rain",
+            value: rainChance === null || rainChance === undefined ? "Rain not available" : `${rainChance}% chance of rain`,
+            detail: rainDetail,
+            source: forecastWindows[0]?.source,
+          },
+        ]}
+      />
       <HarborVesselActivity harborName={harbor.name} vessels={vessels} />
-    </article>
+    </div>
   );
 }
 
-function getHarborWaves(snapshot: OceanConditionSnapshot, shore: Shore) {
+type ConditionWave = {
+  label: string;
+  height: string;
+  direction: string | null;
+  degrees: number | null;
+  period: string | null;
+  source?: SourceLike;
+};
+
+type ConditionSummaryItem = {
+  label: string;
+  value: string;
+  detail: string | null;
+  source?: SourceLike;
+};
+
+function getHarborWaves(snapshot: OceanConditionSnapshot, shore: Shore): ConditionWave[] {
   const shoreOcean = getShoreOcean(snapshot, shore);
-  const liveWaves = [
+  const liveWaves: ConditionWave[] = [
     shoreOcean.groundswell.heightFt !== null && !isObservationSourceInactive(shoreOcean.groundswell.source)
       ? {
           label: "Ground swell",
-          value: formatSeaEnergy(shoreOcean.groundswell).height,
-          detail: `${formatSeaEnergy(shoreOcean.groundswell).period} · ${formatSeaEnergy(shoreOcean.groundswell).direction}`,
+          height: formatSeaEnergy(shoreOcean.groundswell).height,
+          direction: shoreOcean.groundswell.directionCardinal,
+          degrees: shoreOcean.groundswell.directionDeg,
+          period: shoreOcean.groundswell.periodSec !== null ? `${shoreOcean.groundswell.periodSec}s` : null,
+          source: shoreOcean.groundswell.source,
         }
       : null,
     shoreOcean.bumpEnergy.heightFt !== null && !isObservationSourceInactive(shoreOcean.bumpEnergy.source)
       ? {
           label: "Wind swell",
-          value: formatSeaEnergy(shoreOcean.bumpEnergy).height,
-          detail: `${formatSeaEnergy(shoreOcean.bumpEnergy).period} · ${formatSeaEnergy(shoreOcean.bumpEnergy).direction}`,
+          height: formatSeaEnergy(shoreOcean.bumpEnergy).height,
+          direction: shoreOcean.bumpEnergy.directionCardinal,
+          degrees: shoreOcean.bumpEnergy.directionDeg,
+          period: shoreOcean.bumpEnergy.periodSec !== null ? `${shoreOcean.bumpEnergy.periodSec}s` : null,
+          source: shoreOcean.bumpEnergy.source,
         }
       : null,
-  ].filter((wave): wave is { label: string; value: string; detail: string } => wave !== null);
+  ].flatMap((wave) => (wave ? [wave] : []));
 
-  if (liveWaves.length) {
-    return {
-      waves: liveWaves,
-      source: shoreOcean.groundswell.heightFt !== null ? shoreOcean.groundswell.source : shoreOcean.bumpEnergy.source,
-    };
-  }
+  if (liveWaves.length) return liveWaves;
 
   if (!isObservationSourceInactive(shoreOcean.swell.source) && shoreOcean.swell.heightFt !== null) {
-    return {
-      waves: [{
-        label: "Total seas",
-        value: formatFeet(shoreOcean.swell.heightFt),
-        detail: `${shoreOcean.swell.dominantPeriodSec !== null ? `${shoreOcean.swell.dominantPeriodSec}s` : "period unavailable"} · ${formatSwellDirection(shoreOcean.swell.directionCardinal, shoreOcean.swell.directionDeg)}`,
-      }],
+    return [{
+      label: "Total seas",
+      height: formatFeet(shoreOcean.swell.heightFt),
+      direction: shoreOcean.swell.directionCardinal,
+      degrees: shoreOcean.swell.directionDeg,
+      period: shoreOcean.swell.dominantPeriodSec !== null ? `${shoreOcean.swell.dominantPeriodSec}s` : null,
       source: shoreOcean.swell.source,
-    };
+    }];
   }
 
   const zone = getShoreConfig(shore).zone;
   const forecastToday = getTodayMarineForecast(snapshot.marineForecastDays[zone]);
   const forecastWaves = (forecastToday?.waveComponents ?? []).map((component) => ({
     label: forecastComponentLabel(component.periodSec),
-    value: `${component.heightFt} ft`,
-    detail: `${component.periodSec}s · ${component.directionCardinal ?? "direction unavailable"} · forecast`,
+    height: `${component.heightFt} ft`,
+    direction: component.directionCardinal,
+    degrees: swellArrowDegrees(component.directionCardinal),
+    period: `${component.periodSec}s`,
+    source: forecastToday?.source,
   }));
-  if (forecastWaves.length) {
-    return { waves: forecastWaves, source: forecastToday?.source };
-  }
+  if (forecastWaves.length) return forecastWaves;
   if (forecastToday?.seas) {
-    return {
-      waves: [{ label: "Forecast seas", value: forecastToday.seas.replace(/\bfeet?\b/gi, "ft"), detail: "NOAA combined seas forecast" }],
+    return [{
+      label: "Forecast seas",
+      height: forecastToday.seas.replace(/\bfeet?\b/gi, "ft"),
+      direction: null,
+      degrees: null,
+      period: null,
       source: forecastToday.source,
-    };
+    }];
   }
-  return { waves: [], source: undefined };
+  return [];
+}
+
+function ConditionBoard({
+  title,
+  side,
+  wind,
+  windSource,
+  waves,
+  summary,
+}: {
+  title: string;
+  side: string;
+  wind: WindDisplay;
+  windSource: SourceLike;
+  waves: ConditionWave[];
+  summary: ConditionSummaryItem[];
+}) {
+  const tone = getWindToneFromText(wind.speed, wind.gust);
+  const classes = getWindToneClasses(tone);
+  const speed = splitWindSpeed(wind.speed);
+
+  return (
+    <article>
+      <header className="flex items-baseline justify-between gap-3 px-1">
+        <h2 className="text-[1.15rem] font-semibold leading-6 text-foreground">{title}</h2>
+        <p className="text-[0.68rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{side}</p>
+      </header>
+
+      <div className="mt-3 space-y-3 md:hidden">
+        <div className="ocean-panel rounded-[1.35rem] border p-4">
+          <ConditionCardHead label="Wind" source={windSource} />
+          <div className="mt-3 flex items-center gap-2">
+            <p className={`weather-data text-[2.6rem] leading-none ${classes.speedText}`}>
+              {speed.value}
+              {speed.unit ? <span className="ml-1 text-[0.55em]">{speed.unit}</span> : null}
+            </p>
+            {wind.direction !== "-" ? (
+              <>
+                <span className="text-muted-foreground" aria-hidden>·</span>
+                <span className="inline-flex items-center gap-1.5 text-foreground">
+                  <WindArrow degrees={wind.degrees} compact className="text-foreground" />
+                  <span className="weather-data text-xl leading-none">{wind.direction}</span>
+                </span>
+              </>
+            ) : null}
+          </div>
+          {wind.gust !== "-" ? <p className="mt-3 text-sm text-muted-foreground">Gust {wind.gust}</p> : null}
+        </div>
+        {waves.map((wave) => (
+          <ConditionWaveTile key={`${wave.label}-${wave.height}-${wave.period ?? ""}`} wave={wave} />
+        ))}
+        <div className="ocean-panel space-y-4 rounded-[1.35rem] border p-4">
+          {summary.map((item) => (
+            <ConditionSummaryRow key={item.label} item={item} />
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-3 hidden md:block">
+        <div className="ocean-panel flex flex-wrap items-center gap-x-6 gap-y-3 rounded-[1.35rem] border px-5 py-4">
+          <div>
+            <ConditionCardHead label="Wind" source={windSource} />
+            <p className={`weather-data mt-2 text-[3.1rem] leading-none ${classes.speedText}`}>
+              {speed.value}
+              {speed.unit ? <span className="ml-1 text-[0.5em]">{speed.unit}</span> : null}
+            </p>
+          </div>
+          {wind.direction !== "-" ? (
+            <div className="inline-flex items-center gap-2 text-foreground">
+              <WindArrow degrees={wind.degrees} large className="text-foreground" />
+              <span className="weather-data text-3xl leading-none">{wind.direction}</span>
+            </div>
+          ) : null}
+          {wind.gust !== "-" ? <p className="text-lg text-muted-foreground">Gust <span className="text-foreground">{wind.gust}</span></p> : null}
+        </div>
+        <div className={`mt-3 grid gap-3 ${waves.length + summary.length > 3 ? "md:grid-cols-2 xl:grid-cols-4" : "md:grid-cols-3"}`}>
+          {waves.map((wave) => (
+            <ConditionWaveTile key={`${wave.label}-${wave.height}-${wave.period ?? ""}`} wave={wave} desktop />
+          ))}
+          {summary.map((item) => (
+            <div key={item.label} className="ocean-panel rounded-[1.35rem] border p-4">
+              <ConditionCardHead label={item.label} source={item.source} />
+              <p className={`weather-data mt-4 leading-none ${item.label === "Rain" ? "text-[1.45rem]" : "text-[2rem]"} ${item.label === "Tide" ? "text-primary" : "text-foreground"}`}>{item.value}</p>
+              {item.detail ? <p className="mt-3 text-sm text-muted-foreground">{item.detail}</p> : null}
+            </div>
+          ))}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function ConditionWaveTile({ wave, desktop = false }: { wave: ConditionWave; desktop?: boolean }) {
+  return (
+    <div className="ocean-panel rounded-[1.35rem] border p-4">
+      <ConditionCardHead label={wave.label} source={wave.source} />
+      <p className={`weather-data mt-3 leading-none ${desktop ? "text-[2.2rem]" : "text-[2.6rem]"} ${getWaveHeightClass(wave.height)}`}>
+        {wave.height.replace(/\s*ft$/i, "")}
+        {/\d/.test(wave.height) ? <span className="ml-1 text-[0.5em]">ft</span> : null}
+      </p>
+      {wave.direction || wave.period ? (
+        <div className="mt-3 flex items-center gap-2 text-foreground">
+          {wave.direction ? (
+            <span className="inline-flex items-center gap-1.5">
+              {wave.degrees !== null ? <SwellArrow degrees={wave.degrees} size={18} className="text-foreground" /> : null}
+              <span className="weather-data text-lg leading-none">{wave.direction}</span>
+            </span>
+          ) : null}
+          {wave.direction && wave.period ? <span className="text-muted-foreground" aria-hidden>·</span> : null}
+          {wave.period ? <span className="weather-data text-lg leading-none">{wave.period}</span> : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function ConditionSummaryRow({ item }: { item: ConditionSummaryItem }) {
+  return (
+    <div>
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-sm font-semibold text-muted-foreground">{item.label}</p>
+        <QuietSourceMarker source={item.source} />
+      </div>
+      <div className="mt-1 flex flex-wrap items-center gap-2">
+        <p className={`weather-data text-lg leading-none ${item.label === "Tide" ? "text-primary" : "text-foreground"}`}>{item.value}</p>
+        {item.detail && item.label === "Tide" ? (
+          <>
+            <span className="text-muted-foreground" aria-hidden>·</span>
+            <p className="text-sm text-muted-foreground">{item.detail}</p>
+          </>
+        ) : null}
+      </div>
+      {item.label !== "Tide" && item.detail ? <p className="mt-1 text-sm text-muted-foreground">{item.detail}</p> : null}
+    </div>
+  );
+}
+
+function ConditionCardHead({ label, source }: { label: string; source?: SourceLike }) {
+  return (
+    <div className="flex items-start justify-between gap-2">
+      <p className="text-sm font-semibold text-muted-foreground">{label}</p>
+      <QuietSourceMarker source={source} />
+    </div>
+  );
+}
+
+function QuietSourceMarker({ source }: { source?: SourceLike }) {
+  const marker = getQuietSourceMarker(source);
+  if (!marker || !source) return null;
+  const className = marker.tone === "stale"
+    ? "text-[0.68rem] font-medium text-forecast"
+    : "text-[0.68rem] font-normal text-muted-foreground";
+  return source.sourceUrl ? (
+    <a href={source.sourceUrl} target="_blank" rel="noreferrer" className={className} title={`Open official source: ${getSourceDisplayName(source)}`}>
+      {marker.label}
+    </a>
+  ) : (
+    <span className={className}>{marker.label}</span>
+  );
+}
+
+function getQuietSourceMarker(source?: SourceLike) {
+  if (!source) return null;
+  const ageMinutes = getSourceAgeMinutes(source);
+  const model = /model|pacioos/i.test(source.source);
+  const forecast = !model && (isForecastWindSource(source) || /forecast|coastal waters|nws|tide prediction/i.test(source.source));
+  const unavailable = source.status === "missing" || source.status === "error" || source.status === "mock";
+  const stale = unavailable || (ageMinutes !== null && ageMinutes > (forecast || model ? 12 * 60 : 180));
+  if (stale) return { label: unavailable ? "Unavailable" : "Stale", tone: "stale" as const };
+  if (model) return { label: "Model", tone: "forecast" as const };
+  if (forecast) return { label: "Forecast", tone: "forecast" as const };
+  return null;
+}
+
+function splitWindSpeed(speed: string) {
+  const match = speed.match(/^(.*?)\s*kt$/i);
+  return match ? { value: match[1], unit: "kt" } : { value: speed, unit: "" };
 }
 
 function getHarborShore(harbor: HarborWindObservation): Shore {
@@ -2839,24 +2903,12 @@ function formatFeet(value: number) {
   }).format(value)} ft`;
 }
 
-function formatNextTide(tide: OceanConditionSnapshot["tide"]) {
-  const next = getNextTideEvent(tide);
-  return next ? `Next ${next.type} ${formatTime(next.time)}` : "Next tide unavailable";
-}
-
 function getNextTideEvent(tide: OceanConditionSnapshot["tide"]) {
   if (tide.trend === "rising") return tide.nextHigh;
   if (tide.trend === "falling") return tide.nextLow;
   return [tide.nextHigh, tide.nextLow]
     .filter((event): event is NonNullable<typeof event> => Boolean(event))
     .sort((a, b) => new Date(a.time).getTime() - new Date(b.time).getTime())[0] ?? null;
-}
-
-function formatRain(windows: ForecastWindow[]) {
-  const rain = windows[0]?.precipitationChancePercent;
-  return rain === null || rain === undefined
-    ? "Rain not available"
-    : `${rain}%`;
 }
 
 function getSwellAlignment(wind: WindDisplay, swellDirection: string) {
@@ -2867,15 +2919,6 @@ function getSwellAlignment(wind: WindDisplay, swellDirection: string) {
   if (diff <= 30) return "Lined up";
   if (diff <= 60) return "Slight cross";
   return "Crossing";
-}
-
-function getRainImpact(windows: ForecastWindow[]) {
-  const rainNumber = Number.parseInt(formatRain(windows), 10);
-  if (Number.isFinite(rainNumber) && rainNumber >= 40)
-    return "Elevated squall risk";
-  if (Number.isFinite(rainNumber) && rainNumber >= 25)
-    return "Passing showers possible";
-  return "Low shower impact";
 }
 
 function getWaveHeightClass(value: string | null | undefined) {
