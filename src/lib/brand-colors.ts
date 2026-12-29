@@ -4,8 +4,8 @@
  * The in-app palette lives in src/app/globals.css.
  */
 export const BRAND_COLORS = {
-  theme: "#173844",
-  backgroundLight: "#f7fcfd",
+  theme: "#16191C",
+  backgroundLight: "#F3F4F5",
   iconBackground: "#082838",
   iconForeground: "#8ce8ed",
 } as const;

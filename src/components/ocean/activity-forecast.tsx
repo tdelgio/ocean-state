@@ -296,7 +296,7 @@ function ForecastAlertBanner({ alerts }: { alerts: OceanConditionSnapshot["alert
   const source = uniqueAlerts[0]?.source;
 
   return (
-    <div className="relative mt-3 rounded-[1.1rem] border border-alert/18 bg-gradient-to-br from-alert-wash via-alert-wash to-surface/82 px-3.5 py-3 pr-11 text-alert-foreground shadow-card dark:border-alert/20 dark:from-alert-wash dark:via-alert-wash dark:to-surface/70 dark:text-alert-foreground">
+    <div className="relative mt-3 rounded-[1.1rem] border border-alert/30 bg-alert-wash px-3.5 py-3 pr-11 text-alert-foreground shadow-card dark:border-alert/30 dark:bg-alert-wash dark:text-alert-foreground">
       {source ? <WeatherRiskSource source={source} /> : null}
       <div className="flex items-start gap-3">
         <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-alert-wash text-alert-foreground ring-1 ring-alert/30">
@@ -358,12 +358,12 @@ function SurfReportSummary({
     ?? "Surf report temporarily unavailable. The source will be checked again on the next refresh.";
 
   return (
-    <section className="ocean-card mt-3 rounded-[1.5rem] border border-accent/18 bg-secondary p-5 shadow-card dark:border-accent/16 dark:bg-ocean">
+    <section className="ocean-card mt-3 rounded-[1.5rem] border border-border bg-card p-5 shadow-card dark:border-border dark:bg-card">
       <div className="flex items-center gap-2">
         <span className="relative grid h-9 w-11 shrink-0 place-items-center text-accent dark:text-accent">
           <SurfWaveIcon />
         </span>
-        <span className="inline-flex rounded-full border border-accent/20 bg-accent/15 px-3 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-accent dark:border-accent/25 dark:bg-accent/18 dark:text-accent">
+        <span className="inline-flex rounded-full border border-forecast/50 bg-transparent px-3 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-forecast">
           Surf report
         </span>
           {sourceUrl ? (
@@ -567,8 +567,8 @@ function ChannelsMode({
   snapshot: OceanConditionSnapshot;
 }) {
   const channelTabBase = "inline-flex min-w-0 items-center justify-center rounded-[0.9rem] px-1 py-2 text-center text-[0.58rem] font-semibold uppercase leading-4 tracking-[0.06em] transition sm:px-4 sm:text-xs sm:tracking-[0.14em]";
-  const channelTabActive = "bg-foreground text-emphasis-foreground shadow-card dark:bg-accent dark:text-background";
-  const channelTabIdle = "text-muted-foreground hover:bg-surface/80 hover:text-foreground dark:text-muted-foreground dark:hover:bg-surface/8 dark:hover:text-foreground";
+  const channelTabActive = "bg-selected text-selected-foreground";
+  const channelTabIdle = "text-foreground hover:bg-surface/80 hover:text-foreground dark:text-foreground dark:hover:bg-surface/8 dark:hover:text-foreground";
 
   return (
     <div className="mt-6 space-y-5">
@@ -1138,14 +1138,14 @@ function getForecastPowerClasses(tone: WindTone) {
     light: {
       label: "light",
       background: "bg-wind-light-wash",
-      speedText: "text-wind-clean dark:text-accent",
-      badge: "bg-wind-light-wash text-wind-clean ring-1 ring-wind-clean/30",
+      speedText: "text-wind-light",
+      badge: "bg-wind-light-wash text-wind-light ring-1 ring-wind-light/30",
     },
     clean: {
       label: "clean",
       background: "bg-wind-clean-wash",
-      speedText: "text-accent",
-      badge: "bg-wind-clean-wash text-accent ring-1 ring-accent/30",
+      speedText: "text-wind-clean",
+      badge: "bg-wind-clean-wash text-wind-clean ring-1 ring-wind-clean/30",
     },
     medium: {
       label: "active",
@@ -1278,8 +1278,8 @@ function SegmentedTabs({
           data-preserve-forecast-scroll
           className={`shrink-0 rounded-[0.9rem] px-2.5 py-2 text-[0.68rem] font-semibold uppercase tracking-[0.12em] transition sm:px-4 sm:text-xs sm:tracking-[0.14em] ${
             item.id === activeId
-              ? "bg-foreground text-emphasis-foreground shadow-card dark:bg-accent dark:text-background"
-              : "text-muted-foreground hover:bg-surface/80 hover:text-foreground dark:text-muted-foreground dark:hover:bg-surface/8 dark:hover:text-foreground"
+              ? "bg-selected text-selected-foreground"
+              : "text-foreground hover:bg-surface/80 hover:text-foreground dark:text-foreground dark:hover:bg-surface/8 dark:hover:text-foreground"
           }`}
         >
           {item.label}
@@ -1303,7 +1303,6 @@ function RunWindCard({ points }: { points: RunWindPoint[] }) {
       </div>
       <div className="divide-y divide-border/60 border-t border-border/60 dark:divide-surface/8 dark:border-surface/8">
         {points.map((point) => {
-          const tone = getRunWindClasses(getWindToneFromText(point.wind.speed));
           const hasDirection = hasUsableWindDirection(point.wind.direction);
           return (
             <div
@@ -1323,7 +1322,7 @@ function RunWindCard({ points }: { points: RunWindPoint[] }) {
               <div className="min-w-0 text-left">
                   <div className="flex flex-wrap items-baseline justify-start gap-x-2 gap-y-1">
                     <p className="weather-data whitespace-nowrap text-2xl leading-none text-foreground dark:text-foreground">{hasDirection ? point.wind.direction : "No dir"}</p>
-                    <p className={`weather-data whitespace-nowrap text-xl leading-none tracking-[0.04em] ${tone.speedText}`}>{point.wind.speed}</p>
+                    <p className="weather-data whitespace-nowrap text-xl leading-none tracking-[0.04em] text-foreground">{point.wind.speed}</p>
                   </div>
                   {point.wind.gust !== "-" ? <p className="weather-data mt-1.5 whitespace-nowrap text-xs leading-none text-muted-foreground dark:text-muted-foreground">gust {point.wind.gust}</p> : null}
               </div>
@@ -1333,17 +1332,6 @@ function RunWindCard({ points }: { points: RunWindPoint[] }) {
       </div>
     </section>
   );
-}
-
-function getRunWindClasses(tone: WindTone) {
-  const classes = {
-    light: { speedText: "text-wind-light" },
-    clean: { speedText: "text-wind-clean" },
-    medium: { speedText: "text-wind-medium" },
-    strong: { speedText: "text-wind-strong" },
-    wild: { speedText: "text-wind-wild" },
-  } satisfies Record<WindTone, { speedText: string }>;
-  return classes[tone];
 }
 
 function RunSourceAgeLink({ source }: { source: SourceLike }) {
@@ -1424,7 +1412,7 @@ function OffshoreWatersTable({
           <tr className="border-b border-primary/12 bg-muted dark:border-surface/12 dark:bg-surface">
             <th className="w-[30%] px-2 py-2.5 text-[0.56rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground dark:text-muted-foreground sm:px-4 sm:py-3 sm:text-[0.62rem] sm:tracking-[0.12em] lg:w-[20%] lg:py-4 lg:text-xs">Area</th>
             <th className="w-[32%] bg-muted px-2 py-2.5 text-[0.56rem] font-semibold uppercase tracking-[0.08em] text-primary dark:bg-surface dark:text-accent sm:px-4 sm:py-3 sm:text-[0.62rem] sm:tracking-[0.12em] lg:w-[40%] lg:py-4 lg:text-xs">Swell</th>
-            <th className="w-[38%] bg-forecast px-2 py-2.5 text-[0.56rem] font-semibold uppercase tracking-[0.08em] text-forecast dark:bg-forecast dark:text-forecast sm:px-4 sm:py-3 sm:text-[0.62rem] sm:tracking-[0.12em] lg:w-[40%] lg:py-4 lg:text-xs">Wind / gust</th>
+            <th className="w-[38%] bg-wind-medium-wash px-2 py-2.5 text-[0.56rem] font-semibold uppercase tracking-[0.08em] text-wind-medium dark:bg-wind-medium-wash dark:text-wind-medium sm:px-4 sm:py-3 sm:text-[0.62rem] sm:tracking-[0.12em] lg:w-[40%] lg:py-4 lg:text-xs">Wind / gust</th>
           </tr>
         </thead>
         <tbody>
@@ -2108,13 +2096,13 @@ function LiveSeaInlineCard({
 
   if (waimeaSignal) {
     return (
-      <section className="ocean-card rounded-[1.5rem] border border-primary/18 bg-ocean p-5 shadow-card dark:border-border/18 dark:bg-ocean">
+      <section className="ocean-card rounded-[1.5rem] border border-border bg-card p-5 shadow-card dark:border-border dark:bg-card">
         <ObservationCardHeader icon={SurfWaveIcon} label="Ocean" tone="swell" source={waimeaSignal.source} />
-        <p className="mt-3 w-fit rounded-full bg-accent/15 px-2 py-0.5 text-[0.56rem] font-semibold uppercase tracking-[0.1em] text-accent ring-1 ring-accent/80 dark:bg-accent/20 dark:text-accent dark:ring-accent/20">
+        <p className="mt-3 w-fit rounded-full border border-primary/40 bg-transparent px-2 py-0.5 text-[0.56rem] font-semibold uppercase tracking-[0.1em] text-primary">
           {getPauwelaProxyNote()}
         </p>
         <div className="mt-5 rounded-2xl border border-primary/12 bg-surface/55 p-4 dark:border-border/14 dark:bg-surface">
-          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.13em] text-primary/50 dark:text-muted-foreground">
+          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.13em] text-muted-foreground dark:text-muted-foreground">
             Waimea Bay · Oʻahu
           </p>
           <p className="weather-data mt-2 text-4xl leading-none text-primary dark:text-foreground">
@@ -2152,7 +2140,7 @@ function LiveSeaInlineCard({
         {hasBumpEnergy ? (
         <div className="relative overflow-hidden rounded-2xl border border-primary/15 bg-surface/70 p-4 dark:border-border/14 dark:bg-surface">
           <span className="absolute inset-y-5 left-0 w-px rounded-full bg-accent/30" aria-hidden />
-          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.13em] text-primary/50 dark:text-muted-foreground">
+          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.13em] text-muted-foreground dark:text-muted-foreground">
             Wind Swell
           </p>
           <p className="weather-data mt-2 text-4xl leading-none text-primary dark:text-foreground">
@@ -2164,7 +2152,7 @@ function LiveSeaInlineCard({
         {hasGroundswell ? (
         <div className="relative overflow-hidden rounded-2xl border border-primary/12 bg-surface/55 p-4 dark:border-border/14 dark:bg-surface">
           <span className="absolute inset-y-5 left-0 w-px rounded-full bg-accent/30" aria-hidden />
-          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.13em] text-primary/50 dark:text-muted-foreground">
+          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.13em] text-muted-foreground dark:text-muted-foreground">
             Groundswell
           </p>
           <p className="weather-data mt-2 text-4xl leading-none text-primary dark:text-foreground">
@@ -2176,7 +2164,7 @@ function LiveSeaInlineCard({
         {hasForecastSeas && !hasBumpEnergy && !hasGroundswell ? (
           <div className="relative overflow-hidden rounded-2xl border border-primary/12 bg-surface/55 p-4 dark:border-border/14 dark:bg-surface">
             <span className="absolute inset-y-5 left-0 w-px rounded-full bg-selected/35" aria-hidden />
-            <p className="text-[0.68rem] font-semibold uppercase tracking-[0.13em] text-primary/50 dark:text-muted-foreground">
+            <p className="text-[0.68rem] font-semibold uppercase tracking-[0.13em] text-muted-foreground dark:text-muted-foreground">
               Forecast seas
             </p>
             <p className="weather-data mt-2 text-3xl leading-tight text-primary dark:text-foreground">
@@ -2421,10 +2409,10 @@ function CategoryPill({
   tone: "wind" | "gust" | "swell" | "tide" | "rain" | "alert";
 }) {
   const classes = {
-    wind: "border-border/35 bg-chip text-chip-foreground",
-    gust: "border-forecast/25 bg-forecast/25 text-forecast",
-    swell: "border-border/35 bg-chip text-chip-foreground",
-    tide: "border-border/35 bg-chip text-chip-foreground",
+    wind: "border-border bg-transparent text-foreground",
+    gust: "border-forecast/40 bg-transparent text-forecast",
+    swell: "border-border bg-transparent text-foreground",
+    tide: "border-border bg-transparent text-foreground",
     rain: "border-rain/20 bg-rain-wash text-rain",
     alert: "border-alert/25 bg-alert-wash text-alert-foreground",
   };
@@ -2796,7 +2784,7 @@ function getWindToneClasses(tone: WindTone) {
     light: {
       card: "border-border bg-card text-foreground",
       text: "text-foreground",
-      speedText: "text-wind-strong",
+      speedText: "text-wind-light",
       muted: "text-muted-foreground",
       badge:
         "inline-flex items-center gap-2 rounded-full border border-warning/40 bg-warning/15 px-3 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-warning dark:border-warning/55 dark:bg-warning/20 dark:text-warning",
@@ -2804,7 +2792,7 @@ function getWindToneClasses(tone: WindTone) {
     clean: {
       card: "border-border bg-card text-foreground",
       text: "text-foreground",
-      speedText: "text-wind-strong",
+      speedText: "text-wind-clean",
       muted: "text-muted-foreground",
       badge:
         "inline-flex items-center gap-2 rounded-full border border-warning/40 bg-warning/15 px-3 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-warning dark:border-warning/55 dark:bg-warning/20 dark:text-warning",
@@ -2812,7 +2800,7 @@ function getWindToneClasses(tone: WindTone) {
     medium: {
       card: "border-border bg-card text-foreground",
       text: "text-foreground",
-      speedText: "text-wind-strong",
+      speedText: "text-wind-medium",
       muted: "text-muted-foreground",
       badge:
         "inline-flex items-center gap-2 rounded-full border border-warning/40 bg-warning/15 px-3 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-warning dark:border-warning/55 dark:bg-warning/20 dark:text-warning",
@@ -3124,8 +3112,8 @@ function ShoreChip({
       prefetch={false}
       className={
         active
-          ? "shrink-0 whitespace-nowrap rounded-xl border border-foreground bg-foreground px-3 pb-2.5 pt-3 text-[0.68rem] font-semibold uppercase leading-none tracking-[0.12em] text-emphasis-foreground shadow-card dark:border-selected dark:bg-selected dark:text-selected-foreground"
-          : "shrink-0 whitespace-nowrap rounded-xl border border-border bg-card px-3 pb-2.5 pt-3 text-[0.68rem] font-semibold uppercase leading-none tracking-[0.12em] text-muted-foreground transition hover:border-foreground/35 hover:text-foreground dark:border-surface/12 dark:bg-surface dark:text-muted-foreground dark:hover:border-surface/35 dark:hover:text-foreground"
+          ? "shrink-0 whitespace-nowrap rounded-xl border border-selected bg-selected px-3 pb-2.5 pt-3 text-[0.68rem] font-semibold uppercase leading-none tracking-[0.12em] text-selected-foreground"
+          : "shrink-0 whitespace-nowrap rounded-xl border border-border bg-card px-3 pb-2.5 pt-3 text-[0.68rem] font-semibold uppercase leading-none tracking-[0.12em] text-foreground transition hover:border-foreground/35 hover:text-foreground dark:border-border dark:bg-card dark:text-foreground dark:hover:border-foreground/35 dark:hover:text-foreground"
       }
     >
       {config.shortLabel}

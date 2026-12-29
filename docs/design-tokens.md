@@ -7,14 +7,14 @@ Ocean State colors are defined once in `src/app/globals.css` and exposed to Tail
 Edit only the five inputs at the top of `:root` in `src/app/globals.css`:
 
 ```css
---palette-ink: #102b3a;
---palette-primary: #0d5968;
---palette-accent: #0d9684;
---palette-light: #f7fcfd;
---palette-neutral: #5f7078;
+--palette-ink: #2B2F33;
+--palette-primary: #176087;
+--palette-accent: #176087;
+--palette-light: #F3F4F5;
+--palette-neutral: #565D64;
 ```
 
-Light and dark semantic tokens are derived from those inputs with `color-mix`. For a flat palette, set `--glow` to the background after the inputs. Leave warning, danger, success, wind, rain, and alert colors alone so those meanings stay stable.
+Those five inputs set the starting point. Light and dark semantic tokens are then overridden where a chosen palette needs exact preview colors. Leave warning, danger, success, wind, rain, and alert colors distinct so those meanings stay stable.
 
 ## Tokens
 

@@ -90,79 +90,80 @@
 
 :root {
   /* Base palette. Edit only these five colors to retheme the app. */
-  --palette-ink: #102b3a;
-  --palette-primary: #0d5968;
-  --palette-accent: #0d9684;
-  --palette-light: #f7fcfd;
-  --palette-neutral: #5f7078;
+  --palette-ink: #2B2F33;
+  --palette-primary: #176087;
+  --palette-accent: #176087;
+  --palette-light: #F3F4F5;
+  --palette-neutral: #565D64;
 
   --background: var(--palette-light);
   --foreground: var(--palette-ink);
-  --card: color-mix(in srgb, var(--palette-light) 92%, white);
+  --card: #FFFFFF;
   --card-foreground: var(--palette-ink);
-  --popover: color-mix(in srgb, white 82%, var(--palette-light));
+  --popover: #FFFFFF;
   --popover-foreground: var(--palette-ink);
   --primary: var(--palette-primary);
-  --primary-foreground: var(--palette-light);
-  --secondary: color-mix(in srgb, var(--palette-accent) 8%, var(--palette-light));
+  --primary-foreground: #FFFFFF;
+  --secondary: #E9ECEF;
   --secondary-foreground: var(--palette-ink);
-  --muted: color-mix(in srgb, var(--palette-neutral) 10%, var(--palette-light));
+  --muted: #E9ECEF;
   --muted-foreground: var(--palette-neutral);
   --accent: var(--palette-accent);
-  --accent-foreground: var(--palette-light);
-  --destructive: #c54a24;
-  --border: color-mix(in srgb, var(--palette-neutral) 28%, var(--palette-light));
+  --accent-foreground: #FFFFFF;
+  --destructive: #B3261E;
+  --border: #D3D7DB;
+  --border-strong: #767E86;
   --input: var(--border);
   --ring: var(--palette-primary);
-  --surface: color-mix(in srgb, white 84%, var(--palette-light));
-  --emphasis: color-mix(in srgb, var(--palette-ink) 92%, black);
-  --emphasis-foreground: white;
-  --selected: color-mix(in srgb, var(--palette-accent) 38%, var(--palette-light));
-  --selected-foreground: var(--palette-ink);
-  --glow: #5be7ff;
-  --live: #10b981;
-  --forecast: #d97706;
-  --warning: #ea580c;
-  --danger: #dc2626;
-  --success: #2f8a46;
-  --shadow: color-mix(in srgb, var(--palette-ink) 80%, black);
-  --chip: color-mix(in srgb, var(--palette-ink) 86%, var(--palette-primary));
-  --chip-foreground: color-mix(in srgb, var(--palette-light) 78%, var(--palette-accent));
-  --ocean: #dbeafe;
-  --tide: #e0e7ff;
-  --wind-light: #168ba5;
-  --wind-clean: #2f8a46;
-  --wind-medium: #d97516;
-  --wind-strong: #d94b24;
-  --wind-wild: #a52b83;
-  --wind-light-wash: #f7fbf5;
-  --wind-clean-wash: #f4fbf8;
-  --wind-medium-wash: #fff7e8;
-  --wind-strong-wash: #fff1eb;
-  --wind-wild-wash: #f7eef8;
-  --alert: #ea580c;
-  --alert-foreground: #7c2d12;
-  --alert-wash: #fff8ee;
-  --rain: #0b6f63;
-  --rain-wash: #ecf8f5;
-  --swell-wash: #edf6fa;
-  --gust-wash: #fff7ef;
-  --day-band-1: #edf4f5;
-  --day-band-2: #e8f2f1;
-  --day-band-3: #eaf2f5;
-  --day-band-4: #edf3ec;
-  --elevation-card: 0 12px 34px color-mix(in srgb, var(--shadow) 8%, transparent);
-  --elevation-raised: 0 18px 42px color-mix(in srgb, var(--shadow) 12%, transparent);
+  --surface: #FFFFFF;
+  --emphasis: #176087;
+  --emphasis-foreground: #FFFFFF;
+  --selected: #176087;
+  --selected-foreground: #FFFFFF;
+  --glow: var(--palette-light);
+  --live: #1E7A46;
+  --forecast: #3F4E78;
+  --warning: #8A3B0B;
+  --danger: #B3261E;
+  --success: #1E7A46;
+  --shadow: #2B2F33;
+  --chip: #EEF0F2;
+  --chip-foreground: #2B2F33;
+  --ocean: #FFFFFF;
+  --tide: #FFFFFF;
+  --wind-light: #3D6F86;
+  --wind-clean: #1E7A46;
+  --wind-medium: #9A4D0A;
+  --wind-strong: #A33B1F;
+  --wind-wild: #8A2E6A;
+  --wind-light-wash: #EEF4F7;
+  --wind-clean-wash: #EAF5F2;
+  --wind-medium-wash: #FBF3E6;
+  --wind-strong-wash: #FBECEA;
+  --wind-wild-wash: #F6EEF3;
+  --alert: #8A3B0B;
+  --alert-foreground: #8A3B0B;
+  --alert-wash: #FBF1E4;
+  --rain: #0B6F63;
+  --rain-wash: #EAF5F2;
+  --swell-wash: #E9ECEF;
+  --gust-wash: #FBF3E6;
+  --day-band-1: #F3F4F5;
+  --day-band-2: #EEF0F2;
+  --day-band-3: #E9ECEF;
+  --day-band-4: #E6EAED;
+  --elevation-card: 0 1px 2px color-mix(in srgb, var(--shadow) 6%, transparent);
+  --elevation-raised: 0 1px 3px color-mix(in srgb, var(--shadow) 8%, transparent);
   --chart-1: var(--palette-primary);
   --chart-2: var(--palette-accent);
   --chart-3: var(--palette-neutral);
-  --chart-4: #d97706;
-  --chart-5: #c54a24;
+  --chart-4: #9A4D0A;
+  --chart-5: #A33B1F;
   --radius: 0.625rem;
-  --sidebar: color-mix(in srgb, var(--palette-light) 96%, var(--palette-primary));
+  --sidebar: #FFFFFF;
   --sidebar-foreground: var(--palette-ink);
   --sidebar-primary: var(--palette-primary);
-  --sidebar-primary-foreground: var(--palette-light);
+  --sidebar-primary-foreground: #FFFFFF;
   --sidebar-accent: var(--secondary);
   --sidebar-accent-foreground: var(--palette-ink);
   --sidebar-border: var(--border);
@@ -170,68 +171,69 @@
 }
 
 .dark {
-  --background: color-mix(in srgb, var(--palette-ink) 72%, var(--palette-primary));
-  --foreground: color-mix(in srgb, var(--palette-light) 86%, white);
-  --card: color-mix(in srgb, var(--palette-ink) 82%, black);
+  --background: #16191C;
+  --foreground: #ECEEEF;
+  --card: #212529;
   --card-foreground: var(--foreground);
-  --popover: color-mix(in srgb, var(--palette-ink) 68%, var(--palette-primary));
+  --popover: #212529;
   --popover-foreground: var(--foreground);
-  --primary: color-mix(in srgb, var(--palette-accent) 42%, white);
-  --primary-foreground: var(--palette-ink);
-  --secondary: color-mix(in srgb, var(--palette-ink) 78%, var(--palette-primary));
+  --primary: #5AAED6;
+  --primary-foreground: #0E1418;
+  --secondary: #2A2F34;
   --secondary-foreground: var(--foreground);
-  --muted: color-mix(in srgb, var(--palette-ink) 74%, var(--palette-primary));
-  --muted-foreground: color-mix(in srgb, var(--palette-neutral) 35%, var(--palette-light));
-  --accent: color-mix(in srgb, var(--palette-accent) 58%, white);
-  --accent-foreground: var(--palette-ink);
-  --destructive: #fb9270;
-  --border: color-mix(in srgb, var(--palette-neutral) 42%, var(--palette-ink));
+  --muted: #2A2F34;
+  --muted-foreground: #AEB5BB;
+  --accent: #5AAED6;
+  --accent-foreground: #0E1418;
+  --destructive: #F28B82;
+  --border: #3A4148;
+  --border-strong: #7A828A;
   --input: var(--border);
   --ring: var(--primary);
-  --surface: color-mix(in srgb, var(--palette-ink) 64%, var(--palette-primary));
-  --emphasis: var(--selected);
-  --emphasis-foreground: var(--palette-ink);
-  --selected: color-mix(in srgb, var(--palette-accent) 36%, var(--palette-light));
-  --selected-foreground: var(--palette-ink);
-  --glow: #8bbfba;
-  --live: #34d399;
-  --forecast: #fbbf24;
-  --warning: #fb923c;
-  --danger: #fb7185;
-  --success: #86e59a;
-  --shadow: color-mix(in srgb, var(--palette-ink) 70%, black);
-  --chip: color-mix(in srgb, var(--palette-ink) 86%, var(--palette-primary));
-  --chip-foreground: color-mix(in srgb, var(--palette-light) 78%, var(--palette-accent));
-  --ocean: var(--card);
-  --tide: var(--card);
-  --wind-light: #67d8ee;
-  --wind-clean: #86e59a;
-  --wind-medium: #ffb25f;
-  --wind-strong: #fb9270;
-  --wind-wild: #f0abfc;
-  --wind-light-wash: #10251f;
-  --wind-clean-wash: #102a24;
-  --wind-medium-wash: #312414;
-  --wind-strong-wash: #341b14;
-  --wind-wild-wash: #281628;
-  --alert: #fb923c;
-  --alert-foreground: #fed7aa;
-  --alert-wash: #2b1d14;
-  --rain: #5eead4;
-  --rain-wash: #0e2f33;
-  --swell-wash: #0d293b;
-  --gust-wash: #261b12;
-  --day-band-1: #0c2532;
-  --day-band-2: #0c2a30;
-  --day-band-3: #0d2836;
-  --day-band-4: #122a2b;
-  --elevation-card: 0 14px 34px color-mix(in srgb, var(--shadow) 28%, transparent);
-  --elevation-raised: 0 18px 44px color-mix(in srgb, var(--shadow) 32%, transparent);
+  --surface: #212529;
+  --emphasis: #2A8CBE;
+  --emphasis-foreground: #0E1418;
+  --selected: #2A8CBE;
+  --selected-foreground: #0E1418;
+  --glow: var(--background);
+  --live: #4CC38A;
+  --forecast: #A9B4DC;
+  --warning: #F0B35A;
+  --danger: #F28B82;
+  --success: #4CC38A;
+  --shadow: #0E1418;
+  --chip: #2F353B;
+  --chip-foreground: #ECEEEF;
+  --ocean: #212529;
+  --tide: #212529;
+  --wind-light: #7CC0E4;
+  --wind-clean: #4CC38A;
+  --wind-medium: #F0B35A;
+  --wind-strong: #F49A78;
+  --wind-wild: #E0A6D4;
+  --wind-light-wash: #1B2A32;
+  --wind-clean-wash: #1B2E2C;
+  --wind-medium-wash: #33291B;
+  --wind-strong-wash: #33241E;
+  --wind-wild-wash: #2C2430;
+  --alert: #F0B35A;
+  --alert-foreground: #F0B35A;
+  --alert-wash: #2E2619;
+  --rain: #5FC9B8;
+  --rain-wash: #1B2E2C;
+  --swell-wash: #2A2F34;
+  --gust-wash: #33291B;
+  --day-band-1: #1C2024;
+  --day-band-2: #212529;
+  --day-band-3: #262B30;
+  --day-band-4: #2A2F34;
+  --elevation-card: none;
+  --elevation-raised: none;
   --chart-1: var(--primary);
   --chart-2: var(--accent);
   --chart-3: var(--muted-foreground);
-  --chart-4: #fbbf24;
-  --chart-5: #fb9270;
+  --chart-4: #F0B35A;
+  --chart-5: #F49A78;
   --sidebar: var(--card);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
@@ -372,25 +374,16 @@
 }
 
 .ocean-shell {
-  background:
-    radial-gradient(circle at 70% 10%, color-mix(in srgb, var(--glow) 18%, transparent), transparent 35%),
-    radial-gradient(circle at 20% 80%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 35%),
-    linear-gradient(180deg, var(--background) 0%, var(--secondary) 100%);
+  background: var(--background);
   color: var(--foreground);
 }
 
 .ocean-loading {
-  background:
-    radial-gradient(circle at 70% 10%, color-mix(in srgb, var(--glow) 18%, transparent), transparent 35%),
-    radial-gradient(circle at 20% 80%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 35%),
-    linear-gradient(180deg, var(--background) 0%, var(--secondary) 100%);
+  background: var(--background);
 }
 
 .dark .ocean-loading {
-  background:
-    radial-gradient(circle at 70% 10%, color-mix(in srgb, var(--glow) 10%, transparent), transparent 35%),
-    radial-gradient(circle at 20% 80%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 35%),
-    linear-gradient(180deg, var(--background) 0%, var(--card) 100%);
+  background: var(--background);
 }
 
 .ocean-card {
@@ -522,14 +515,7 @@
 }
 
 .ocean-texture-overlay {
-  opacity: 0.18;
-  background-image:
-    radial-gradient(circle at 20% 25%, color-mix(in srgb, var(--primary) 22%, transparent) 0 1px, transparent 1px),
-    radial-gradient(ellipse at 78% 18%, transparent 0 30%, color-mix(in srgb, var(--primary) 18%, transparent) 30.5%, transparent 31.2%, transparent 100%),
-    radial-gradient(ellipse at 24% 82%, transparent 0 34%, color-mix(in srgb, var(--accent) 18%, transparent) 34.5%, transparent 35.2%, transparent 100%),
-    repeating-linear-gradient(130deg, transparent 0 34px, color-mix(in srgb, var(--primary) 10%, transparent) 35px, transparent 38px);
-  background-size: 7px 7px, 680px 460px, 760px 520px, 240px 240px;
-  mix-blend-mode: multiply;
+  display: none;
 }
 
 .bathymetry-texture {
@@ -562,21 +548,12 @@
 }
 
 .dark .ocean-shell {
-  background:
-    radial-gradient(circle at 76% 4%, color-mix(in srgb, var(--glow) 12%, transparent), transparent 34%),
-    radial-gradient(circle at 12% 82%, color-mix(in srgb, var(--glow) 10%, transparent), transparent 38%),
-    linear-gradient(180deg, var(--background) 0%, var(--secondary) 48%, var(--secondary) 100%) !important;
+  background: var(--background) !important;
   color: var(--foreground);
 }
 
 .dark .ocean-texture-overlay {
-  opacity: 0.1;
-  mix-blend-mode: soft-light;
-  background-image:
-    radial-gradient(circle at 20% 25%, color-mix(in srgb, var(--foreground) 20%, transparent) 0 1px, transparent 1px),
-    radial-gradient(ellipse at 78% 18%, transparent 0 30%, color-mix(in srgb, var(--border) 16%, transparent) 30.5%, transparent 31.2%, transparent 100%),
-    radial-gradient(ellipse at 24% 82%, transparent 0 34%, color-mix(in srgb, var(--accent) 14%, transparent) 34.5%, transparent 35.2%, transparent 100%),
-    repeating-linear-gradient(130deg, transparent 0 34px, color-mix(in srgb, var(--border) 8%, transparent) 35px, transparent 38px);
+  display: none;
 }
 
 .ocean-card.bg-ocean,

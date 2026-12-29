@@ -14,7 +14,7 @@ export function TopNavigation({
     <header className="sticky top-0 z-30 border-b border-primary/10 bg-background/88 px-3 pt-3 backdrop-blur-md dark:border-surface/10 dark:bg-background/88">
       <div className="mx-auto flex w-full max-w-2xl items-start justify-between gap-3">
         <Link href="/home?shore=north" className="flex items-center gap-2">
-          <span className="mt-0.5 grid size-8 place-items-center rounded-full border border-glow/28 bg-surface/80 text-primary shadow-card dark:border-selected/25 dark:bg-surface dark:text-selected dark:shadow-none">
+          <span className="mt-0.5 grid size-8 place-items-center rounded-full border border-border bg-surface text-primary dark:border-border dark:bg-surface dark:text-primary">
             <Waves className="size-4" />
           </span>
           <span className="leading-tight">
@@ -44,7 +44,7 @@ export function TopNavigation({
               {item.label}
             </span>
             {active === item.href ? (
-              <span className="absolute inset-x-1 -bottom-0.5 h-1 rounded-full bg-glow shadow-card dark:bg-selected dark:shadow-none sm:inset-x-3" />
+              <span className="absolute inset-x-1 -bottom-0.5 h-1 rounded-full bg-primary sm:inset-x-3" />
             ) : null}
           </Link>
         ))}
