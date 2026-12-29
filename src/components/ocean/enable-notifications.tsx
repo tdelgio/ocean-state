@@ -1,7 +1,7 @@
 "use client";
 
-import { Bell, BellOff } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Bell, BellOff, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
 import { NOTIFICATION_COPY } from "@/lib/push/notification-copy";
 
@@ -13,6 +13,8 @@ export function EnableNotificationsButton() {
   const [state, setState] = useState<NoticeState>("checking");
   const [status, setStatus] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [panelTop, setPanelTop] = useState(0);
+  const rootRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -24,6 +26,41 @@ export function EnableNotificationsButton() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!status) return;
+
+    function placePanel() {
+      const header = rootRef.current?.closest("header");
+      setPanelTop((header?.getBoundingClientRect().bottom ?? 0) + 8);
+    }
+
+    function dismiss() {
+      setStatus(null);
+    }
+
+    function onPointerDown(event: PointerEvent) {
+      if (!rootRef.current?.contains(event.target as Node) && !(event.target instanceof Element && event.target.closest("[data-notification-status]"))) {
+        dismiss();
+      }
+    }
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") dismiss();
+    }
+
+    placePanel();
+    window.addEventListener("resize", placePanel);
+    window.addEventListener("scroll", placePanel, true);
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("resize", placePanel);
+      window.removeEventListener("scroll", placePanel, true);
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [status]);
+
   const enabled = state === "on";
   const label = pending
     ? NOTIFICATION_COPY.pending
@@ -33,7 +70,10 @@ export function EnableNotificationsButton() {
 
   async function toggle() {
     if (pending) return;
-    setStatus(null);
+    if (status) {
+      setStatus(null);
+      return;
+    }
 
     if (state === "ios-install") {
       setStatus(NOTIFICATION_COPY.iosInstall);
@@ -86,20 +126,34 @@ export function EnableNotificationsButton() {
   const Icon = enabled ? BellOff : Bell;
 
   return (
-    <span className="inline-flex">
+    <span ref={rootRef} className="inline-flex">
       <button
         type="button"
         onClick={() => void toggle()}
         disabled={pending || state === "checking"}
         aria-label={label}
         aria-pressed={enabled}
+        aria-expanded={Boolean(status)}
         className="theme-toggle relative z-40 grid size-9 place-items-center rounded-full border text-foreground transition hover:-translate-y-0.5 hover:text-primary disabled:opacity-60 dark:text-foreground"
       >
         <Icon className="size-4" aria-hidden />
       </button>
       {status ? (
-        <span className="fixed inset-x-3 bottom-4 z-50 mx-auto max-w-sm rounded-xl border border-border bg-card px-3 py-2 text-center text-xs font-medium leading-4 text-foreground shadow-card" role="status">
-          {status}
+        <span
+          data-notification-status
+          className="fixed inset-x-3 z-50 mx-auto flex max-w-sm items-start gap-2 rounded-xl border border-border bg-card px-3 py-2 text-left text-xs font-medium leading-4 text-foreground shadow-card"
+          style={{ top: panelTop }}
+          role="status"
+        >
+          <span className="min-w-0 flex-1">{status}</span>
+          <button
+            type="button"
+            aria-label="Dismiss notification message"
+            onClick={() => setStatus(null)}
+            className="grid size-6 shrink-0 place-items-center rounded-full text-muted-foreground hover:text-foreground"
+          >
+            <X className="size-3.5" aria-hidden />
+          </button>
         </span>
       ) : null}
     </span>
