@@ -14,6 +14,15 @@ import {
 
 import { PreserveForecastScroll } from "@/components/ocean/preserve-forecast-scroll";
 import { RunSourcePopover } from "@/components/ocean/run-source-popover";
+import {
+  getChannelCurrentDetail,
+  getCurrentSourceLabel,
+  getForecastFallbackNote,
+  getForecastMarineZoneLabel,
+  getForecastSwellZoneLabel,
+  getPauwelaProxyNote,
+  getSourceDisplayName,
+} from "@/lib/ocean/display-labels";
 import type {
   ForecastRegionId,
   ForecastWindow,
@@ -630,7 +639,7 @@ function ModelTimeline({
   );
   const slots = buildForecastMatrixSlots(windows, days, snapshot, region);
   const usesLocalPointForecast = (region === "south" || region === "west") && hasUsableForecastWindows(windows);
-  const localSourceLabel = region === "south" ? "Kihei local · NWS" : "West Maui local · NWS";
+  const localSourceLabel = region === "south" ? "Kihei local forecast" : "West Maui local forecast";
 
   return (
     <section className="overflow-hidden">
@@ -642,7 +651,7 @@ function ModelTimeline({
           {usesLocalPointForecast ? (
             <>
               <ForecastZoneSourceChip source={getForecastTimelineSource(windows)} label={localSourceLabel} />
-              <ForecastZoneSourceChip source={getForecastMarineSource(snapshot, regionConfig.zone)} label="Swell · PHZ118" />
+              <ForecastZoneSourceChip source={getForecastMarineSource(snapshot, regionConfig.zone)} label={getForecastSwellZoneLabel(regionConfig.zone)} />
             </>
           ) : (
             <ForecastZoneSourceChip source={getForecastMarineSource(snapshot, regionConfig.zone)} label={getForecastMarineZoneLabel(regionConfig.zone)} />
@@ -1052,12 +1061,6 @@ function getForecastMarineSource(
   return snapshot.marineForecastDays[zone].find((day) => day.source.sourceUrl)?.source
     ?? snapshot.marineForecastDays[zone][0]?.source
     ?? null;
-}
-
-function getForecastMarineZoneLabel(zone: Zone) {
-  if (zone === "maalaea") return "Maalaea Bay · PHZ119";
-  if (zone === "leeward") return "Maui Leeward Waters · PHZ118";
-  return "Maui Windward Waters · PHZ117";
 }
 
 function ForecastZoneSourceChip({ source, label }: { source: SourceLike | null; label: string }) {
@@ -1639,7 +1642,7 @@ function ChannelCurrentMetric({ current }: { current: OceanConditionSnapshot["cu
         )}
       </div>
       <p className="mt-1 text-xs font-semibold leading-4 text-[#536b73] dark:text-[#b7cbd3]">
-        {hasCurrent ? `${trend} · PacIOOS surface model` : "PacIOOS unavailable"}
+        {getChannelCurrentDetail(hasCurrent, trend)}
       </p>
     </div>
   );
@@ -2096,7 +2099,7 @@ function LiveSeaInlineCard({
       <section className="ocean-card rounded-[1.5rem] border border-blue-800/18 bg-[#dbeafe] p-5 shadow-[0_12px_28px_rgba(8,74,92,0.08)] dark:border-[#a9c9ca]/18 dark:bg-[#0b2632]">
         <ObservationCardHeader icon={SurfWaveIcon} label="Ocean" tone="swell" source={waimeaSignal.source} />
         <p className="mt-3 w-fit rounded-full bg-sky-50 px-2 py-0.5 text-[0.56rem] font-semibold uppercase tracking-[0.1em] text-sky-800 ring-1 ring-sky-200/80 dark:bg-sky-900/30 dark:text-sky-100 dark:ring-sky-300/20">
-          Pauwela inactive · Waimea proxy
+          {getPauwelaProxyNote()}
         </p>
         <div className="mt-5 rounded-2xl border border-blue-900/12 bg-white/55 p-4 dark:border-[#a9c9ca]/14 dark:bg-[#123440]">
           <p className="text-[0.68rem] font-semibold uppercase tracking-[0.13em] text-blue-900/50 dark:text-[#9fb7c0]">
@@ -2130,7 +2133,7 @@ function LiveSeaInlineCard({
       <ObservationCardHeader icon={SurfWaveIcon} label="Ocean" tone="swell" source={source} />
       {useForecastFallback ? (
         <p className="mt-3 w-fit rounded-full bg-amber-50 px-2 py-0.5 text-[0.56rem] font-semibold uppercase tracking-[0.1em] text-amber-800 ring-1 ring-amber-200/80 dark:bg-amber-900/30 dark:text-amber-100 dark:ring-amber-300/20">
-          NWS forecast · {getSourceDisplayName(shoreOcean.swell.source)} inactive
+          {getForecastFallbackNote(getSourceDisplayName(shoreOcean.swell.source))}
         </p>
       ) : null}
       <div className={`mt-5 grid gap-3 ${hasBumpEnergy && hasGroundswell ? "sm:grid-cols-2" : ""}`}>
@@ -2348,7 +2351,8 @@ function SourceFreshnessBadge({
   const isForecastSource =
     source.source.includes("MFM forecast") ||
     source.source.includes("Coastal Waters Forecast") ||
-    source.source.includes("NWS hourly forecast");
+    source.source.includes("NWS hourly forecast") ||
+    source.source.includes("tide prediction");
   const statusLabel =
     inactive
       ? "source inactive"
@@ -2361,7 +2365,7 @@ function SourceFreshnessBadge({
       : source.status === "missing" || source.status === "error"
         ? "Unavailable"
       : source.source.includes("current prediction")
-          ? "NOAA prediction"
+          ? "Tide prediction"
           : "Model";
   const label = `${station} · ${statusLabel}`;
   const className = inactive
@@ -2392,56 +2396,6 @@ function getSourceAgeMinutes(source: SourceLike) {
   return Number.isFinite(age) ? Math.max(0, age) : null;
 }
 
-function getCompactSourceName(source: string) {
-  if (source.includes("NDBC")) return "NDBC";
-  if (source.includes("CO-OPS")) return "CO-OPS";
-  if (source.includes("NWS")) return "NWS";
-  if (source.includes("CWF")) return "CWF";
-  return "SRC";
-}
-
-function getSourceDisplayName(source: SourceLike) {
-  if (source.stationId === "51205") return "Pauwela";
-  if (source.stationId === "51201") return "Waimea Bay";
-  if (source.stationId === "51213") return "Lanai Offshore";
-  if (source.stationId === "51001") return "Open Ocean NW";
-  if (source.stationId === "51000") return "Northern Hawaii";
-  if (source.stationId === "51002") return "Southwest Hawaii";
-  if (source.stationId === "51004") return "Southeast Hawaii";
-  if (source.stationId?.toLowerCase() === "51wh0") return "WHOTS Offshore North";
-  if (source.stationId === "DD-FAD") return "DD FAD / Opana Point";
-  if (source.stationId === "KLIH1") return "Kahului";
-  if (source.stationId === "1615680") return "Kahului tide";
-  if (source.stationId === "TPT2797") return "Kihei tide";
-  if (source.stationId === "TPT2799") return "Lahaina tide";
-  if (source.stationId === "PHOG") return "Kahului Airport";
-  if (source.stationId === "PHZ117") return "Maui Windward";
-  if (source.stationId === "PHZ120") return "Pailolo";
-  if (source.stationId === "PHZ116") return "Kaiwi";
-  if (source.stationId === "PHZ121") return "Alenuihaha";
-  if (source.stationId === "nws-grid-kihei-coastal-grid") return "Kihei forecast grid";
-  if (source.stationId === "nws-grid-lahaina-coastal-grid") return "Lahaina forecast grid";
-  if (source.stationId === "nws-grid-kanaha-coastal-grid") return "Kanaha forecast grid";
-  if (source.stationId === "HAI1121_28") return "Alalakeiki Channel";
-  if (source.stationId === "HAI1119_29") return "Auau Channel";
-  if (source.stationId === "pacioos-roms-maliko") return "PacIOOS ROMS · Maliko";
-  if (source.stationId === "pacioos-roms-pailolo") return "PacIOOS ROMS · Pailolo";
-  if (source.stationId === "pacioos-roms-kaiwi") return "PacIOOS ROMS · Kaiwi";
-  if (source.stationId === "pacioos-roms-alenuihaha") return "PacIOOS ROMS · Alenuihaha";
-  if (source.stationId) return source.stationId;
-  if (source.source.toLowerCase().includes("mock noaa co-ops currents")) return "Current";
-  return getCompactSourceName(source.source);
-}
-
-function getCurrentSourceLabel(source: SourceLike) {
-  if (source.status === "live") return getSourceDisplayName(source);
-  if (source.source.includes("PacIOOS")) return "PacIOOS ROMS forecast";
-  if (source.source.includes("current prediction") && source.status === "stale") {
-    return `${getSourceDisplayName(source)} · NOAA prediction`;
-  }
-  if (source.status === "missing" || source.status === "error") return "No live current data";
-  return "Model estimate";
-}
 
 function getCurrentCardLabel(source: SourceLike) {
   if (source.source.includes("PacIOOS")) return "Surface Current";
