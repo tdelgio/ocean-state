@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 
 import { PreserveForecastScroll } from "@/components/ocean/preserve-forecast-scroll";
+import { SwellArrow } from "@/components/ocean/swell-arrow";
 import { RunSourcePopover } from "@/components/ocean/run-source-popover";
 import {
   getChannelCurrentDetail,
@@ -772,7 +773,7 @@ function ForecastMatrix({ slots }: { slots: ForecastMatrixSlot[] }) {
                     {meta || hasWaveDirection ? (
                       <div className="mt-1 flex items-center justify-center gap-1 text-muted-foreground dark:text-muted-foreground">
                         {hasWaveDirection ? (
-                          <WindArrow degrees={cardinalToDegrees(slot.waveDirection)} mini className="text-muted-foreground dark:text-muted-foreground" />
+                          <SwellArrow degrees={cardinalToDegrees(slot.waveDirection)} size={13} thin className="text-muted-foreground dark:text-muted-foreground" />
                         ) : null}
                         {meta ? (
                           <span className="weather-data text-[0.68rem] leading-none">{meta}</span>
@@ -1476,7 +1477,7 @@ function OffshoreWatersTable({
                   {swellDisplay?.direction ? (
                     <div className="mt-1.5 flex items-center justify-center gap-1 text-sm leading-5 text-foreground">
                       {swellDisplay.degrees !== null ? (
-                        <WindArrow degrees={swellDisplay.degrees} mini className="text-foreground" />
+                        <SwellArrow degrees={swellDisplay.degrees} size={15} className="text-foreground" />
                       ) : null}
                       <span className="weather-data">{swellDisplay.direction}</span>
                     </div>
@@ -2234,7 +2235,7 @@ function LiveSeaInlineCard({
           name="Wind Swell"
           height={bumpEnergy?.height ?? "—"}
           direction={useForecastFallback ? forecastToday?.bumpEnergy.directionCardinal ?? null : shoreOcean.bumpEnergy.directionCardinal}
-          degrees={useForecastFallback ? null : shoreOcean.bumpEnergy.directionDeg}
+          degrees={useForecastFallback ? swellArrowDegrees(forecastToday?.bumpEnergy.directionCardinal ?? null) : shoreOcean.bumpEnergy.directionDeg}
           period={useForecastFallback ? formatPeriod(forecastToday?.bumpEnergy.periodSec) : formatPeriod(shoreOcean.bumpEnergy.periodSec)}
           trend={useForecastFallback
             ? trendFromForecast(forecastToday?.bumpEnergy.heightFt ?? null, getNextMarineForecast(snapshot.marineForecastDays[marineZone], forecastToday)?.bumpEnergy.heightFt ?? null)
@@ -2246,7 +2247,7 @@ function LiveSeaInlineCard({
           name="Groundswell"
           height={groundswell.height}
           direction={useForecastFallback ? forecastToday?.groundswell.directionCardinal ?? null : shoreOcean.groundswell.directionCardinal}
-          degrees={useForecastFallback ? null : shoreOcean.groundswell.directionDeg}
+          degrees={useForecastFallback ? swellArrowDegrees(forecastToday?.groundswell.directionCardinal ?? null) : shoreOcean.groundswell.directionDeg}
           period={useForecastFallback ? formatPeriod(forecastToday?.groundswell.periodSec) : formatPeriod(shoreOcean.groundswell.periodSec)}
           trend={useForecastFallback
             ? trendFromForecast(forecastToday?.groundswell.heightFt ?? null, getNextMarineForecast(snapshot.marineForecastDays[marineZone], forecastToday)?.groundswell.heightFt ?? null)
@@ -2331,7 +2332,7 @@ function WavePanelBody({
         <p className={`weather-data text-4xl leading-none ${getWaveHeightClass(height)}`}>{height}</p>
         {direction ? (
           <div className="flex items-center gap-1.5 pb-0.5 text-foreground">
-            {degrees !== null ? <SolidWaveArrow degrees={degrees} /> : null}
+            {degrees !== null ? <SwellArrow degrees={degrees} size={18} className="text-foreground" /> : null}
             <span className="weather-data text-xl leading-none">{direction}</span>
           </div>
         ) : null}
@@ -2339,17 +2340,6 @@ function WavePanelBody({
       </div>
       {trend ? <SwellTrendLabel trend={trend} /> : null}
     </div>
-  );
-}
-
-function SolidWaveArrow({ degrees }: { degrees: number }) {
-  return (
-    <ArrowUp
-      className="size-4 fill-current text-foreground"
-      strokeWidth={2.4}
-      style={{ transform: `rotate(${degrees + 180}deg)` }}
-      aria-hidden
-    />
   );
 }
 
@@ -3255,6 +3245,10 @@ function cardinalToDegrees(direction: string) {
 
 function isKnownCardinalDirection(direction: string) {
   return /^(N|NNE|NE|ENE|E|ESE|SE|SSE|S|SSW|SW|WSW|W|WNW|NW|NNW)$/.test(direction);
+}
+
+function swellArrowDegrees(direction: string | null) {
+  return direction && isKnownCardinalDirection(direction) ? cardinalToDegrees(direction) : null;
 }
 
 function getCardinalDirectionFromMeta(value: string) {
