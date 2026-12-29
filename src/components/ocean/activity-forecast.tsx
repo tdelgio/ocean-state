@@ -1303,6 +1303,7 @@ function RunWindCard({ points }: { points: RunWindPoint[] }) {
       </div>
       <div className="flex flex-col gap-2.5">
         {points.map((point) => {
+          const tone = getRunWindClasses(getWindToneFromText(point.wind.speed));
           const hasDirection = hasUsableWindDirection(point.wind.direction);
           return (
             <div
@@ -1322,7 +1323,7 @@ function RunWindCard({ points }: { points: RunWindPoint[] }) {
               <div className="min-w-0 text-left">
                   <div className="flex flex-wrap items-baseline justify-start gap-x-2 gap-y-1">
                     <p className="weather-data whitespace-nowrap text-2xl leading-none text-foreground dark:text-foreground">{hasDirection ? point.wind.direction : "No dir"}</p>
-                    <p className="weather-data whitespace-nowrap text-xl leading-none tracking-[0.04em] text-foreground">{point.wind.speed}</p>
+                    <p className={`weather-data whitespace-nowrap text-xl leading-none tracking-[0.04em] ${tone.speedText}`}>{point.wind.speed}</p>
                   </div>
                   {point.wind.gust !== "-" ? <p className="weather-data mt-1.5 whitespace-nowrap text-xs leading-none text-muted-foreground dark:text-muted-foreground">gust {point.wind.gust}</p> : null}
               </div>
@@ -1332,6 +1333,17 @@ function RunWindCard({ points }: { points: RunWindPoint[] }) {
       </div>
     </section>
   );
+}
+
+function getRunWindClasses(tone: WindTone) {
+  const classes = {
+    light: { speedText: "text-wind-light" },
+    clean: { speedText: "text-wind-clean" },
+    medium: { speedText: "text-wind-medium" },
+    strong: { speedText: "text-wind-strong" },
+    wild: { speedText: "text-wind-wild" },
+  } satisfies Record<WindTone, { speedText: string }>;
+  return classes[tone];
 }
 
 function RunSourceAgeLink({ source }: { source: SourceLike }) {
@@ -1437,7 +1449,7 @@ function OffshoreWatersTable({
                     <span className="ml-1 text-sm text-muted-foreground dark:text-muted-foreground sm:text-base lg:text-xl">· {wind.direction}</span>
                   </p>
                   <p className="mt-1 text-[0.58rem] font-semibold uppercase leading-none tracking-[0.05em] text-warning dark:text-warning sm:mt-1.5 sm:text-xs lg:mt-2.5 lg:text-base">
-                    Gust <span className="weather-data text-[0.68rem] normal-case tracking-normal text-destructive dark:text-destructive sm:text-sm lg:text-xl">{wind.gust === "-" ? "—" : wind.gust}</span>
+                    Gust <span className="weather-data text-[0.68rem] normal-case tracking-normal text-wind-strong dark:text-wind-strong sm:text-sm lg:text-xl">{wind.gust === "-" ? "—" : wind.gust}</span>
                   </p>
                 </td>
               </tr>
