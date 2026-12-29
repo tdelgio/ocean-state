@@ -76,6 +76,7 @@
   --color-alert-foreground: var(--alert-foreground);
   --color-alert-wash: var(--alert-wash);
   --color-rain: var(--rain);
+  --color-rain-forecast: var(--rain-forecast);
   --color-rain-wash: var(--rain-wash);
   --color-swell-wash: var(--swell-wash);
   --color-gust-wash: var(--gust-wash);
@@ -161,6 +162,7 @@
   --alert-foreground: #8A3B0B;
   --alert-wash: #FBF1E4;
   --rain: #0B6F63;
+  --rain-forecast: #5E4578;
   --rain-wash: #EAF5F2;
   --swell-wash: var(--muted);
   --gust-wash: #FBF3E6;
@@ -243,6 +245,7 @@
   --alert-foreground: #F0B35A;
   --alert-wash: #2E2619;
   --rain: #5FC9B8;
+  --rain-forecast: #CDBBE3;
   --rain-wash: #1B2E2C;
   --swell-wash: var(--muted);
   --gust-wash: #33291B;

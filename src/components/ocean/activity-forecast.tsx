@@ -745,23 +745,30 @@ function ForecastMatrix({ slots }: { slots: ForecastMatrixSlot[] }) {
         <ForecastMatrixRow label="Swell" columns={columns} icon={Waves}>
           {slots.map((slot) => {
             const hasWaveDirection = isKnownCardinalDirection(slot.waveDirection);
+            const meta = [
+              slot.waveDirection !== "-" ? slot.waveDirection : "",
+              slot.period !== "-" ? slot.period : "",
+            ].filter(Boolean).join(" · ");
             return (
               <div key={`${slot.key}-swell`} className={`${cellBase} ${slot.isDayStart ? "border-l border-border dark:border-surface/18" : "border-l border-border/70 dark:border-surface/6"}`}>
                 {slot.swellHeight !== "-" || slot.period !== "-" || slot.waveDirection !== "-" ? (
-                  <div className="flex flex-col items-center justify-center text-muted-foreground dark:text-muted-foreground">
-                    <div className="flex items-center gap-1.5">
-                      {hasWaveDirection ? (
-                        <WindArrow degrees={cardinalToDegrees(slot.waveDirection)} mini className="text-muted-foreground dark:text-muted-foreground" />
-                      ) : null}
-                      <span className="weather-data text-xs font-semibold leading-none text-foreground dark:text-foreground">
-                        {slot.waveDirection !== "-" ? slot.waveDirection : "Swell"}
-                      </span>
-                    </div>
-                    <p className="weather-data mt-1.5 whitespace-nowrap text-[0.68rem] font-semibold leading-none">
-                      {[slot.swellHeight !== "-" ? `${slot.swellHeight} ft` : "", slot.period !== "-" ? `@ ${slot.period}` : ""]
-                        .filter(Boolean)
-                        .join(" ")}
-                    </p>
+                  <div className="flex flex-col items-center justify-center">
+                    {slot.swellHeight !== "-" ? (
+                      <p className={`weather-data text-xl leading-none ${getWaveHeightClass(slot.swellHeight)}`}>
+                        {slot.swellHeight}
+                        <span className="text-sm"> ft</span>
+                      </p>
+                    ) : null}
+                    {meta || hasWaveDirection ? (
+                      <div className="mt-1 flex items-center justify-center gap-1 text-muted-foreground dark:text-muted-foreground">
+                        {hasWaveDirection ? (
+                          <WindArrow degrees={cardinalToDegrees(slot.waveDirection)} mini className="text-muted-foreground dark:text-muted-foreground" />
+                        ) : null}
+                        {meta ? (
+                          <span className="weather-data text-[0.68rem] leading-none">{meta}</span>
+                        ) : null}
+                      </div>
+                    ) : null}
                   </div>
                 ) : (
                   <span className="weather-data text-xs text-muted-foreground dark:text-muted-foreground">—</span>
@@ -774,13 +781,21 @@ function ForecastMatrix({ slots }: { slots: ForecastMatrixSlot[] }) {
         <ForecastMatrixRow label="Rain" columns={columns} icon={CloudRain}>
           {slots.map((slot) => (
             <div key={`${slot.key}-rain`} className={`${cellBase} ${slot.isDayStart ? "border-l border-border dark:border-surface/18" : "border-l border-border/70 dark:border-surface/6"}`}>
-              <p className="weather-data max-w-[5.5rem] whitespace-normal text-center text-[0.7rem] leading-[1.3] text-rain">
+              <p className="weather-data max-w-[5.5rem] whitespace-normal text-center text-[0.7rem] leading-[1.3] text-rain-forecast">
                 {slot.rain}
               </p>
             </div>
           ))}
         </ForecastMatrixRow>
       </div>
+      <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 px-1 text-[0.62rem] font-semibold text-muted-foreground">
+        <span>Swell height:</span>
+        <span className="text-wave-small">&lt;3 ft</span>
+        <span className="text-wave-moderate">3–6 ft</span>
+        <span className="text-wave-solid">6–10 ft</span>
+        <span className="text-wave-large">10–15 ft</span>
+        <span className="text-wave-huge">15+ ft</span>
+      </p>
     </div>
   );
 }

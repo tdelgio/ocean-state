@@ -52,7 +52,8 @@ The first paint, viewport `themeColor`, and manifest still use `src/lib/brand-co
 | `wind-light` … `wind-wild` | Five-step wind speed scale |
 | `wave-small` … `wave-huge` | Five-step wave height scale for Live readings |
 | `wind-*-wash` | Forecast cell wash for each wind step |
-| `rain` / `rain-wash` | Rain row color |
+| `rain` / `rain-wash` | Rain status color |
+| `rain-forecast` | Muted lilac rain text in the forecast outlook table |
 | `swell-wash` / `gust-wash` | Swell and gust row washes |
 | `day-band-1` … `day-band-4` | Alternating forecast day columns |
 | `panel` | Inner data-group surface inside a card |
@@ -73,7 +74,7 @@ Live wave heights use buoy/swell feet, cool when small and warmer as the height 
 | `wave-large` | 10 ft to under 15 ft | `#C2410C` | `#FB9270` |
 | `wave-huge` | 15 ft and up | `#B42318` | `#F28B82` |
 
-A range such as `4-6 ft` uses the larger number. Tide heights and forecast-table cells are not part of this scale.
+A range such as `4-6 ft` uses the larger number. The forecast outlook swell row uses this scale. Tide heights do not.
 
 ## Literals that cannot be CSS
 
