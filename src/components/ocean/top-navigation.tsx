@@ -2,6 +2,7 @@ import Link from "next/link";
 import { MapPin, Waves } from "lucide-react";
 
 import { navItems } from "@/components/ocean/sidebar";
+import { EnableNotificationsButton } from "@/components/ocean/enable-notifications";
 import { ThemeToggle } from "@/components/ocean/theme-toggle";
 import { cn } from "@/lib/utils";
 
@@ -25,7 +26,10 @@ export function TopNavigation({
             </span>
           </span>
         </Link>
-        <ThemeToggle compact />
+        <div className="flex items-center gap-2">
+          <EnableNotificationsButton />
+          <ThemeToggle compact />
+        </div>
       </div>
       <nav className="mx-auto mt-4 flex w-full max-w-2xl items-center justify-between gap-0 overflow-hidden sm:justify-evenly sm:gap-4 sm:overflow-x-auto">
         {navItems.map((item) => (
@@ -33,7 +37,7 @@ export function TopNavigation({
             key={item.href}
             href={item.href === "/home" ? "/home?shore=north" : item.href}
             className={cn(
-              "group relative min-w-0 flex-1 border-b-2 border-transparent px-1 pb-2.5 pt-1 text-center text-[0.58rem] font-medium uppercase tracking-[0.05em] transition sm:flex-none sm:shrink-0 sm:px-4 sm:text-[0.72rem] sm:tracking-[0.11em]",
+              "group relative min-w-0 flex-1 whitespace-nowrap border-b-2 border-transparent px-0.5 pb-2.5 pt-1 text-center text-[0.7rem] font-medium uppercase tracking-[0.04em] transition sm:flex-none sm:shrink-0 sm:px-4 sm:text-[0.78rem] sm:tracking-[0.1em]",
               active === item.href
                 ? "text-foreground dark:text-foreground"
                 : "text-muted-foreground hover:text-foreground dark:text-muted-foreground dark:hover:text-foreground",

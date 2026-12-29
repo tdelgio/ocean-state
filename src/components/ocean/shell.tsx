@@ -1,7 +1,6 @@
 import { AlertBar } from "@/components/ocean/alert-bar";
 import { TopNavigation } from "@/components/ocean/top-navigation";
 import { LiveDataRefresh } from "@/components/ocean/live-data-refresh";
-import { EnableNotificationsButton } from "@/components/ocean/enable-notifications";
 import { InstallAppLink } from "@/components/ocean/install-app-link";
 import type { WeatherAlert } from "@/lib/ocean/types";
 import { Activity, Coffee } from "lucide-react";
@@ -44,7 +43,6 @@ export function OceanAppShell({
                   Data Health
                 </Link>
                 <InstallAppLink />
-                <EnableNotificationsButton />
                 <a
                   href={SUPPORT_OCEAN_STATE_URL}
                   target="_blank"

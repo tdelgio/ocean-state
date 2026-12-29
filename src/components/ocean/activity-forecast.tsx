@@ -1431,7 +1431,7 @@ function OffshoreWatersTable({
                   <OffshoreObservationTimeLink source={rowSource} />
                 </th>
                 <td className="px-1 py-3 align-middle">
-                  <p className="weather-data text-[1.85rem] leading-none text-primary">{swell?.value ?? "—"}</p>
+                  <p className={`weather-data text-[1.85rem] leading-none ${getWaveHeightClass(swell?.value)}`}>{swell?.value ?? "—"}</p>
                   {swellDisplay?.direction ? (
                     <div className="mt-1.5 flex items-center justify-center gap-1 text-sm leading-5 text-foreground">
                       {swellDisplay.degrees !== null ? (
@@ -1659,7 +1659,7 @@ function ChannelOceanMetric({
         Ocean
       </p>
       <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-primary dark:text-foreground">
-        <span className="weather-data text-3xl leading-none">{value}</span>
+        <span className={`weather-data text-3xl leading-none ${getWaveHeightClass(value)}`}>{value}</span>
       </div>
       <p className="mt-1 text-xs font-semibold leading-4 text-muted-foreground dark:text-muted-foreground">{detail}</p>
     </div>
