@@ -4,7 +4,7 @@ Ocean State colors are defined once in `src/app/globals.css` and exposed to Tail
 
 ## Drop in a new palette
 
-Edit only the five inputs at the top of `:root` in `src/app/globals.css`:
+Edit the five inputs at the top of `:root` in `src/app/globals.css`:
 
 ```css
 --palette-ink: #2B2F33;
@@ -14,7 +14,16 @@ Edit only the five inputs at the top of `:root` in `src/app/globals.css`:
 --palette-neutral: #565D64;
 ```
 
-Those five inputs set the starting point. Light and dark semantic tokens are then overridden where a chosen palette needs exact preview colors. Leave warning, danger, success, wind, rain, and alert colors distinct so those meanings stay stable.
+Light and dark brand and neutral tokens are derived from those five inputs. Dark mode also has two lift colors, because mixing the light-theme blues cannot produce the current dark primary and filled controls:
+
+```css
+--palette-primary-dark: #5AAED6;
+--palette-fill-dark: #2A8CBE;
+```
+
+Change the two dark lifts only when the dark blues need to move independently. Leave warning, danger, success, wind, rain, and alert colors distinct so those meanings stay stable. Card and inner-panel shadows are the `--elevation-card` and `--elevation-inner` tokens.
+
+The first paint, viewport `themeColor`, and manifest still use `src/lib/brand-colors.ts`. Update those literals to the new background colors when you swap a palette.
 
 ## Tokens
 
@@ -45,7 +54,9 @@ Those five inputs set the starting point. Light and dark semantic tokens are the
 | `rain` / `rain-wash` | Rain row color |
 | `swell-wash` / `gust-wash` | Swell and gust row washes |
 | `day-band-1` … `day-band-4` | Alternating forecast day columns |
+| `panel` | Inner data-group surface inside a card |
 | `shadow` | Elevation color used by card shadows |
+| `elevation-card` / `elevation-inner` | Faint outer-card and inner-panel shadows |
 
 Existing shadcn names (`background`, `foreground`, `primary`, `muted`, `border`, `accent`, `destructive`) were reused.
 
