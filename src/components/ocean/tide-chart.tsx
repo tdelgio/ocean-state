@@ -32,10 +32,11 @@ export function TideChart({
             <text
               x={label.labelX}
               y={label.labelY}
-              textAnchor={label.anchor}
+              textAnchor="middle"
               className="fill-foreground text-[13px] font-bold"
             >
-              {label.type === "high" ? "High" : "Low"} {formatTime(label.time)}
+              <tspan x={label.labelX} dy="0">{label.type === "high" ? "High" : "Low"}</tspan>
+              <tspan x={label.labelX} dy="14">{formatTime(label.time)}</tspan>
             </text>
           </g>
         ))}

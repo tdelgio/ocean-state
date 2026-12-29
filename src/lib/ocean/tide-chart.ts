@@ -26,10 +26,10 @@ export interface TideChartModel {
 }
 
 const WIDTH = 322;
-const HEIGHT = 176;
+const HEIGHT = 188;
 const PAD_X = 10;
-const PLOT_TOP = 34;
-const PLOT_BOTTOM = 118;
+const PLOT_TOP = 46;
+const PLOT_BOTTOM = 124;
 
 export function getTideChartWindow(nowMs: number, events: TideEvent[]): TideChartWindow | null {
   const timed = events
@@ -88,20 +88,19 @@ export function buildTideChartModel({
       const nearest = nearestPoint(plotted, event.ms);
       const x = xFor(event.ms);
       const y = nearest?.y ?? yFor(event.heightFt);
-      const text = `${event.type === "high" ? "High" : "Low"} ${formatTime(event.time)}`;
-      const width = text.length * 6.4;
-      const rawX = x;
-      const labelX = clamp(rawX, PAD_X + width / 2, WIDTH - PAD_X - width / 2);
-      const anchor: TideChartLabel["anchor"] = labelX <= PAD_X + width / 2 + 0.5 ? "start" : labelX >= WIDTH - PAD_X - width / 2 - 0.5 ? "end" : "middle";
-      const adjustedX = anchor === "start" ? PAD_X : anchor === "end" ? WIDTH - PAD_X : labelX;
+      const kind = event.type === "high" ? "High" : "Low";
+      const timeLabel = formatTime(event.time);
+      const text = `${kind} ${timeLabel}`;
+      const width = Math.max(kind.length, timeLabel.length) * 6.6;
+      const labelX = clamp(x, PAD_X + width / 2, WIDTH - PAD_X - width / 2);
       return {
         type: event.type,
         time: event.time,
         x,
         y,
-        labelX: adjustedX,
-        labelY: event.type === "high" ? 16 : HEIGHT - 8,
-        anchor,
+        labelX,
+        labelY: event.type === "high" ? 14 : HEIGHT - 22,
+        anchor: "middle" as const,
         text,
       };
     });
@@ -164,8 +163,8 @@ function separateLabels(labels: Array<TideChartLabel & { text: string }>) {
   for (let index = 1; index < sorted.length; index += 1) {
     const previous = sorted[index - 1];
     const current = sorted[index];
-    const previousWidth = previous.text.length * 6.4;
-    const currentWidth = current.text.length * 6.4;
+    const previousWidth = stackedLabelWidth(previous);
+    const currentWidth = stackedLabelWidth(current);
     const previousRight = previous.anchor === "end" ? previous.labelX : previous.anchor === "start" ? previous.labelX + previousWidth : previous.labelX + previousWidth / 2;
     const currentLeft = current.anchor === "start" ? current.labelX : current.anchor === "end" ? current.labelX - currentWidth : current.labelX - currentWidth / 2;
     if (currentLeft < previousRight + 6) {
@@ -174,6 +173,11 @@ function separateLabels(labels: Array<TideChartLabel & { text: string }>) {
     }
   }
   return sorted;
+}
+
+function stackedLabelWidth(label: TideChartLabel & { text: string }) {
+  const [kind, ...timeParts] = label.text.split(" ");
+  return Math.max(kind.length, timeParts.join(" ").length) * 6.6;
 }
 
 function clamp(value: number, min: number, max: number) {
