@@ -23,7 +23,6 @@ import {
   getCurrentSourceLabel,
   getForecastFallbackNote,
   getForecastMarineZoneLabel,
-  getForecastSwellZoneLabel,
   getPauwelaProxyNote,
   getSourceDisplayName,
 } from "@/lib/ocean/display-labels";
@@ -233,7 +232,7 @@ export function ExtendedForecastOverview({
   const forecastSource = getForecastSourceForRegion(snapshot, selectedRegion);
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-4">
+    <div className="mx-auto w-full max-w-5xl space-y-4">
       <PreserveForecastScroll />
       <section className="rounded-[1.15rem] bg-surface/58 p-2.5 shadow-card ring-1 ring-border/70 dark:bg-card/72 dark:ring-surface/10 sm:p-4">
         <div className="flex items-center justify-between gap-3 border-b border-border/75 px-0.5 pb-2.5 dark:border-surface/12">
@@ -604,37 +603,272 @@ function ModelTimeline({
   region: ForecastRegion;
 }) {
   const regionConfig = getForecastRegionConfig(region);
-  const zone = regionConfig.zone;
-  const windows = snapshot.shoreForecastWindows[region];
-  const days = buildFiveDayForecast(
-    windows,
-    zone,
-    snapshot.marineForecastDays[zone],
-  );
-  const slots = buildForecastMatrixSlots(windows, days, snapshot, region);
-  const usesLocalPointForecast = (region === "south" || region === "west") && hasUsableForecastWindows(windows);
-  const localSourceLabel = region === "south" ? "Kihei local forecast" : "West Maui local forecast";
+  const periods = snapshot.marineForecastDays[regionConfig.zone];
 
   return (
-    <section className="overflow-hidden">
-      <div className="mb-2 flex flex-wrap items-end gap-2 px-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground dark:text-muted-foreground">
-            4 day outlook
-          </span>
-          {usesLocalPointForecast ? (
-            <>
-              <ForecastZoneSourceChip source={getForecastTimelineSource(windows)} label={localSourceLabel} />
-              <ForecastZoneSourceChip source={getForecastMarineSource(snapshot, regionConfig.zone)} label={getForecastSwellZoneLabel(regionConfig.zone)} />
-            </>
-          ) : (
-            <ForecastZoneSourceChip source={getForecastMarineSource(snapshot, regionConfig.zone)} label={getForecastMarineZoneLabel(regionConfig.zone)} />
-          )}
+    <ForecastOutlook
+      periods={periods}
+      zoneLabel={getForecastMarineZoneLabel(regionConfig.zone)}
+    />
+  );
+}
+
+type OutlookWave = {
+  label: string;
+  heightFt: number;
+  period: string;
+  direction: string;
+  trend: string | null;
+};
+
+type OutlookPeriod = {
+  key: string;
+  dayLabel: string;
+  dayKey: string;
+  dayStart: boolean;
+  daySpan: number;
+  part: string;
+  windSpeed: string;
+  windDirection: string;
+  windKt: number | null;
+  waves: OutlookWave[];
+  silhouetteFt: number | null;
+  rain: string | null;
+};
+
+function ForecastOutlook({ periods, zoneLabel }: { periods: MarineForecastDay[]; zoneLabel: string }) {
+  const slots = buildOutlookPeriods(periods);
+  if (!slots.length) {
+    return <p className="px-1 text-sm font-semibold text-muted-foreground">Forecast unavailable</p>;
+  }
+
+  const maxWind = Math.max(...slots.map((slot) => slot.windKt ?? 0), 0);
+  const dayGroups = slots.reduce<Array<{ label: string; span: number; tone: number }>>((groups, slot) => {
+    if (slot.dayStart) groups.push({ label: slot.dayLabel, span: slot.daySpan, tone: groups.length });
+    return groups;
+  }, []);
+
+  return (
+    <section>
+      <div className="mb-3 flex items-baseline justify-between gap-3 px-1">
+        <h2 className="text-sm font-semibold uppercase tracking-[0.08em] text-foreground">5 day outlook</h2>
+        <p className="text-xs text-muted-foreground">{zoneLabel}</p>
+      </div>
+      <div className="overflow-x-auto pb-1">
+        <div
+          className="relative grid w-max md:w-full"
+          style={{ gridTemplateColumns: `3.4rem repeat(${slots.length}, minmax(5.4rem, 1fr))` }}
+        >
+          <div />
+          {dayGroups.map((group, index) => (
+            <div
+              key={`${group.label}-${index}`}
+              className={`px-1 pb-1 pt-2 text-center text-sm font-semibold text-foreground ${group.tone % 2 === 0 ? "rounded-t-xl bg-surface/70 dark:bg-surface/40" : ""}`}
+              style={{ gridColumn: `span ${group.span}` }}
+            >
+              {group.label}
+            </div>
+          ))}
+          <div />
+          {slots.map((slot) => (
+            <div key={`${slot.key}-part`} className="px-1 pb-2 text-center text-xs text-muted-foreground">
+              {slot.part}
+            </div>
+          ))}
+
+          <OutlookRowLabel label="Wind" />
+          {slots.map((slot) => {
+            const bar = slot.windKt !== null && maxWind > 0 ? Math.max(18, Math.round((slot.windKt / maxWind) * 100)) : 0;
+            return (
+              <div key={`${slot.key}-wind`} className="flex flex-col items-center px-1 pb-3 pt-2">
+                <div className="flex h-11 w-7 items-end justify-center">
+                  {bar > 0 ? <span className="w-full rounded-t-md bg-gradient-to-b from-primary/65 to-primary/10" style={{ height: `${bar}%` }} /> : null}
+                </div>
+                <p className="weather-data mt-2 text-center text-[0.95rem] leading-tight text-foreground">
+                  {slot.windSpeed}
+                  {slot.windKt !== null ? <span className="text-xs"> kt</span> : null}
+                </p>
+                {slot.windDirection !== "-" ? (
+                  <p className="mt-1 inline-flex items-center gap-1 text-xs text-muted-foreground">
+                    {isKnownCardinalDirection(slot.windDirection) ? (
+                      <WindArrow degrees={cardinalToDegrees(slot.windDirection)} compact className="text-muted-foreground" />
+                    ) : null}
+                    {slot.windDirection}
+                  </p>
+                ) : null}
+              </div>
+            );
+          })}
+
+          <div className="relative col-span-full" style={{ gridColumn: "1 / -1" }}>
+            <div className="pointer-events-none absolute inset-y-0 left-[3.4rem] right-0">
+              <SwellSilhouette heights={slots.map((slot) => slot.silhouetteFt)} />
+            </div>
+            <div className="relative grid" style={{ gridTemplateColumns: `3.4rem repeat(${slots.length}, minmax(5.4rem, 1fr))` }}>
+              <OutlookRowLabel label="Swell" />
+              {slots.map((slot) => (
+                <div key={`${slot.key}-swell`} className="relative z-10 flex flex-col items-center gap-2 px-1 pb-3 pt-2">
+                  {slot.waves.length ? slot.waves.map((wave) => (
+                    <div key={`${slot.key}-${wave.label}-${wave.direction}-${wave.period}`} className="flex flex-col items-center">
+                      {slot.waves.length > 1 ? (
+                        <p className="text-[0.52rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{wave.label}</p>
+                      ) : null}
+                      <p className="weather-data text-[1.7rem] leading-none text-primary">
+                        {wave.heightFt}
+                        <span className="ml-0.5 text-sm">ft</span>
+                      </p>
+                      <div className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
+                        {isKnownCardinalDirection(wave.direction) ? (
+                          <SwellArrow degrees={cardinalToDegrees(wave.direction)} size={13} thin className="text-muted-foreground" />
+                        ) : null}
+                        <span>{wave.direction}</span>
+                        <span aria-hidden>·</span>
+                        <span>{wave.period}</span>
+                      </div>
+                      {wave.trend ? <p className="mt-1 text-[0.68rem] font-semibold text-foreground">{wave.trend}</p> : <span className="mt-1 h-[1.05rem]" />}
+                    </div>
+                  )) : (
+                    <span className="text-xs text-muted-foreground">—</span>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <OutlookRowLabel label="Rain" />
+          {slots.map((slot) => (
+            <p key={`${slot.key}-rain`} className="px-1.5 pb-3 pt-1 text-center text-[0.68rem] leading-4 text-muted-foreground">
+              {slot.rain ?? ""}
+            </p>
+          ))}
         </div>
       </div>
-      <ForecastMatrix slots={slots} />
+      <p className="mt-2 px-1 text-right text-[0.68rem] text-muted-foreground md:hidden">Swipe to see more →</p>
+      <p className="sr-only">
+        {slots.map((slot) => `${slot.dayLabel} ${slot.part}: wind ${slot.windSpeed} ${slot.windDirection}, ${slot.waves.map((wave) => `${wave.label} ${wave.heightFt} ft ${wave.direction} ${wave.period}${wave.trend ? ` ${wave.trend}` : ""}`).join(", ")}${slot.rain ? `, ${slot.rain}` : ""}`).join(". ")}
+      </p>
     </section>
   );
+}
+
+function OutlookRowLabel({ label }: { label: string }) {
+  return (
+    <div className="flex items-center px-1 text-[0.62rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+      {label}
+    </div>
+  );
+}
+
+function SwellSilhouette({ heights }: { heights: Array<number | null> }) {
+  const usable = heights.map((height, index) => ({ height, index })).filter((item): item is { height: number; index: number } => item.height !== null);
+  if (usable.length < 2) return null;
+  const width = 100;
+  const height = 100;
+  const max = Math.max(...usable.map((item) => item.height), 1);
+  const points = heights.map((value, index) => {
+    const x = ((index + 0.5) / heights.length) * width;
+    const y = value === null ? height : 18 + (1 - value / max) * 52;
+    return { x, y };
+  });
+  const line = points.map((point, index) => {
+    if (index === 0) return `M ${point.x} ${point.y}`;
+    const prev = points[index - 1];
+    const mid = (prev.x + point.x) / 2;
+    return `C ${mid} ${prev.y}, ${mid} ${point.y}, ${point.x} ${point.y}`;
+  }).join(" ");
+  const fill = `${line} L ${points.at(-1)?.x ?? width} ${height} L ${points[0]?.x ?? 0} ${height} Z`;
+
+  return (
+    <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden>
+      <path d={fill} className="fill-primary/20" />
+      <path d={line} className="fill-none stroke-primary/40" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}
+
+function buildOutlookPeriods(periods: MarineForecastDay[]): OutlookPeriod[] {
+  const dated = periods.map((period) => ({
+    period,
+    date: getMarinePeriodDate(period.dayLabel, period.source.observedAt),
+  }));
+  const counts = new Map<string, number>();
+  for (const item of dated) {
+    const key = formatHawaiiDateKey(item.date);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+
+  return dated.map(({ period, date }, index) => {
+    const dayKey = formatHawaiiDateKey(date);
+    const previous = dated[index - 1]?.period;
+    const waves = (period.waveComponents ?? []).map((component) => {
+      const previousMatch = previous?.waveComponents?.find((candidate) =>
+        candidate.directionCardinal === component.directionCardinal && forecastComponentLabel(candidate.periodSec) === forecastComponentLabel(component.periodSec),
+      ) ?? previous?.waveComponents?.find((candidate) => forecastComponentLabel(candidate.periodSec) === forecastComponentLabel(component.periodSec));
+      const change = previousMatch ? classifyOutlookTrend(component.heightFt, previousMatch.heightFt) : null;
+      return {
+        label: forecastComponentLabel(component.periodSec),
+        heightFt: component.heightFt,
+        period: `${component.periodSec}s`,
+        direction: component.directionCardinal ?? "—",
+        trend: change,
+      };
+    });
+    const windSpeed = formatOutlookWindSpeed(period.wind, period.summary);
+    return {
+      key: `${period.dayLabel}-${index}`,
+      dayLabel: formatOutlookDayLabel(date),
+      dayKey,
+      dayStart: index === 0 || formatHawaiiDateKey(dated[index - 1].date) !== dayKey,
+      daySpan: counts.get(dayKey) ?? 1,
+      part: formatMarinePeriodLabel(period.dayLabel),
+      windSpeed: windSpeed.label,
+      windDirection: period.wind.directionCardinal ?? "-",
+      windKt: windSpeed.kt,
+      waves,
+      silhouetteFt: waves.length ? Math.max(...waves.map((wave) => wave.heightFt)) : null,
+      rain: period.rainSummary ? formatMarineRainCell(period.rainSummary).replace(/^-$/, "") || null : null,
+    };
+  });
+}
+
+function formatOutlookDayLabel(date: Date) {
+  const todayKey = formatHawaiiDateKey(getHawaiiTodayDate());
+  const dateKey = formatHawaiiDateKey(date);
+  if (dateKey === todayKey) return "Today";
+  const tomorrow = new Date(getHawaiiTodayDate().getTime() + 24 * 60 * 60 * 1000);
+  if (dateKey === formatHawaiiDateKey(tomorrow)) return "Tomorrow";
+  return new Intl.DateTimeFormat("en-US", {
+    weekday: "short",
+    month: "numeric",
+    day: "numeric",
+    timeZone: "Pacific/Honolulu",
+  }).format(date);
+}
+
+function formatOutlookWindSpeed(wind: MarineForecastDay["wind"], summary?: string | null) {
+  if (wind.speedRangeKt) {
+    const low = Math.round(wind.speedRangeKt[0]);
+    const high = Math.round(wind.speedRangeKt[1]);
+    return { label: `${low}–${high}`, kt: high };
+  }
+  const upToMatch = summary?.match(/\bwinds?\s+(?:[a-z]+(?:\s+[a-z]+)?\s+)?to\s+(\d+(?:\.\d+)?)\s+knots?/i);
+  if (upToMatch) {
+    const kt = Math.round(Number.parseFloat(upToMatch[1]));
+    return { label: `Up to ${kt}`, kt };
+  }
+  if (wind.speedKt !== null) {
+    const kt = Math.round(wind.speedKt);
+    return { label: `${kt}`, kt };
+  }
+  return { label: formatMarineWindSpeed(wind, summary), kt: null };
+}
+
+function classifyOutlookTrend(currentFt: number, previousFt: number) {
+  const delta = currentFt - previousFt;
+  const threshold = Math.max(0.5, Math.abs(previousFt) * 0.1);
+  if (delta >= threshold) return "Rising";
+  if (delta <= -threshold) return "Dropping";
+  return "Holding";
 }
 
 type ForecastMatrixSlot = {

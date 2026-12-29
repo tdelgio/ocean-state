@@ -132,7 +132,6 @@ function parseZone(text: string, zoneId: string, source: SourceMeta): MarineFore
     .split(/\n\s*\.(?=[A-Z][A-Z ]+\.\.\.)/)
     .map((entry) => entry.match(/^([A-Z ]+)\.\.\.([\s\S]*)/)?.slice(1))
     .filter((entry): entry is [string, string] => Boolean(entry))
-    .slice(0, 8)
     .map(([dayLabel, body]) => {
       const waveComponents = parseWaveComponents(body);
       const period = {

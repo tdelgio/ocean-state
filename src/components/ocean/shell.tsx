@@ -25,8 +25,8 @@ export function OceanAppShell({
       <AlertBar alerts={alerts} />
       <div className="relative flex min-h-screen min-w-0">
         <div className="flex min-h-screen min-w-0 flex-1 flex-col">
-          <section className={`mx-auto w-full min-w-0 px-3 py-5 sm:px-6 lg:px-8 ${active === "/harbors" || active === "/channels" ? "max-w-5xl" : "max-w-2xl"}`}>{children}</section>
-          <footer className={`mx-auto mt-auto w-full px-3 pb-6 pt-5 sm:px-6 lg:px-8 ${active === "/harbors" || active === "/channels" ? "max-w-5xl" : "max-w-2xl"}`}>
+          <section className={`mx-auto w-full min-w-0 px-3 py-5 sm:px-6 lg:px-8 ${active === "/harbors" || active === "/channels" || active === "/forecast" ? "max-w-5xl" : "max-w-2xl"}`}>{children}</section>
+          <footer className={`mx-auto mt-auto w-full px-3 pb-6 pt-5 sm:px-6 lg:px-8 ${active === "/harbors" || active === "/channels" || active === "/forecast" ? "max-w-5xl" : "max-w-2xl"}`}>
             <div className="border-t border-primary/12 pt-4 dark:border-surface/12">
               <p className="max-w-xl text-xs font-medium leading-5 text-muted-foreground dark:text-muted-foreground">
                 Ocean State translates NOAA observations and forecasts into a clearer view of ocean conditions. Sources may be delayed.
