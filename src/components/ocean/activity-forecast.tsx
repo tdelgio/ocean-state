@@ -1760,30 +1760,26 @@ function formatChannelRainSummary(summary: string | null) {
   };
 }
 
-function ConditionMetric({
-  icon: Icon,
-  label,
+function HarborWaveMetric({
   value,
   detail,
   source,
 }: {
-  icon?: ElementType;
-  label: string;
   value: string;
   detail: string;
   source?: SourceLike;
 }) {
   return (
-    <div className="ocean-panel border px-3 py-2">
-      <div className="flex flex-col items-start gap-2">
-        <p className="flex items-center gap-1.5 text-[0.62rem] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-          {Icon ? <Icon className="size-3.5 shrink-0" /> : null}
-          {label}
-        </p>
-        {source ? <SourceFreshnessBadge source={source} compact /> : null}
+    <div className="ocean-panel border px-3 py-3">
+      <p className="inline-flex items-center gap-1.5 text-[0.64rem] font-semibold uppercase tracking-[0.1em] text-muted-foreground dark:text-muted-foreground">
+        <Waves className="size-3.5 shrink-0" />
+        Entry swell
+      </p>
+      {source ? <div className="mt-2"><SourceFreshnessBadge source={source} compact /></div> : null}
+      <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+        <span className={`weather-data text-3xl leading-none ${getWaveHeightClass(value)}`}>{value}</span>
       </div>
-      <p className="weather-data mt-1 text-lg leading-none text-foreground">{value}</p>
-      <p className="mt-1 text-xs font-semibold text-muted-foreground">{detail}</p>
+      <p className="mt-1 text-xs font-semibold leading-4 text-muted-foreground dark:text-muted-foreground">{detail}</p>
     </div>
   );
 }
@@ -1873,29 +1869,27 @@ function HarborWindCard({
     <article className="ocean-card rounded-2xl border p-4">
       <div className="flex flex-col items-start gap-2 sm:flex-row sm:justify-between sm:gap-3">
         <div>
-          <p className="text-lg font-semibold leading-tight text-foreground">{harbor.name}</p>
-          <p className="mt-1 text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">{harbor.side} side</p>
+          <p className="text-2xl font-semibold uppercase leading-none tracking-[0.04em] text-foreground">{harbor.name}</p>
+          <p className="mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">{harbor.side} side</p>
         </div>
-        <SourceFreshnessBadge source={harbor.observation.source} compact />
       </div>
-      <div className={`ocean-panel mt-4 flex items-start gap-3 border p-4 ${classes.card}`}>
-        <div className="flex items-center gap-3">
-          <WindArrow degrees={wind.degrees} className={classes.text} />
+      <div className={`ocean-panel mt-4 border p-4 ${classes.card}`}>
+        <div className="mb-3 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <SourceFreshnessBadge source={harbor.observation.source} compact />
+        </div>
+        <div className="flex items-center gap-4">
+          <WindArrow degrees={wind.degrees} large className={classes.text} />
           <div>
-            <p className={`weather-data text-4xl leading-none ${classes.text}`}>{wind.direction}</p>
-            <p className={`weather-data mt-1 text-xl ${classes.speedText}`}>{wind.speed}</p>
-            {wind.gust !== "-" ? (
-              <p className={`mt-2 ${classes.badge} weather-data`}>
-                gust {wind.gust}
-              </p>
-            ) : null}
+            <p className={`weather-data text-5xl leading-none ${classes.text}`}>{wind.direction}</p>
+            <p className={`weather-data mt-2 text-2xl ${classes.speedText}`}>{wind.speed}</p>
+            {wind.gust !== "-" ? <p className={`mt-2 ${classes.badge} weather-data`}>gust {wind.gust}</p> : null}
           </div>
         </div>
       </div>
-      <div className="mt-4 grid gap-2 sm:grid-cols-2">
-        <ConditionMetric icon={Navigation} label="Entry swell" value={entrySwell.value} detail={entrySwell.detail} source={entrySwell.source} />
-        <ConditionMetric icon={Waves} label="Tide" value={formatTideTrend(tide.trend)} detail={formatNextTide(tide)} source={tide.source} />
-        <ConditionMetric icon={CloudRain} label="Rain / Visibility" value={formatRain(forecastWindows)} detail={getRainImpact(forecastWindows)} source={forecastWindows[0]?.source} />
+      <div className="mt-3 grid gap-2 sm:grid-cols-3">
+        <HarborWaveMetric value={entrySwell.value} detail={entrySwell.detail} source={entrySwell.source} />
+        <ChannelQuickMetric icon={Waves} label="Tide" value={formatTideTrend(tide.trend)} detail={formatNextTide(tide)} />
+        <ChannelQuickMetric icon={CloudRain} label="Rain / Visibility" value={formatRain(forecastWindows)} detail={getRainImpact(forecastWindows)} />
       </div>
       <HarborVesselActivity harborName={harbor.name} vessels={vessels} />
     </article>
