@@ -67,6 +67,11 @@
   --color-wind-medium-wash: var(--wind-medium-wash);
   --color-wind-strong-wash: var(--wind-strong-wash);
   --color-wind-wild-wash: var(--wind-wild-wash);
+  --color-wave-small: var(--wave-small);
+  --color-wave-moderate: var(--wave-moderate);
+  --color-wave-solid: var(--wave-solid);
+  --color-wave-large: var(--wave-large);
+  --color-wave-huge: var(--wave-huge);
   --color-alert: var(--alert);
   --color-alert-foreground: var(--alert-foreground);
   --color-alert-wash: var(--alert-wash);
@@ -147,6 +152,11 @@
   --wind-medium-wash: #FFF4E8;
   --wind-strong-wash: #FDECE6;
   --wind-wild-wash: #F8EEF8;
+  --wave-small: #0F6E86;
+  --wave-moderate: #0F766E;
+  --wave-solid: #B45309;
+  --wave-large: #C2410C;
+  --wave-huge: #B42318;
   --alert: #8A3B0B;
   --alert-foreground: #8A3B0B;
   --alert-wash: #FBF1E4;
@@ -224,6 +234,11 @@
   --wind-medium-wash: #312414;
   --wind-strong-wash: #341B14;
   --wind-wild-wash: #281628;
+  --wave-small: #67D8EE;
+  --wave-moderate: #5EEAD4;
+  --wave-solid: #F0B35A;
+  --wave-large: #FB9270;
+  --wave-huge: #F28B82;
   --alert: #F0B35A;
   --alert-foreground: #F0B35A;
   --alert-wash: #2E2619;

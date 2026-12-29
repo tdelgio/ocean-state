@@ -2117,14 +2117,14 @@ function LiveSeaInlineCard({
           <p className="text-[0.68rem] font-semibold uppercase tracking-[0.13em] text-muted-foreground dark:text-muted-foreground">
             Waimea Bay · Oʻahu
           </p>
-          <p className="weather-data mt-2 text-4xl leading-none text-primary dark:text-foreground">
+          <p className={`weather-data mt-2 text-4xl leading-none ${getWaveHeightClass(waimeaSignal.height)}`}>
             {waimeaSignal.height}
           </p>
           <SeaEnergyMeta meta={`${waimeaSignal.period} · ${waimeaSignal.direction}`} />
-          <p className="mt-3 text-xs leading-5 text-muted-foreground dark:text-muted-foreground">
-            Possible Maui arrival in about {waimeaSignal.arrivalHours}h · trend signal, not Maui wave height
-          </p>
         </div>
+        <p className="mt-2 px-1 text-xs leading-5 text-muted-foreground dark:text-muted-foreground">
+          Possible Maui arrival in about {waimeaSignal.arrivalHours}h · trend signal, not Maui wave height
+        </p>
       </section>
     );
   }
@@ -2155,7 +2155,7 @@ function LiveSeaInlineCard({
           <p className="text-[0.68rem] font-semibold uppercase tracking-[0.13em] text-muted-foreground dark:text-muted-foreground">
             Wind Swell
           </p>
-          <p className="weather-data mt-2 text-4xl leading-none text-primary dark:text-foreground">
+          <p className={`weather-data mt-2 text-4xl leading-none ${getWaveHeightClass(bumpEnergy?.height)}`}>
             {bumpEnergy?.height}
           </p>
           <SeaEnergyMeta meta={bumpDetail} />
@@ -2167,7 +2167,7 @@ function LiveSeaInlineCard({
           <p className="text-[0.68rem] font-semibold uppercase tracking-[0.13em] text-muted-foreground dark:text-muted-foreground">
             Groundswell
           </p>
-          <p className="weather-data mt-2 text-4xl leading-none text-primary dark:text-foreground">
+          <p className={`weather-data mt-2 text-4xl leading-none ${getWaveHeightClass(groundswell.height)}`}>
             {groundswell.height}
           </p>
           <SeaEnergyMeta meta={groundswell.meta} />
@@ -2179,15 +2179,15 @@ function LiveSeaInlineCard({
             <p className="text-[0.68rem] font-semibold uppercase tracking-[0.13em] text-muted-foreground dark:text-muted-foreground">
               Forecast seas
             </p>
-            <p className="weather-data mt-2 text-3xl leading-tight text-primary dark:text-foreground">
+            <p className={`weather-data mt-2 text-3xl leading-tight ${getWaveHeightClass(forecastToday.seas)}`}>
               {forecastToday.seas}
             </p>
-            {forecastToday.summary ? (
-              <p className="mt-2 text-sm leading-5 text-muted-foreground dark:text-muted-foreground">
-                {forecastToday.summary}
-              </p>
-            ) : null}
           </div>
+        ) : null}
+        {hasForecastSeas && !hasBumpEnergy && !hasGroundswell && forecastToday.summary ? (
+          <p className="mt-2 px-1 text-xs leading-5 text-muted-foreground dark:text-muted-foreground">
+            {forecastToday.summary}
+          </p>
         ) : null}
       </div>
     </section>
@@ -2779,6 +2779,17 @@ function getRainImpact(windows: ForecastWindow[]) {
   if (Number.isFinite(rainNumber) && rainNumber >= 25)
     return "Passing showers possible";
   return "Low shower impact";
+}
+
+function getWaveHeightClass(value: string | null | undefined) {
+  const matches = value?.match(/\d+(?:\.\d+)?/g) ?? [];
+  const heightFt = matches.length ? Math.max(...matches.map(Number)) : null;
+  if (heightFt === null || !Number.isFinite(heightFt)) return "text-foreground";
+  if (heightFt >= 15) return "text-wave-huge";
+  if (heightFt >= 10) return "text-wave-large";
+  if (heightFt >= 6) return "text-wave-solid";
+  if (heightFt >= 3) return "text-wave-moderate";
+  return "text-wave-small";
 }
 
 function getWindToneFromText(speed: string, gust?: string): WindTone {

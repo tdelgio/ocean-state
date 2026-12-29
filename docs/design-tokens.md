@@ -50,6 +50,7 @@ The first paint, viewport `themeColor`, and manifest still use `src/lib/brand-co
 | `success` | Healthy status |
 | `destructive` | Destructive actions |
 | `wind-light` … `wind-wild` | Five-step wind speed scale |
+| `wave-small` … `wave-huge` | Five-step wave height scale for Live readings |
 | `wind-*-wash` | Forecast cell wash for each wind step |
 | `rain` / `rain-wash` | Rain row color |
 | `swell-wash` / `gust-wash` | Swell and gust row washes |
@@ -59,6 +60,20 @@ The first paint, viewport `themeColor`, and manifest still use `src/lib/brand-co
 | `elevation-card` / `elevation-inner` | Faint outer-card and inner-panel shadows |
 
 Existing shadcn names (`background`, `foreground`, `primary`, `muted`, `border`, `accent`, `destructive`) were reused.
+
+## Wave height bands
+
+Live wave heights use buoy/swell feet, cool when small and warmer as the height grows:
+
+| Band | Height | Light | Dark |
+| --- | --- | --- | --- |
+| `wave-small` | under 3 ft | `#0F6E86` | `#67D8EE` |
+| `wave-moderate` | 3 ft to under 6 ft | `#0F766E` | `#5EEAD4` |
+| `wave-solid` | 6 ft to under 10 ft | `#B45309` | `#F0B35A` |
+| `wave-large` | 10 ft to under 15 ft | `#C2410C` | `#FB9270` |
+| `wave-huge` | 15 ft and up | `#B42318` | `#F28B82` |
+
+A range such as `4-6 ft` uses the larger number. Tide heights and forecast-table cells are not part of this scale.
 
 ## Literals that cannot be CSS
 
