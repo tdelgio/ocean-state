@@ -1,5 +1,5 @@
 import { mockBumpEnergyObservation, mockGroundswellObservation, mockSwellObservation } from "./mock-data";
-import type { SeaEnergyObservation, SourceMeta, SwellObservation, WindObservation } from "./types";
+import type { SeaEnergyObservation, SourceMeta, SpectralHeightSample, SwellObservation, WaveHeightSample, WindObservation } from "./types";
 
 const NDBC_REALTIME_BASE_URL = "https://www.ndbc.noaa.gov/data/realtime2";
 const NDBC_LATEST_OBS_BASE_URL = "https://www.ndbc.noaa.gov/data/latest_obs";
@@ -92,6 +92,8 @@ export async function getNdbcObservations(stationId: string): Promise<{
   swell: SwellObservation;
   bumpEnergy: SeaEnergyObservation;
   groundswell: SeaEnergyObservation;
+  waveHistory: WaveHeightSample[];
+  spectralHistory: SpectralHeightSample[];
 }> {
   try {
     const { text, fetchedAt } = await fetchNdbcRealtime(stationId);
@@ -105,6 +107,8 @@ export async function getNdbcObservations(stationId: string): Promise<{
           swell: withError(mockSwellObservation, stationId, unavailableRealtimeError),
           bumpEnergy: withSeaEnergyError(mockBumpEnergyObservation, stationId, unavailableRealtimeError),
           groundswell: withSeaEnergyError(mockGroundswellObservation, stationId, unavailableRealtimeError),
+          waveHistory: [],
+          spectralHistory: [],
         };
       }
       throw new Error(`NDBC ${stationId} had no parseable realtime rows`);
@@ -131,6 +135,7 @@ export async function getNdbcObservations(stationId: string): Promise<{
       source: swellSource,
     };
     const spectral = await getNdbcSpectralPartitions(stationId, swell);
+    const spectralHistory = await getNdbcSpectralHistory(stationId);
 
     return {
       wind: {
@@ -143,6 +148,8 @@ export async function getNdbcObservations(stationId: string): Promise<{
       swell,
       bumpEnergy: spectral.bumpEnergy,
       groundswell: spectral.groundswell,
+      waveHistory: parseNdbcWaveHistory(text),
+      spectralHistory,
     };
   } catch (error) {
     const latestObservationWind = await getNdbcLatestObservationWind(stationId);
@@ -151,6 +158,8 @@ export async function getNdbcObservations(stationId: string): Promise<{
       swell: withError(mockSwellObservation, stationId, error),
       bumpEnergy: withSeaEnergyError(mockBumpEnergyObservation, stationId, error),
       groundswell: withSeaEnergyError(mockGroundswellObservation, stationId, error),
+      waveHistory: [],
+      spectralHistory: [],
     };
   }
 }
@@ -233,6 +242,30 @@ export function parseNdbcStationPageWind(html: string, stationId: string): WindO
   };
 }
 
+async function getNdbcSpectralHistory(stationId: string): Promise<SpectralHeightSample[]> {
+  try {
+    return parseNdbcSpectralHistory(await fetchNdbcSpectralText(stationId));
+  } catch {
+    return [];
+  }
+}
+
+export function parseNdbcSpectralHistory(text: string): SpectralHeightSample[] {
+  return text
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith("#"))
+    .flatMap((line) => {
+      const parsed = parseLatestNdbcSpectralRow(line);
+      if (!parsed) return [];
+      return [{
+        observedAt: parsed.observedAt,
+        bumpHeightFt: spectralHeightFeet(parsed.samples, 4, 9),
+        groundswellHeightFt: spectralHeightFeet(parsed.samples, 10, Infinity),
+      }];
+    });
+}
+
 async function getNdbcSpectralPartitions(stationId: string, swell: SwellObservation): Promise<NdbcSpectralPartition> {
   try {
     const text = await fetchNdbcSpectralText(stationId);
@@ -267,6 +300,23 @@ async function getNdbcSpectralPartitions(stationId: string, swell: SwellObservat
   } catch {
     return partitionFromStandardSwell(swell);
   }
+}
+
+export function parseNdbcWaveHistory(text: string): WaveHeightSample[] {
+  return text
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith("#"))
+    .map((line) => line.split(/\s+/))
+    .flatMap((row) => {
+      const heightFt = metersToFeet(numberOrNull(row[8]));
+      if (heightFt === null || row.length < 9) return [];
+      return [{
+        observedAt: parseNdbcTimestamp(row),
+        heightFt,
+        periodSec: numberOrNull(row[9]),
+      }];
+    });
 }
 
 export function parseLatestNdbcRow(text: string): NdbcParsedRow | null {

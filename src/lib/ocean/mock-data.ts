@@ -153,6 +153,8 @@ export const mockShoreObservations: Record<"north" | "south" | "west", ShoreOcea
     swell: mockSwellObservation,
     groundswell: mockGroundswellObservation,
     bumpEnergy: mockBumpEnergyObservation,
+    waveHistory: [],
+    spectralHistory: [],
   },
   south: {
     shoreId: "south",
@@ -169,6 +171,8 @@ export const mockShoreObservations: Record<"north" | "south" | "west", ShoreOcea
     swell: mockSouthSwellObservation,
     groundswell: mockSouthGroundswellObservation,
     bumpEnergy: mockSouthBumpEnergyObservation,
+    waveHistory: [],
+    spectralHistory: [],
   },
   west: {
     shoreId: "west",
@@ -185,6 +189,8 @@ export const mockShoreObservations: Record<"north" | "south" | "west", ShoreOcea
     swell: mockSouthSwellObservation,
     groundswell: mockSouthGroundswellObservation,
     bumpEnergy: mockSouthBumpEnergyObservation,
+    waveHistory: [],
+    spectralHistory: [],
   },
 };
 
@@ -494,6 +500,8 @@ export function createMockOceanSnapshot(route: RouteConfig = malikoNorthShoreRou
       stationId: "51201",
       swell: mockOpenOceanNwSwellObservation,
       groundswell: mockOpenOceanNwGroundswellObservation,
+      waveHistory: [],
+      spectralHistory: [],
     },
     offshoreObservations: mockOffshoreObservations,
     coastalWinds: mockCoastalWinds,

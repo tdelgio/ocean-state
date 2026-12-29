@@ -1,7 +1,10 @@
 import Link from "next/link";
 import type { ElementType, ReactNode } from "react";
 import {
+  ArrowDownRight,
+  ArrowRight,
   ArrowUp,
+  ArrowUpRight,
   AlertTriangle,
   CloudRain,
   Compass,
@@ -24,6 +27,13 @@ import {
   getSourceDisplayName,
 } from "@/lib/ocean/display-labels";
 import { getHomeWindKind, isForecastWindSource, isLiveWindSource } from "@/lib/ocean/live-wind";
+import {
+  formatSwellTrend,
+  parseHeightFeet,
+  trendFromForecast,
+  trendFromHistory,
+  type SwellTrend,
+} from "@/lib/ocean/swell-trend";
 import type {
   ForecastRegionId,
   ForecastWindow,
@@ -2185,15 +2195,14 @@ function LiveSeaInlineCard({
         <p className="mt-3 w-fit rounded-full border border-primary/40 bg-transparent px-2 py-0.5 text-[0.56rem] font-semibold uppercase tracking-[0.1em] text-primary">
           {getPauwelaProxyNote()}
         </p>
-        <div className="ocean-panel mt-5 border p-4">
-          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.13em] text-muted-foreground dark:text-muted-foreground">
-            Waimea Bay · Oʻahu
-          </p>
-          <p className={`weather-data mt-2 text-4xl leading-none ${getWaveHeightClass(waimeaSignal.height)}`}>
-            {waimeaSignal.height}
-          </p>
-          <SeaEnergyMeta meta={`${waimeaSignal.period} · ${waimeaSignal.direction}`} />
-        </div>
+        <WavePanelBody
+          name="Waimea Bay · Oʻahu"
+          height={waimeaSignal.height}
+          direction={waimeaSignal.direction}
+          degrees={waimeaSignal.directionDeg}
+          period={waimeaSignal.period}
+          trend={getWaimeaTrend(snapshot.waimeaProxy, waimeaSignal.usesSpectralGroundswell)}
+        />
         <p className="mt-2 px-1 text-xs leading-5 text-muted-foreground dark:text-muted-foreground">
           Possible Maui arrival in about {waimeaSignal.arrivalHours}h · trend signal, not Maui wave height
         </p>
@@ -2206,7 +2215,6 @@ function LiveSeaInlineCard({
   const bumpEnergy = useForecastFallback ? forecastBumpEnergy : liveBumpEnergy;
   const groundswell = useForecastFallback ? formatMarineForecastEnergy(forecastToday.groundswell) : formatSeaEnergy(shoreOcean.groundswell);
   const source = useForecastFallback ? forecastToday.source : shoreOcean.swell.source;
-  const bumpDetail = useForecastFallback ? forecastBumpEnergy?.meta : `${liveBumpEnergy.period} · ${liveBumpEnergy.direction}`;
   const hasBumpEnergy = useForecastFallback ? forecastToday.bumpEnergy.heightFt !== null : shoreOcean.bumpEnergy.heightFt !== null;
   const hasGroundswell = useForecastFallback ? forecastToday.groundswell.heightFt !== null : shoreOcean.groundswell.heightFt !== null;
   const hasForecastSeas = useForecastFallback && Boolean(forecastToday.seas);
@@ -2222,39 +2230,41 @@ function LiveSeaInlineCard({
       ) : null}
       <div className={`mt-5 grid gap-3 ${hasBumpEnergy && hasGroundswell ? "sm:grid-cols-2" : ""}`}>
         {hasBumpEnergy ? (
-        <div className="ocean-panel relative overflow-hidden border p-4">
-          <span className="absolute inset-y-5 left-0 w-px rounded-full bg-accent/30" aria-hidden />
-          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.13em] text-muted-foreground dark:text-muted-foreground">
-            Wind Swell
-          </p>
-          <p className={`weather-data mt-2 text-4xl leading-none ${getWaveHeightClass(bumpEnergy?.height)}`}>
-            {bumpEnergy?.height}
-          </p>
-          <SeaEnergyMeta meta={bumpDetail} />
-        </div>
+        <WavePanelBody
+          name="Wind Swell"
+          height={bumpEnergy?.height ?? "—"}
+          direction={useForecastFallback ? forecastToday?.bumpEnergy.directionCardinal ?? null : shoreOcean.bumpEnergy.directionCardinal}
+          degrees={useForecastFallback ? null : shoreOcean.bumpEnergy.directionDeg}
+          period={useForecastFallback ? formatPeriod(forecastToday?.bumpEnergy.periodSec) : formatPeriod(shoreOcean.bumpEnergy.periodSec)}
+          trend={useForecastFallback
+            ? trendFromForecast(forecastToday?.bumpEnergy.heightFt ?? null, getNextMarineForecast(snapshot.marineForecastDays[marineZone], forecastToday)?.bumpEnergy.heightFt ?? null)
+            : getObservedPartitionTrend(shoreOcean, "bump")}
+        />
         ) : null}
         {hasGroundswell ? (
-        <div className="ocean-panel relative overflow-hidden border p-4">
-          <span className="absolute inset-y-5 left-0 w-px rounded-full bg-accent/30" aria-hidden />
-          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.13em] text-muted-foreground dark:text-muted-foreground">
-            Groundswell
-          </p>
-          <p className={`weather-data mt-2 text-4xl leading-none ${getWaveHeightClass(groundswell.height)}`}>
-            {groundswell.height}
-          </p>
-          <SeaEnergyMeta meta={groundswell.meta} />
-        </div>
+        <WavePanelBody
+          name="Groundswell"
+          height={groundswell.height}
+          direction={useForecastFallback ? forecastToday?.groundswell.directionCardinal ?? null : shoreOcean.groundswell.directionCardinal}
+          degrees={useForecastFallback ? null : shoreOcean.groundswell.directionDeg}
+          period={useForecastFallback ? formatPeriod(forecastToday?.groundswell.periodSec) : formatPeriod(shoreOcean.groundswell.periodSec)}
+          trend={useForecastFallback
+            ? trendFromForecast(forecastToday?.groundswell.heightFt ?? null, getNextMarineForecast(snapshot.marineForecastDays[marineZone], forecastToday)?.groundswell.heightFt ?? null)
+            : getObservedPartitionTrend(shoreOcean, "groundswell")}
+        />
         ) : null}
         {hasForecastSeas && !hasBumpEnergy && !hasGroundswell ? (
-          <div className="ocean-panel relative overflow-hidden border p-4">
-            <span className="absolute inset-y-5 left-0 w-px rounded-full bg-selected/35" aria-hidden />
-            <p className="text-[0.68rem] font-semibold uppercase tracking-[0.13em] text-muted-foreground dark:text-muted-foreground">
-              Forecast seas
-            </p>
-            <p className={`weather-data mt-2 text-3xl leading-tight ${getWaveHeightClass(forecastToday.seas)}`}>
-              {forecastToday.seas}
-            </p>
-          </div>
+          <WavePanelBody
+            name="Forecast seas"
+            height={forecastToday.seas ?? "—"}
+            direction={null}
+            degrees={null}
+            period={null}
+            trend={trendFromForecast(
+              parseHeightFeet(forecastToday.seas),
+              parseHeightFeet(getNextMarineForecast(snapshot.marineForecastDays[marineZone], forecastToday)?.seas),
+            )}
+          />
         ) : null}
         {hasForecastSeas && !hasBumpEnergy && !hasGroundswell && forecastToday.summary ? (
           <p className="mt-2 px-1 text-xs leading-5 text-muted-foreground dark:text-muted-foreground">
@@ -2290,9 +2300,103 @@ function getWaimeaMauiSignal(proxy: OceanConditionSnapshot["waimeaProxy"]) {
     height: `${heightFt.toFixed(1)} ft`,
     period: `${Math.round(periodSec)}s`,
     direction: directionCardinal ?? `${Math.round(directionDeg)}°`,
+    directionDeg,
     arrivalHours,
     source,
+    usesSpectralGroundswell: useSpectralGroundswell,
   };
+}
+
+function WavePanelBody({
+  name,
+  height,
+  direction,
+  degrees,
+  period,
+  trend,
+}: {
+  name: string;
+  height: string;
+  direction: string | null;
+  degrees: number | null;
+  period: string | null;
+  trend: SwellTrend | null;
+}) {
+  return (
+    <div className="ocean-panel mt-5 border p-4">
+      <p className="text-[0.68rem] font-semibold uppercase tracking-[0.13em] text-muted-foreground dark:text-muted-foreground">
+        {name}
+      </p>
+      <div className="mt-2 flex flex-wrap items-end gap-x-4 gap-y-2">
+        <p className={`weather-data text-4xl leading-none ${getWaveHeightClass(height)}`}>{height}</p>
+        {direction ? (
+          <div className="flex items-center gap-1.5 pb-0.5 text-foreground">
+            {degrees !== null ? <SolidWaveArrow degrees={degrees} /> : null}
+            <span className="weather-data text-xl leading-none">{direction}</span>
+          </div>
+        ) : null}
+        {period ? <span className="weather-data pb-0.5 text-xl leading-none text-foreground">{period}</span> : null}
+      </div>
+      {trend ? <SwellTrendLabel trend={trend} /> : null}
+    </div>
+  );
+}
+
+function SolidWaveArrow({ degrees }: { degrees: number }) {
+  return (
+    <ArrowUp
+      className="size-4 fill-current text-foreground"
+      strokeWidth={2.4}
+      style={{ transform: `rotate(${degrees + 180}deg)` }}
+      aria-hidden
+    />
+  );
+}
+
+function SwellTrendLabel({ trend }: { trend: SwellTrend }) {
+  const Icon = trend.state === "rising" ? ArrowUpRight : trend.state === "dropping" ? ArrowDownRight : ArrowRight;
+  return (
+    <p className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+      <Icon className="size-4" aria-hidden />
+      {formatSwellTrend(trend)}
+    </p>
+  );
+}
+
+function formatPeriod(periodSec: number | null | undefined) {
+  return periodSec !== null && periodSec !== undefined ? `${Math.round(periodSec)}s` : null;
+}
+
+function getNextMarineForecast(days: MarineForecastDay[], current: MarineForecastDay | null) {
+  if (!current) return null;
+  const index = days.findIndex((day) => day.dayLabel === current.dayLabel);
+  return index >= 0 ? days[index + 1] ?? null : null;
+}
+
+function getWaimeaTrend(proxy: OceanConditionSnapshot["waimeaProxy"], usesSpectralGroundswell: boolean) {
+  const spectralLive = usesSpectralGroundswell && proxy.groundswell.source.source.includes("raw spectral");
+  const samples = spectralLive
+    ? proxy.spectralHistory.flatMap((sample) => sample.groundswellHeightFt === null ? [] : [{ observedAt: sample.observedAt, heightFt: sample.groundswellHeightFt }])
+    : proxy.waveHistory.map((sample) => ({ observedAt: sample.observedAt, heightFt: sample.heightFt }));
+  return trendFromHistory(samples);
+}
+
+function getObservedPartitionTrend(shoreOcean: ShoreOceanObservations, partition: "bump" | "groundswell") {
+  const source = partition === "bump" ? shoreOcean.bumpEnergy.source.source : shoreOcean.groundswell.source.source;
+  if (source.includes("raw spectral")) {
+    const samples = shoreOcean.spectralHistory.flatMap((sample) => {
+      const heightFt = partition === "bump" ? sample.bumpHeightFt : sample.groundswellHeightFt;
+      return heightFt === null ? [] : [{ observedAt: sample.observedAt, heightFt }];
+    });
+    return trendFromHistory(samples);
+  }
+
+  const samples = shoreOcean.waveHistory.flatMap((sample) => {
+    if (sample.periodSec === null) return [];
+    const matches = partition === "bump" ? sample.periodSec >= 4 && sample.periodSec <= 9 : sample.periodSec >= 10;
+    return matches ? [{ observedAt: sample.observedAt, heightFt: sample.heightFt }] : [];
+  });
+  return trendFromHistory(samples);
 }
 
 function isObservationSourceInactive(source: SourceLike) {
@@ -2317,24 +2421,6 @@ function CurrentCard({ current }: { current: OceanConditionSnapshot["current"] }
         </p>
       </div>
     </section>
-  );
-}
-
-function SeaEnergyMeta({ meta }: { meta: string | undefined }) {
-  const parts = (meta ?? "-").split(" · ").filter(Boolean);
-  if (!parts.length) return null;
-
-  return (
-    <div className="mt-3 flex flex-wrap gap-1.5">
-      {parts.map((part) => (
-        <span
-          key={part}
-          className="weather-data rounded-full border border-primary/20 bg-surface/8 px-2 py-1 text-sm leading-none text-primary dark:border-surface/8 dark:bg-surface/5 dark:text-muted-foreground"
-        >
-          {part}
-        </span>
-      ))}
-    </div>
   );
 }
 

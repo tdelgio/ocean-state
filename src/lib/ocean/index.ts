@@ -210,6 +210,8 @@ async function loadOceanConditionSnapshot(route: RouteConfig): Promise<OceanCond
         stationId: "51201",
         swell: waimeaBuoy.swell,
         groundswell: waimeaBuoy.groundswell,
+        waveHistory: waimeaBuoy.waveHistory,
+        spectralHistory: waimeaBuoy.spectralHistory,
       },
       offshoreObservations,
       coastalWinds,
@@ -313,5 +315,7 @@ function createShoreObservations(
     swell: observations.swell,
     groundswell: observations.groundswell,
     bumpEnergy: observations.bumpEnergy,
+    waveHistory: observations.waveHistory,
+    spectralHistory: observations.spectralHistory,
   };
 }

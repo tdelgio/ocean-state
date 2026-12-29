@@ -70,6 +70,18 @@ export interface SeaEnergyObservation {
 export type MauiShoreId = "north" | "south" | "west";
 export type ForecastRegionId = "north" | "south" | "east" | "west";
 
+export interface WaveHeightSample {
+  observedAt: string;
+  heightFt: number;
+  periodSec: number | null;
+}
+
+export interface SpectralHeightSample {
+  observedAt: string;
+  bumpHeightFt: number | null;
+  groundswellHeightFt: number | null;
+}
+
 export interface ShoreOceanObservations {
   shoreId: MauiShoreId;
   label: string;
@@ -78,6 +90,8 @@ export interface ShoreOceanObservations {
   swell: SwellObservation;
   groundswell: SeaEnergyObservation;
   bumpEnergy: SeaEnergyObservation;
+  waveHistory: WaveHeightSample[];
+  spectralHistory: SpectralHeightSample[];
 }
 
 export type OffshoreBuoyId =
@@ -103,6 +117,8 @@ export interface SwellProxyObservation {
   stationId: string;
   swell: SwellObservation;
   groundswell: SeaEnergyObservation;
+  waveHistory: WaveHeightSample[];
+  spectralHistory: SpectralHeightSample[];
 }
 
 export interface TideEvent {
