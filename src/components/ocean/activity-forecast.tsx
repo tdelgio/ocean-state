@@ -1297,17 +1297,17 @@ type RunWindPoint = {
 
 function RunWindCard({ points }: { points: RunWindPoint[] }) {
   return (
-    <section className="ocean-card mb-4 max-w-full overflow-hidden rounded-[1.35rem] border shadow-card">
-      <div className="px-4 py-3">
+    <section className="ocean-card mb-4 max-w-full rounded-[1.35rem] border p-3 shadow-card">
+      <div className="px-1 py-2">
         <ObservationCardHeader icon={Navigation} label="Wind" tone="wind" />
       </div>
-      <div className="divide-y divide-border/60 border-t border-border/60 dark:divide-surface/8 dark:border-surface/8">
+      <div className="flex flex-col gap-2.5">
         {points.map((point) => {
           const hasDirection = hasUsableWindDirection(point.wind.direction);
           return (
             <div
               key={point.label}
-              className="grid min-w-0 items-center gap-3 bg-card px-4 pb-3.5 pt-4 dark:bg-card"
+              className="ocean-panel grid min-w-0 items-center gap-3 border px-4 py-4"
               style={{ gridTemplateColumns: "minmax(0, 1fr) 2rem minmax(0, 1fr)" }}
             >
               <div className="min-w-0">
@@ -1561,7 +1561,7 @@ function ChannelWindCard({
           </p>
         </div>
       </div>
-      <div className={`mt-4 rounded-2xl border p-4 ${classes.card}`}>
+      <div className={`ocean-panel mt-4 border p-4 ${classes.card}`}>
         <div className="mb-3 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
           <SourceFreshnessBadge source={source} compact />
         </div>
@@ -1600,7 +1600,7 @@ function ChannelOceanMetric({
     : seas?.replace(/\bfeet?\b/gi, "ft") ?? "Forecast unavailable";
   const detail = hasBumpDetail ? bumpEnergy.meta : seas ? "NOAA combined seas forecast" : "NOAA channel forecast unavailable";
   return (
-    <div className="rounded-xl border border-primary/10 bg-surface/55 px-3 py-3 dark:border-surface/12 dark:bg-surface">
+    <div className="ocean-panel border px-3 py-3">
       <p className="inline-flex items-center gap-1.5 text-[0.64rem] font-semibold uppercase tracking-[0.1em] text-muted-foreground dark:text-muted-foreground">
         <Waves className="size-3.5 shrink-0" />
         Ocean
@@ -1618,7 +1618,7 @@ function ChannelCurrentMetric({ current }: { current: OceanConditionSnapshot["cu
   const direction = current.directionCardinal ?? "";
   const trend = current.trend !== "unknown" ? current.trend : "model";
   return (
-    <div className="rounded-xl border border-primary/10 bg-surface/55 px-3 py-3 dark:border-surface/12 dark:bg-surface">
+    <div className="ocean-panel border px-3 py-3">
       <p className="inline-flex items-center gap-1.5 text-[0.64rem] font-semibold uppercase tracking-[0.1em] text-muted-foreground dark:text-muted-foreground">
         <Compass className="size-3.5 shrink-0" />
         Current
@@ -1653,7 +1653,7 @@ function ChannelQuickMetric({
   detail: string;
 }) {
   return (
-    <div className="rounded-xl border border-primary/10 bg-surface/55 px-3 py-3 dark:border-surface/12 dark:bg-surface">
+    <div className="ocean-panel border px-3 py-3">
       <p className="flex items-center gap-1.5 text-[0.64rem] font-semibold uppercase tracking-[0.1em] text-muted-foreground dark:text-muted-foreground">
         <Icon className="size-3.5 shrink-0" />
         {label}
@@ -1721,7 +1721,7 @@ function ConditionMetric({
   source?: SourceLike;
 }) {
   return (
-    <div className="rounded-xl border border-primary/10 bg-surface/55 px-3 py-2">
+    <div className="ocean-panel border px-3 py-2">
       <div className="flex flex-col items-start gap-2">
         <p className="flex items-center gap-1.5 text-[0.62rem] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
           {Icon ? <Icon className="size-3.5 shrink-0" /> : null}
@@ -1738,7 +1738,7 @@ function ConditionMetric({
 function HarborVesselActivity({ harborName, vessels = [] }: { harborName: string; vessels?: VesselActivity[] }) {
   const harborScheduleUrl = getHarborScheduleUrl(harborName);
   return (
-    <div className="mt-3 rounded-xl border border-primary/10 bg-surface/65 px-3 py-3 text-foreground dark:border-surface/12 dark:bg-surface dark:text-foreground">
+    <div className="ocean-panel mt-3 border px-3 py-3 text-foreground dark:text-foreground">
       <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
         <p className="flex items-center gap-1.5 text-[0.62rem] font-semibold uppercase tracking-[0.1em] text-muted-foreground dark:text-muted-foreground">
           <Ship className="size-3.5" />
@@ -1958,7 +1958,7 @@ function HarborWindCard({
         </div>
         <SourceFreshnessBadge source={harbor.observation.source} compact />
       </div>
-      <div className={`mt-4 flex items-start gap-3 rounded-2xl border p-4 ${classes.card}`}>
+      <div className={`ocean-panel mt-4 flex items-start gap-3 border p-4 ${classes.card}`}>
         <div className="flex items-center gap-3">
           <WindArrow degrees={wind.degrees} className={classes.text} />
           <div>
@@ -2061,7 +2061,7 @@ function LiveWindCard({ wind, source, forecast = false }: { wind: WindDisplay; s
           Forecast
         </p>
       ) : null}
-      <div className={`mt-4 flex items-center gap-4 rounded-2xl border p-5 ${classes.card}`}>
+      <div className={`ocean-panel mt-4 flex items-center gap-4 border p-5 ${classes.card}`}>
         {wind.speed === "No live wind" || wind.speed === "Wind unavailable" ? null : <WindArrow degrees={wind.degrees} large className={classes.text} />}
         <div>
           <p className={`weather-data text-5xl leading-none tracking-normal ${classes.text}`}>
@@ -2101,7 +2101,7 @@ function LiveSeaInlineCard({
         <p className="mt-3 w-fit rounded-full border border-primary/40 bg-transparent px-2 py-0.5 text-[0.56rem] font-semibold uppercase tracking-[0.1em] text-primary">
           {getPauwelaProxyNote()}
         </p>
-        <div className="mt-5 rounded-2xl border border-primary/12 bg-surface/55 p-4 dark:border-border/14 dark:bg-surface">
+        <div className="ocean-panel mt-5 border p-4">
           <p className="text-[0.68rem] font-semibold uppercase tracking-[0.13em] text-muted-foreground dark:text-muted-foreground">
             Waimea Bay · Oʻahu
           </p>
@@ -2109,7 +2109,7 @@ function LiveSeaInlineCard({
             {waimeaSignal.height}
           </p>
           <SeaEnergyMeta meta={`${waimeaSignal.period} · ${waimeaSignal.direction}`} />
-          <p className="mt-3 text-xs leading-5 text-primary/60 dark:text-muted-foreground">
+          <p className="mt-3 text-xs leading-5 text-muted-foreground dark:text-muted-foreground">
             Possible Maui arrival in about {waimeaSignal.arrivalHours}h · trend signal, not Maui wave height
           </p>
         </div>
@@ -2138,7 +2138,7 @@ function LiveSeaInlineCard({
       ) : null}
       <div className={`mt-5 grid gap-3 ${hasBumpEnergy && hasGroundswell ? "sm:grid-cols-2" : ""}`}>
         {hasBumpEnergy ? (
-        <div className="relative overflow-hidden rounded-2xl border border-primary/15 bg-surface/70 p-4 dark:border-border/14 dark:bg-surface">
+        <div className="ocean-panel relative overflow-hidden border p-4">
           <span className="absolute inset-y-5 left-0 w-px rounded-full bg-accent/30" aria-hidden />
           <p className="text-[0.68rem] font-semibold uppercase tracking-[0.13em] text-muted-foreground dark:text-muted-foreground">
             Wind Swell
@@ -2150,7 +2150,7 @@ function LiveSeaInlineCard({
         </div>
         ) : null}
         {hasGroundswell ? (
-        <div className="relative overflow-hidden rounded-2xl border border-primary/12 bg-surface/55 p-4 dark:border-border/14 dark:bg-surface">
+        <div className="ocean-panel relative overflow-hidden border p-4">
           <span className="absolute inset-y-5 left-0 w-px rounded-full bg-accent/30" aria-hidden />
           <p className="text-[0.68rem] font-semibold uppercase tracking-[0.13em] text-muted-foreground dark:text-muted-foreground">
             Groundswell
@@ -2162,7 +2162,7 @@ function LiveSeaInlineCard({
         </div>
         ) : null}
         {hasForecastSeas && !hasBumpEnergy && !hasGroundswell ? (
-          <div className="relative overflow-hidden rounded-2xl border border-primary/12 bg-surface/55 p-4 dark:border-border/14 dark:bg-surface">
+          <div className="ocean-panel relative overflow-hidden border p-4">
             <span className="absolute inset-y-5 left-0 w-px rounded-full bg-selected/35" aria-hidden />
             <p className="text-[0.68rem] font-semibold uppercase tracking-[0.13em] text-muted-foreground dark:text-muted-foreground">
               Forecast seas
@@ -2171,7 +2171,7 @@ function LiveSeaInlineCard({
               {forecastToday.seas}
             </p>
             {forecastToday.summary ? (
-              <p className="mt-2 text-sm leading-5 text-primary/65 dark:text-muted-foreground">
+              <p className="mt-2 text-sm leading-5 text-muted-foreground dark:text-muted-foreground">
                 {forecastToday.summary}
               </p>
             ) : null}
@@ -2222,14 +2222,16 @@ function CurrentCard({ current }: { current: OceanConditionSnapshot["current"] }
   return (
     <section className="ocean-card rounded-[1.5rem] border border-primary/18 bg-ocean p-6 dark:border-border/18 dark:bg-ocean">
       <ObservationCardHeader icon={Compass} label={label} tone="tide" source={current.source} useDisclosure />
-      <div className="mt-6 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-primary">
-        <span className="weather-data text-4xl leading-none">{currentValue.speed}</span>
-        {currentValue.unit ? <span className="weather-data text-2xl leading-none">{currentValue.unit}</span> : null}
-        {currentValue.direction ? <span className="weather-data text-3xl leading-none">{currentValue.direction}</span> : null}
+      <div className="ocean-panel mt-5 border p-4">
+        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-primary">
+          <span className="weather-data text-4xl leading-none">{currentValue.speed}</span>
+          {currentValue.unit ? <span className="weather-data text-2xl leading-none">{currentValue.unit}</span> : null}
+          {currentValue.direction ? <span className="weather-data text-3xl leading-none">{currentValue.direction}</span> : null}
+        </div>
+        <p className="mt-3 text-sm capitalize leading-6 text-muted-foreground">
+          {current.trend === "unknown" ? getCurrentSourceLabel(current.source) : `${current.trend} · ${getCurrentSourceLabel(current.source)}`}
+        </p>
       </div>
-      <p className="mt-3 text-sm capitalize leading-6 text-primary/75">
-        {current.trend === "unknown" ? getCurrentSourceLabel(current.source) : `${current.trend} · ${getCurrentSourceLabel(current.source)}`}
-      </p>
     </section>
   );
 }
@@ -2265,9 +2267,9 @@ function TideCard({ tide }: { tide: OceanConditionSnapshot["tide"] }) {
           {formatTideTrend(tide.trend)}
         </p>
       </div>
-      <dl className="mt-3 divide-y divide-primary/10 rounded-2xl border border-primary/12 bg-surface/45 dark:divide-border/12 dark:border-border/14 dark:bg-surface">
-        <div className="px-4 py-3">
-          <dt className="text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-primary/55">
+      <dl className="mt-3 flex flex-col gap-2.5">
+        <div className="ocean-panel border px-4 py-3">
+          <dt className="text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
             Current
           </dt>
           <dd className="weather-data mt-1 text-4xl leading-none text-primary">
@@ -2304,8 +2306,8 @@ function TideEventRow({
   event: OceanConditionSnapshot["tide"]["nextLow"];
 }) {
   return (
-    <div className="flex items-baseline justify-between gap-4 px-4 py-3">
-      <dt className="text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-primary/55">
+    <div className="ocean-panel flex items-baseline justify-between gap-4 border px-4 py-3">
+      <dt className="text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
         {label}
       </dt>
       <dd className="text-right">
@@ -2314,7 +2316,7 @@ function TideEventRow({
             <span className="weather-data block text-base leading-none tracking-[0.01em] text-primary">
               {formatTime(event.time)}
             </span>
-            <span className="weather-data mt-1 block text-sm leading-none text-primary/70">
+            <span className="weather-data mt-1 block text-sm leading-none text-muted-foreground">
               {formatFeet(event.heightFt)}
             </span>
           </>
@@ -2454,7 +2456,7 @@ function LiveWindBlock({ label, wind, source }: { label: string; wind: WindDispl
   const tone = getWindToneFromText(wind.speed, wind.gust);
   const classes = getWindToneClasses(tone);
   return (
-    <div className={`rounded-2xl border p-5 ${classes.card}`}>
+    <div className={`ocean-panel border p-5 ${classes.card}`}>
       <div className="mb-4 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           <CategoryPill label="Wind" tone="wind" />
@@ -2782,7 +2784,7 @@ function getWindToneFromText(speed: string, gust?: string): WindTone {
 function getWindToneClasses(tone: WindTone) {
   const classes = {
     light: {
-      card: "border-border bg-card text-foreground",
+      card: "border-border bg-panel text-foreground",
       text: "text-foreground",
       speedText: "text-wind-light",
       muted: "text-muted-foreground",
@@ -2790,7 +2792,7 @@ function getWindToneClasses(tone: WindTone) {
         "inline-flex items-center gap-2 rounded-full border border-warning/40 bg-warning/15 px-3 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-warning dark:border-warning/55 dark:bg-warning/20 dark:text-warning",
     },
     clean: {
-      card: "border-border bg-card text-foreground",
+      card: "border-border bg-panel text-foreground",
       text: "text-foreground",
       speedText: "text-wind-clean",
       muted: "text-muted-foreground",
@@ -2798,7 +2800,7 @@ function getWindToneClasses(tone: WindTone) {
         "inline-flex items-center gap-2 rounded-full border border-warning/40 bg-warning/15 px-3 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-warning dark:border-warning/55 dark:bg-warning/20 dark:text-warning",
     },
     medium: {
-      card: "border-border bg-card text-foreground",
+      card: "border-border bg-panel text-foreground",
       text: "text-foreground",
       speedText: "text-wind-medium",
       muted: "text-muted-foreground",
@@ -2806,7 +2808,7 @@ function getWindToneClasses(tone: WindTone) {
         "inline-flex items-center gap-2 rounded-full border border-warning/40 bg-warning/15 px-3 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-warning dark:border-warning/55 dark:bg-warning/20 dark:text-warning",
     },
     strong: {
-      card: "border-border bg-card text-foreground",
+      card: "border-border bg-panel text-foreground",
       text: "text-foreground",
       speedText: "text-wind-strong",
       muted: "text-muted-foreground",
@@ -2814,7 +2816,7 @@ function getWindToneClasses(tone: WindTone) {
         "inline-flex items-center gap-2 rounded-full border border-warning/40 bg-warning/15 px-3 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-warning dark:border-warning/55 dark:bg-warning/20 dark:text-warning",
     },
     wild: {
-      card: "border-border bg-card text-foreground",
+      card: "border-border bg-panel text-foreground",
       text: "text-foreground",
       speedText: "text-wind-wild",
       muted: "text-muted-foreground",

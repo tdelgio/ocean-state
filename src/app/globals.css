@@ -56,6 +56,7 @@
   --color-chip-foreground: var(--chip-foreground);
   --color-ocean: var(--ocean);
   --color-tide: var(--tide);
+  --color-panel: var(--panel);
   --color-wind-light: var(--wind-light);
   --color-wind-clean: var(--wind-clean);
   --color-wind-medium: var(--wind-medium);
@@ -79,6 +80,7 @@
   --color-day-band-4: var(--day-band-4);
   --shadow-card: var(--elevation-card);
   --shadow-raised: var(--elevation-raised);
+  --shadow-inner: var(--elevation-inner);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -131,6 +133,7 @@
   --chip-foreground: #2B2F33;
   --ocean: #FFFFFF;
   --tide: #FFFFFF;
+  --panel: #FFFFFF;
   --wind-light: #3D6F86;
   --wind-clean: #1E7A46;
   --wind-medium: #9A4D0A;
@@ -152,8 +155,9 @@
   --day-band-2: #EEF0F2;
   --day-band-3: #E9ECEF;
   --day-band-4: #E6EAED;
-  --elevation-card: 0 1px 2px color-mix(in srgb, var(--shadow) 6%, transparent);
-  --elevation-raised: 0 1px 3px color-mix(in srgb, var(--shadow) 8%, transparent);
+  --elevation-card: 0 1px 3px color-mix(in srgb, var(--shadow) 5%, transparent);
+  --elevation-inner: 0 1px 2px color-mix(in srgb, var(--shadow) 5%, transparent);
+  --elevation-raised: 0 1px 4px color-mix(in srgb, var(--shadow) 6%, transparent);
   --chart-1: var(--palette-primary);
   --chart-2: var(--palette-accent);
   --chart-3: var(--palette-neutral);
@@ -206,6 +210,7 @@
   --chip-foreground: #ECEEEF;
   --ocean: #212529;
   --tide: #212529;
+  --panel: #2A2F34;
   --wind-light: #7CC0E4;
   --wind-clean: #4CC38A;
   --wind-medium: #F0B35A;
@@ -227,8 +232,9 @@
   --day-band-2: #212529;
   --day-band-3: #262B30;
   --day-band-4: #2A2F34;
-  --elevation-card: none;
-  --elevation-raised: none;
+  --elevation-card: 0 1px 3px color-mix(in srgb, var(--shadow) 28%, transparent);
+  --elevation-inner: 0 1px 2px color-mix(in srgb, #000000 22%, transparent);
+  --elevation-raised: 0 1px 4px color-mix(in srgb, var(--shadow) 32%, transparent);
   --chart-1: var(--primary);
   --chart-2: var(--accent);
   --chart-3: var(--muted-foreground);
@@ -390,8 +396,15 @@
   background: var(--card);
   border-color: color-mix(in srgb, var(--foreground) 9%, transparent);
   border-radius: 28px;
-  box-shadow: 0 12px 34px color-mix(in srgb, var(--shadow) 5%, transparent);
+  box-shadow: var(--elevation-card);
   backdrop-filter: none;
+}
+
+.ocean-panel {
+  background: var(--panel);
+  border-color: color-mix(in srgb, var(--border) 55%, transparent);
+  border-radius: 1.15rem;
+  box-shadow: var(--elevation-inner);
 }
 
 .hero-ocean {
@@ -571,8 +584,14 @@
 .dark .ocean-row {
   background: var(--card);
   border-color: color-mix(in srgb, var(--border) 17%, transparent);
-  box-shadow: 0 14px 34px color-mix(in srgb, var(--shadow) 22%, transparent);
+  box-shadow: var(--elevation-card);
   backdrop-filter: none;
+}
+
+.dark .ocean-panel {
+  background: var(--panel);
+  border-color: color-mix(in srgb, var(--border) 70%, transparent);
+  box-shadow: var(--elevation-inner);
 }
 
 .dark .ocean-card.bg-ocean,
