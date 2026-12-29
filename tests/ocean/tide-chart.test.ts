@@ -47,12 +47,15 @@ describe("tide chart model", () => {
     expect(model!.summary).toContain("Next high");
   });
 
-  it("returns null when interval predictions are missing", () => {
-    expect(buildTideChartModel({
-      nowMs: Date.now(),
+  it("draws through real high and low points when interval predictions are missing", () => {
+    const model = buildTideChartModel({
+      nowMs: Date.parse("2026-12-29T23:15:00-10:00"),
       events,
       curve: [],
-      formatTime: (value) => value,
-    })).toBeNull();
+      formatTime: (value) => value.slice(11, 16),
+    });
+    expect(model).not.toBeNull();
+    expect(model!.labels.map((label) => label.type)).toEqual(["high", "low", "high"]);
+    expect(model!.now).not.toBeNull();
   });
 });

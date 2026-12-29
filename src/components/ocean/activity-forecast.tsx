@@ -2290,7 +2290,7 @@ function CurrentCard({ current }: { current: OceanConditionSnapshot["current"] }
 
 function TideCard({ tide }: { tide: OceanConditionSnapshot["tide"] }) {
   const tideEvents = getOrderedTideEvents(tide);
-  const chart = (tide.curve?.length ?? 0) > 1 && tide.nextHigh && tide.nextLow;
+  const chart = Boolean(tide.nextHigh && tide.nextLow && ((tide.curve?.length ?? 0) > 1 || tide.predictions.length > 1));
   return (
     <section className="ocean-card rounded-[1.5rem] border border-primary/18 bg-tide p-5 dark:border-border/18 dark:bg-tide">
       <ObservationCardHeader icon={Waves} label="Tide" tone="tide" source={tide.source} />

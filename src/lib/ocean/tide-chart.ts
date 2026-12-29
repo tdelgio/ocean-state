@@ -61,9 +61,12 @@ export function buildTideChartModel({
   formatTime: (value: string) => string;
 }): TideChartModel | null {
   const window = getTideChartWindow(nowMs, events);
-  if (!window || curve.length < 2) return null;
+  const sourceCurve = curve.length >= 2
+    ? curve
+    : densifyHighLowCurve(events);
+  if (!window || sourceCurve.length < 2) return null;
 
-  const points = curve
+  const points = sourceCurve
     .map((point) => ({ ...point, ms: Date.parse(point.time) }))
     .filter((point) => Number.isFinite(point.ms) && point.ms >= window.startMs && point.ms <= window.endMs)
     .sort((a, b) => a.ms - b.ms);
@@ -178,6 +181,32 @@ function separateLabels(labels: Array<TideChartLabel & { text: string }>) {
 function stackedLabelWidth(label: TideChartLabel & { text: string }) {
   const [kind, ...timeParts] = label.text.split(" ");
   return Math.max(kind.length, timeParts.join(" ").length) * 6.6;
+}
+
+function densifyHighLowCurve(events: TideEvent[]): TideCurvePoint[] {
+  const timed = events
+    .map((event) => ({ ...event, ms: Date.parse(event.time) }))
+    .filter((event) => Number.isFinite(event.ms))
+    .sort((a, b) => a.ms - b.ms);
+  if (timed.length < 2) return [];
+
+  const points: TideCurvePoint[] = [];
+  for (let index = 0; index < timed.length - 1; index += 1) {
+    const start = timed[index];
+    const end = timed[index + 1];
+    const steps = 16;
+    for (let step = 0; step < steps; step += 1) {
+      const ratio = step / steps;
+      const eased = (1 - Math.cos(Math.PI * ratio)) / 2;
+      points.push({
+        time: new Date(start.ms + (end.ms - start.ms) * ratio).toISOString(),
+        heightFt: start.heightFt + (end.heightFt - start.heightFt) * eased,
+      });
+    }
+  }
+  const last = timed.at(-1)!;
+  points.push({ time: last.time, heightFt: last.heightFt });
+  return points;
 }
 
 function clamp(value: number, min: number, max: number) {
