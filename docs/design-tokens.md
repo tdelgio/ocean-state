@@ -74,7 +74,7 @@ Live wave heights use buoy/swell feet, cool when small and warmer as the height 
 | `wave-large` | 10 ft to under 15 ft | `#C2410C` | `#FB9270` |
 | `wave-huge` | 15 ft and up | `#B42318` | `#F28B82` |
 
-A range such as `4-6 ft` uses the larger number. The forecast outlook swell row uses this scale. Tide heights do not.
+A range such as `4-6 ft` uses the larger number. Tide heights do not.
 
 ## Literals that cannot be CSS
 
