@@ -13,6 +13,10 @@ const nextConfig: NextConfig = {
         source: SECURITY_HEADER_SOURCE,
         headers: getSecurityHeaders(),
       },
+      {
+        source: "/sw.js",
+        headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }],
+      },
     ];
   },
 };

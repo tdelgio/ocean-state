@@ -19,6 +19,10 @@ describe("security headers", () => {
         source: SECURITY_HEADER_SOURCE,
         headers: getSecurityHeaders({ isDev: process.env.NODE_ENV === "development" }),
       },
+      {
+        source: "/sw.js",
+        headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }],
+      },
     ]);
 
     const headers = headerMap(getSecurityHeaders({ isDev: false }));

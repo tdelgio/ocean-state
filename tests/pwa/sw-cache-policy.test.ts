@@ -12,5 +12,8 @@ describe("service worker cache policy", () => {
     expect(source).toContain('url.pathname === "/sw.js"');
     expect(source).toContain("/_next/static/");
     expect(source).toContain("PAGE_MAX_AGE_MS");
+    expect(source).toContain("NETWORK_TIMEOUT_MS");
+    expect(source).toContain("ocean-state-unregister");
+    expect(source).toContain('url.searchParams.get("sw") === "off"');
   });
 });

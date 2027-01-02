@@ -1,7 +1,8 @@
-const CACHE_VERSION = "ocean-state-v2";
+const CACHE_VERSION = "ocean-state-v3";
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const PAGE_CACHE = `${CACHE_VERSION}-pages`;
-const PAGE_MAX_AGE_MS = 6 * 60 * 60 * 1000;
+const PAGE_MAX_AGE_MS = 30 * 60 * 1000;
+const NETWORK_TIMEOUT_MS = 1200;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(self.skipWaiting());
@@ -15,6 +16,12 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "ocean-state-unregister") {
+    event.waitUntil(clearAndUnregister());
+  }
+});
+
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return;
@@ -22,8 +29,9 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/") || url.pathname === "/sw.js") return;
+  if (url.searchParams.get("sw") === "off") return;
 
-  if (isStaticAsset(url)) {
+  if (url.pathname.startsWith("/_next/static/")) {
     event.respondWith(cacheFirst(request, STATIC_CACHE));
     return;
   }
@@ -78,16 +86,6 @@ self.addEventListener("notificationclick", (event) => {
   );
 });
 
-function isStaticAsset(url) {
-  return (
-    url.pathname.startsWith("/_next/static/") ||
-    url.pathname === "/icon" ||
-    url.pathname === "/apple-icon" ||
-    url.pathname === "/manifest.webmanifest" ||
-    url.pathname.startsWith("/fonts/")
-  );
-}
-
 async function cacheFirst(request, cacheName) {
   const cache = await caches.open(cacheName);
   const cached = await cache.match(request);
@@ -102,29 +100,36 @@ async function networkFirstPage(event, request) {
   const cached = await readFreshPage(cache, request);
   const network = fetch(request)
     .then(async (response) => {
-      if (response.ok) {
-        const copy = response.clone();
-        const headers = new Headers(copy.headers);
-        headers.set("x-ocean-state-cached-at", String(Date.now()));
-        const body = await copy.blob();
-        await cache.put(request, new Response(body, { status: copy.status, statusText: copy.statusText, headers }));
-        if (cached) notifyClients();
-      }
+      if (response.ok) await storePage(cache, request, response.clone());
       return response;
     })
     .catch(() => null);
 
-  if (cached) {
-    event.waitUntil(network);
-    return cached;
+  if (!cached) {
+    const response = await network;
+    if (response) return response;
+    return offlineResponse();
   }
 
-  const response = await network;
-  if (response) return response;
-  return new Response("Ocean State is offline and no saved page is available.", {
-    status: 503,
-    headers: { "content-type": "text/plain; charset=utf-8" },
-  });
+  const early = await Promise.race([
+    network,
+    new Promise((resolve) => setTimeout(() => resolve(null), NETWORK_TIMEOUT_MS)),
+  ]);
+  if (early) return early;
+
+  event.waitUntil(
+    network.then((response) => {
+      if (response?.ok) notifyClients();
+    }),
+  );
+  return cached;
+}
+
+async function storePage(cache, request, response) {
+  const headers = new Headers(response.headers);
+  headers.set("x-ocean-state-cached-at", String(Date.now()));
+  const body = await response.blob();
+  await cache.put(request, new Response(body, { status: response.status, statusText: response.statusText, headers }));
 }
 
 async function readFreshPage(cache, request) {
@@ -144,4 +149,21 @@ function notifyClients() {
       client.postMessage({ type: "ocean-state-page-updated" });
     }
   });
+}
+
+function offlineResponse() {
+  return new Response("Ocean State is offline and no saved page is available.", {
+    status: 503,
+    headers: { "content-type": "text/plain; charset=utf-8" },
+  });
+}
+
+async function clearAndUnregister() {
+  const keys = await caches.keys();
+  await Promise.all(keys.map((key) => caches.delete(key)));
+  await self.registration.unregister();
+  const windowClients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+  for (const client of windowClients) {
+    client.postMessage({ type: "ocean-state-unregistered" });
+  }
 }
