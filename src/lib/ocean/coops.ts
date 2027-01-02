@@ -338,7 +338,7 @@ async function fetchTidePredictionsForQuery(
   if (query.datum === "") params.delete("datum");
   if (!params.has("interval")) params.set("interval", "hilo");
   const response = await fetch(`${COOPS_API_URL}?${params}`, {
-    cache: "no-store",
+    next: { revalidate: 3600 },
     headers: COOPS_REQUEST_HEADERS,
     signal: AbortSignal.timeout(COOPS_PREDICTION_TIMEOUT_MS),
   });
@@ -361,7 +361,7 @@ async function fetchPlainHighLowTidePredictions(stationId: string): Promise<Coop
     metadata: "yes",
   });
   const response = await fetch(`${COOPS_HIGH_LOW_PLAIN_URL}?${params}`, {
-    cache: "no-store",
+    next: { revalidate: 3600 },
     headers: COOPS_REQUEST_HEADERS,
     signal: AbortSignal.timeout(COOPS_PREDICTION_TIMEOUT_MS),
   });
@@ -440,7 +440,7 @@ async function fetchErddapTidePredictions(stationId: string): Promise<CoopsPredi
     `datum=${encodeURIComponent('"MLLW"')}`,
   ].join("&");
   const response = await fetch(`${COOPS_ERDDAP_TIDE_PREDICTIONS_URL}?${query}`, {
-    cache: "no-store",
+    next: { revalidate: 3600 },
     headers: COOPS_REQUEST_HEADERS,
     signal: AbortSignal.timeout(COOPS_PREDICTION_TIMEOUT_MS),
   });
@@ -501,7 +501,7 @@ async function fetchCurrentWaterLevels(stationId: string): Promise<CoopsWaterLev
     format: "json",
   });
   const response = await fetch(`${COOPS_API_URL}?${params}`, {
-    cache: "no-store",
+    next: { revalidate: 90 },
     headers: COOPS_REQUEST_HEADERS,
     signal: AbortSignal.timeout(COOPS_FETCH_TIMEOUT_MS),
   });

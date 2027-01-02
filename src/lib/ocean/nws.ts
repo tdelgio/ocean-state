@@ -76,7 +76,7 @@ export async function getNwsAlerts(point: GeoPoint): Promise<WeatherAlert[]> {
     const url = zones.length ? `${NWS_API_URL}/alerts/active?zone=${zones.join(",")}` : `${NWS_API_URL}/alerts/active?point=${point.latitude},${point.longitude}`;
     const response = await fetch(url, {
       headers: { Accept: "application/geo+json" },
-      next: { revalidate: 300 },
+      next: { revalidate: 90 },
       signal: AbortSignal.timeout(NWS_FETCH_TIMEOUT_MS),
     });
     if (!response.ok) throw new Error(`NWS alerts failed with ${response.status}`);

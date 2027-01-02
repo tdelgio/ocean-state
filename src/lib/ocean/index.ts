@@ -1,3 +1,5 @@
+import { unstable_cache } from "next/cache";
+
 import { getCoopsCurrentObservation, getCoopsCurrentPredictionObservation, getCoopsTideObservation, getCoopsTidePredictionObservation } from "./coops";
 import { getMauiCoastalWinds } from "./coastal";
 import { getMauiHarborWinds } from "./harbors";
@@ -45,7 +47,12 @@ export { getNwsAlerts, getNwsForecastWindows } from "./nws";
 export { getPacioosSurfaceCurrent } from "./pacioos";
 export { scoreRoute } from "./scoring";
 
-const SNAPSHOT_CACHE_TTL_MS = 5 * 60 * 1000;
+const SNAPSHOT_CACHE_TTL_MS = 90 * 1000;
+const getCachedOceanConditionSnapshot = unstable_cache(
+  async () => loadOceanConditionSnapshot(malikoNorthShoreRoute),
+  ["ocean-condition-snapshot"],
+  { revalidate: 90 },
+);
 const CHANNEL_CURRENT_POINTS = {
   pailolo: { point: { latitude: 21.17, longitude: -156.76 }, label: "Pailolo Channel" },
   kaiwi: { point: { latitude: 21.28, longitude: -157.22 }, label: "Kaiwi Channel" },
@@ -78,7 +85,7 @@ export async function getOceanConditionSnapshot(route: RouteConfig = malikoNorth
     return inFlightSnapshot;
   }
 
-  inFlightSnapshot = loadOceanConditionSnapshot(route)
+  inFlightSnapshot = (route.id === malikoNorthShoreRoute.id ? getCachedOceanConditionSnapshot() : loadOceanConditionSnapshot(route))
     .then((snapshot) => {
       if (!hasUnusableSnapshot(snapshot)) {
         snapshotCache = {

@@ -28,6 +28,7 @@ import {
   getSourceDisplayName,
 } from "@/lib/ocean/display-labels";
 import { getHomeWindKind, isForecastWindSource, isLiveWindSource } from "@/lib/ocean/live-wind";
+import { formatObservationAge, observationAgeMinutes } from "@/lib/ocean/source-age";
 import {
   formatSwellTrend,
   parseHeightFeet,
@@ -1164,20 +1165,22 @@ function getRunWindClasses(tone: WindTone) {
 
 function RunSourceAgeLink({ source }: { source: SourceLike }) {
   const ageMinutes = getSourceAgeMinutes(source);
-  const label = ageMinutes !== null ? `${ageMinutes} min ago` : source.observedAt ? formatTime(source.observedAt) : "source";
+  const age = formatObservationAge(ageMinutes);
+  const label = age ? `${age} ago` : source.observedAt ? formatTime(source.observedAt) : "source";
   const className = "text-[0.56rem] font-medium leading-none text-primary underline decoration-primary/25 underline-offset-2 transition hover:decoration-current dark:text-accent";
+  const observedAt = source.observedAt ?? source.fetchedAt;
   return source.sourceUrl ? (
-    <a href={source.sourceUrl} target="_blank" rel="noreferrer" className={className} title={`Open source: ${getSourceDisplayName(source)}`}>
+    <a href={source.sourceUrl} target="_blank" rel="noreferrer" className={className} title={`Open source: ${getSourceDisplayName(source)}`} data-observed-at={observedAt} data-age-suffix=" ago">
       {label}
     </a>
   ) : (
-    <span className="text-[0.56rem] font-medium leading-none text-muted-foreground dark:text-muted-foreground">{label}</span>
+    <span className="text-[0.56rem] font-medium leading-none text-muted-foreground dark:text-muted-foreground" data-observed-at={observedAt} data-age-suffix=" ago">{label}</span>
   );
 }
 
 function RunSourceDisclosure({ source }: { source: SourceLike }) {
-  const ageMinutes = getSourceAgeMinutes(source);
-  const updated = ageMinutes !== null ? `${ageMinutes} min ago` : source.observedAt ? formatTime(source.observedAt) : "update unavailable";
+  const age = formatObservationAge(getSourceAgeMinutes(source));
+  const updated = age ? `${age} ago` : source.observedAt ? formatTime(source.observedAt) : "update unavailable";
   return <RunSourcePopover sourceName={getSourceDisplayName(source)} updated={updated} sourceType={source.source} sourceUrl={source.sourceUrl} />;
 }
 
@@ -1339,15 +1342,16 @@ function getOffshoreSwellDisplay(
 }
 
 function OffshoreObservationTimeLink({ source }: { source: SourceLike }) {
-  const ageMinutes = source.freshnessMinutes;
-  const observedAt = ageMinutes !== undefined ? `${ageMinutes} min ago` : "—";
+  const age = formatObservationAge(getSourceAgeMinutes(source));
+  const observedAt = age ? `${age} ago` : "—";
+  const stamp = source.observedAt ?? source.fetchedAt;
   const className = "mt-1 block text-[0.66rem] leading-none text-muted-foreground";
   return source.sourceUrl ? (
-    <a href={source.sourceUrl} target="_blank" rel="noreferrer" className={className} title={`Open official source: ${getSourceDisplayName(source)}`}>
+    <a href={source.sourceUrl} target="_blank" rel="noreferrer" className={className} title={`Open official source: ${getSourceDisplayName(source)}`} data-observed-at={stamp} data-age-suffix=" ago">
       {observedAt}
     </a>
   ) : (
-    <span className={className}>{observedAt}</span>
+    <span className={className} data-observed-at={stamp} data-age-suffix=" ago">{observedAt}</span>
   );
 }
 
@@ -2318,13 +2322,12 @@ function SourceFreshnessBadge({
       ? "inactive"
       : source.status === "mock"
       ? "model"
-      : ageMinutes !== null
-      ? `${ageMinutes} min`
-      : source.observedAt
+      : formatObservationAge(ageMinutes)
+      ?? (source.observedAt
         ? formatTime(source.observedAt)
         : source.fetchedAt
           ? formatTime(source.fetchedAt)
-          : "updated";
+          : "updated");
   const station = getSourceDisplayName(source);
   const isForecastSource =
     isForecastWindSource(source) ||
@@ -2343,7 +2346,7 @@ function SourceFreshnessBadge({
       : source.source.includes("current prediction")
           ? "Tide prediction"
           : "Model";
-  const label = `${station} · ${statusLabel}`;
+  const ageInLabel = statusLabel.endsWith(freshness);
   const className = inactive
     ? `inline-flex w-fit max-w-full items-center gap-1 justify-self-start rounded-full border border-danger/45 bg-danger/15 ${compact ? "px-1.5 py-0.5 text-[0.52rem]" : "px-2 py-0.5 text-[0.58rem]"} font-semibold uppercase tracking-[0.07em] text-danger shadow-card dark:border-danger/45 dark:bg-danger/20 dark:text-danger`
     : `inline-flex w-fit max-w-full items-center gap-1 justify-self-start rounded-full border border-border/60 bg-surface/42 ${compact ? "px-1.5 py-0.5 text-[0.52rem]" : "px-2 py-0.5 text-[0.58rem]"} font-medium uppercase tracking-[0.07em] text-muted-foreground dark:border-surface/10 dark:bg-surface/54 dark:text-muted-foreground`;
@@ -2351,7 +2354,8 @@ function SourceFreshnessBadge({
     <>
       <span className={`${compact ? "size-1" : "size-1.5"} rounded-full ${inactive ? "bg-danger dark:bg-danger" : isForecastSource ? "bg-forecast" : source.status === "live" ? "live-pulse bg-live dark:bg-live" : source.status === "mock" || source.status === "stale" ? "bg-forecast" : "bg-danger dark:bg-danger"}`} />
       <span className="min-w-0 truncate">
-        {label}
+        {station} · {ageInLabel ? statusLabel.slice(0, -freshness.length) : statusLabel}
+        {ageInLabel ? <span data-observed-at={source.observedAt ?? source.fetchedAt}>{freshness}</span> : null}
       </span>
     </>
   );
@@ -2365,11 +2369,7 @@ function SourceFreshnessBadge({
 }
 
 function getSourceAgeMinutes(source: SourceLike) {
-  if (source.freshnessMinutes !== undefined) return source.freshnessMinutes;
-  const timestamp = source.observedAt ?? source.fetchedAt;
-  if (!timestamp) return null;
-  const age = Math.round((Date.now() - new Date(timestamp).getTime()) / 60000);
-  return Number.isFinite(age) ? Math.max(0, age) : null;
+  return observationAgeMinutes(source);
 }
 
 

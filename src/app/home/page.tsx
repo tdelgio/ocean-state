@@ -3,8 +3,7 @@ import { HomeForecastOverview, normalizeShore } from "@/components/ocean/activit
 import { getOceanIntelligence } from "@/lib/ocean";
 import { redirect } from "next/navigation";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const revalidate = 90;
 
 export default async function HomeModePage({
   searchParams,

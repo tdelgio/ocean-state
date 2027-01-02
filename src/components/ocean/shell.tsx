@@ -1,6 +1,7 @@
 import { AlertBar } from "@/components/ocean/alert-bar";
 import { TopNavigation } from "@/components/ocean/top-navigation";
 import { LiveDataRefresh } from "@/components/ocean/live-data-refresh";
+import { ServiceWorkerRegister } from "@/components/ocean/service-worker-register";
 import { InstallAppLink } from "@/components/ocean/install-app-link";
 import type { WeatherAlert } from "@/lib/ocean/types";
 import { Activity, Coffee } from "lucide-react";
@@ -20,6 +21,7 @@ export function OceanAppShell({
   return (
     <main className="ocean-shell relative min-h-screen overflow-x-hidden text-foreground">
       <LiveDataRefresh />
+      <ServiceWorkerRegister />
       <div className="ocean-texture-overlay pointer-events-none fixed inset-0" />
       <TopNavigation active={active} />
       <AlertBar alerts={alerts} />
